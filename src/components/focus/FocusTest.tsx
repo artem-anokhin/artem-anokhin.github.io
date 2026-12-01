@@ -274,7 +274,7 @@ export function FocusTest() {
             )}
             {save === "saved" && (
               <p className="inline-flex animate-drop items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold text-night-ink">
-                <DropIcon size={18} /> Сохранено · капля для дерева
+                <DropIcon size={18} /> Сохранено · новый лист для Өскіна
               </p>
             )}
           </>

@@ -29,7 +29,7 @@ function toData(row: CheckIn): CheckInData {
   return { sleep, food, caffeine, mind, activity, work, rest, note, ...(answered ? { answered } : {}) };
 }
 
-/** /checkin/: full-screen wizard, then a short celebration (+1 капля). */
+/** /checkin/: full-screen wizard, then a short celebration (+1 лист). */
 export function CheckInFlow() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
@@ -108,7 +108,7 @@ function whatsNext(stage: number, drops: number, unlocks: UnlockState | null): s
   const nextAt = STAGE_AT[stage + 1];
   if (nextAt !== undefined) {
     const need = nextAt - drops;
-    out.push(`До стадии «${STAGES[stage + 1]}»: ${need} ${plural(need, ["капля", "капли", "капель"])}`);
+    out.push(`До стадии «${STAGES[stage + 1]}»: ${need} ${plural(need, ["лист", "листа", "листьев"])}`);
   }
   return out;
 }
@@ -136,7 +136,7 @@ function Done({
       <div className="mx-auto w-full max-w-md flex-1">
         {!isEdit && (
           <p className="inline-flex animate-drop items-center gap-2 rounded-full bg-white px-4 py-2 text-[15px] font-semibold">
-            <DropIcon size={20} /> +1 капля
+            <DropIcon size={20} /> +1 лист
           </p>
         )}
         <div className="relative mx-auto mt-4 flex w-[190px] justify-center">

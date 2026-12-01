@@ -290,7 +290,7 @@ export function FocusScreen() {
           <div className="stagger space-y-7">
             <header>
               <h1 className="mt-1 font-display text-[28px] leading-tight font-bold text-night-ink">Тихий заход</h1>
-              <p className="mt-2 text-[17px] text-night-muted">Одна задача, телефон в сторону. Өскін растёт, пока ты занят, а сад получает каплю.</p>
+              <p className="mt-2 text-[17px] text-night-muted">Одна задача, телефон в сторону. Өскін растёт, пока ты занят, и получает новый лист.</p>
             </header>
 
             {invite && (
@@ -528,7 +528,7 @@ export function FocusScreen() {
               <ShanyrakTimer progress={1} size={190} mood="happy" />
             </div>
             <p className="inline-flex animate-drop items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold text-night-ink">
-              <DropIcon size={20} /> +1 капля в сад
+              <DropIcon size={20} /> +1 лист Өскіну
             </p>
             <h1 className="font-display text-[26px] leading-tight font-bold text-night-ink">
               {view.minutes} {plural(view.minutes, ["минута", "минуты", "минут"])} фокуса
