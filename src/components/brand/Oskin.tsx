@@ -384,6 +384,7 @@ export function DawnScene({
   night = false,
   height = 220,
   animated = false,
+  grain = false,
   title,
   children,
 }: {
@@ -393,9 +394,11 @@ export function DawnScene({
   night?: boolean;
   height?: number;
   animated?: boolean;
+  grain?: boolean;
   title?: string;
   children?: ReactNode;
 }) {
+  const uid = useId().replace(/:/g, "");
   const disc = night ? APRICOT : "#FCE3D0";
   const lines = night ? "rgba(27,37,64,.5)" : "#FFFFFF";
   const hill1 = night ? "#244A35" : "#CBE3C6";
@@ -419,7 +422,20 @@ export function DawnScene({
       </g>
       <path d="M0 150 Q180 118 360 142 V220 H0Z" fill={hill1} />
       <path d="M0 192 Q200 170 360 186 V220 H0Z" fill={hill2} />
-      <g transform="translate(50 18) scale(0.62)">
+      {grain && (
+        <defs>
+          <filter id={`dg-${uid}`} x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={7} result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 0.12 0" result="na" />
+            <feComposite in="na" in2="SourceGraphic" operator="in" result="nc" />
+            <feMerge>
+              <feMergeNode in="SourceGraphic" />
+              <feMergeNode in="nc" />
+            </feMerge>
+          </filter>
+        </defs>
+      )}
+      <g transform="translate(50 18) scale(0.62)" filter={grain ? `url(#dg-${uid})` : undefined}>
         <StageArt stage={stage} mood={mood} prop={prop} animated={animated} />
       </g>
       {children}

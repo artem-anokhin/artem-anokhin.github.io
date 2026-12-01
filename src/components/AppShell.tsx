@@ -9,6 +9,16 @@ import { isTryPath } from "@/lib/challenge";
 import { IMMERSIVE, NAV_ITEMS, SIDEBAR_EXTRA, isActive, isTabActive } from "@/lib/nav";
 import { Info } from "lucide-react";
 import { getProfile } from "@/lib/settings";
+import { LockedGate } from "./LockedGate";
+
+/** Small leaf marking the active tab (shape cue in addition to colour). */
+function LeafMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 14 10" width="14" height="10" aria-hidden className={className}>
+      <path d="M1 9 C2 3 7 0 13 1 C12 7 7 10 1 9Z" fill="currentColor" />
+    </svg>
+  );
+}
 
 const WELCOME = "/welcome/";
 
@@ -66,7 +76,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const immersive = IMMERSIVE.some((h) => isActive(pathname, h));
   // The Focus tab is a dark («night») screen: dark tab bar there.
   const dark = isActive(pathname, "/focus/");
-  const content = ready ? children : <div aria-busy="true" className="card h-48 animate-pulse" />;
+  // Locked features show a «bud» screen instead of the page (src/lib/unlocks.ts).
+  const content = ready ? <LockedGate pathname={pathname}>{children}</LockedGate> : <div aria-busy="true" className="card h-48 animate-pulse" />;
 
   // Check-in, test and weekly review: full-screen, no chrome.
   if (immersive) return <main className="min-h-dvh">{content}</main>;
@@ -74,9 +85,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh md:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:gap-8 md:border-r md:border-line md:bg-chrome md:p-6">
-        <Link href="/" className="text-[17px] font-bold tracking-[-0.01em] text-ink">
-          Focus<span className="text-link">AI</span>
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:gap-8 md:border-r md:border-line md:bg-surface md:p-6">
+        <Link href="/" className="font-display text-[19px] font-bold tracking-[-0.01em] text-ink">
+          Focus<span className="text-leaf-deep">AI</span>
         </Link>
         <nav aria-label="Основная навигация" className="flex flex-col gap-1">
           {[...NAV_ITEMS, ...SIDEBAR_EXTRA].map((item) => {
@@ -87,12 +98,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-[10px] px-3 font-medium transition-colors ${
-                  active ? "bg-accent text-white" : "text-ink hover:bg-black/5"
+                className={`relative flex min-h-11 items-center gap-3 rounded-2xl px-3 font-medium transition-colors ${
+                  active ? "bg-soft font-semibold text-link" : "text-ink hover:bg-black/5"
                 }`}
               >
-                <Icon aria-hidden size={20} />
+                <Icon aria-hidden size={20} strokeWidth={active ? 2.2 : 1.8} />
                 {label}
+                {active && <LeafMark className="ml-auto text-leaf" />}
               </Link>
             );
           })}
@@ -116,11 +128,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <p className="mt-8 text-center text-[13px] text-muted md:hidden">Не является медицинской консультацией</p>
       </main>
 
-      {/* Mobile floating bottom navigation */}
+      {/* Mobile bottom navigation */}
       <nav
         aria-label="Основная навигация"
-        className={`fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden ${
-          dark ? "border-white/10 bg-[#121212]/90" : "border-line bg-chrome/90"
+        className={`fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] md:hidden ${
+          dark ? "border-white/10 bg-night" : "border-line bg-surface"
         }`}
       >
         <ul className="grid grid-cols-4">
@@ -132,11 +144,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 pt-1 text-[11px] leading-tight font-medium ${
-                    active ? (dark ? "text-link-night" : "text-link") : dark ? "text-night-muted" : "text-tab-off"
+                  className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 pt-1.5 text-[11px] leading-tight ${
+                    active ? `font-semibold ${dark ? "text-link-night" : "text-link"}` : `font-medium ${dark ? "text-night-muted" : "text-muted"}`
                   }`}
                 >
-                  <Icon aria-hidden size={24} strokeWidth={active ? 2.2 : 1.8} />
+                  {active && <LeafMark className={`absolute top-0.5 ${dark ? "text-leaf-light" : "text-leaf"}`} />}
+                  <Icon aria-hidden size={24} strokeWidth={active ? 2.2 : 1.8} className="mt-1.5" />
                   {label}
                 </Link>
               </li>

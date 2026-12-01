@@ -134,14 +134,14 @@ const LALLY = { name: "Lally et al., 2010", url: "https://core.ac.uk/download/70
 export function treeMessages(s: TreeState): TreeMessage[] {
   const out: TreeMessage[] = [];
   if (s.silentDays === null) {
-    out.push({ text: "Посадите первое семечко: один чек-ин — первая капля." });
+    out.push({ text: "Посади первое семечко: одна Минутка — первый лист." });
     return out;
   }
   if (s.wilting) {
     out.push({
-      text: "Дерево отдыхает. Загляните, когда будет удобно — капли на месте.",
+      text: "Өскін ждёт тебя. Загляни, когда будет удобно — все листья на месте.",
     });
-    out.push({ text: "Один пропуск привычку не ломает, а вернуться можно в любой день.", source: LALLY });
+    out.push({ text: "Один пропуск привычку не ломает, вернуться можно в любой день.", source: LALLY });
     return out;
   }
   if (s.silentDays === 2) {
@@ -150,11 +150,11 @@ export function treeMessages(s: TreeState): TreeMessage[] {
   }
   const { checkins, tests, best } = s.week;
   if (checkins + tests > 0) {
-    const parts = [checkins > 0 && `чек-инов: ${checkins}`, tests > 0 && `тестов: ${tests}`].filter(Boolean);
+    const parts = [checkins > 0 && `Минуток: ${checkins}`, tests > 0 && `тестов: ${tests}`].filter(Boolean);
     out.push({ text: `За 7 дней ${parts.join(", ")}.` });
   }
   if (best && out.length < 2) {
-    out.push({ text: `Лучший Focus Score недели — ${best.score}, ${WEEKDAY_IN[toDate(best.date).getDay()]}.` });
+    out.push({ text: `Лучший балл фокуса недели — ${best.score}, ${WEEKDAY_IN[toDate(best.date).getDay()]}.` });
   }
   return out.slice(0, 2);
 }

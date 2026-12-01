@@ -1,80 +1,77 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { BellRing, Flag, NotebookPen, CalendarRange, ChartLine, Check, ChevronRight, ClipboardCheck, Lightbulb, Settings, Sprout, Timer, Wind, Zap } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Check, ChevronRight, Lightbulb, Settings, Sparkles, Timer } from "lucide-react";
+import { Oskin, STAGE_NAMES, type OskinStage } from "@/components/brand/Oskin";
+import { CrisisCard } from "@/components/CrisisCard";
+import { HabitsToday } from "@/components/habits/HabitsToday";
+import { btnPrimary } from "@/components/ui/controls";
 import type { CheckInData } from "@/lib/checkin";
 import { db, dayKey, type CheckIn } from "@/lib/db";
-import { MIN_DAYS, pairDays, usableDays } from "@/lib/insights";
-import { TIP_CARD, cardHref } from "@/lib/libraryLinks";
+import { daysUntil, upcomingExams } from "@/lib/exams";
+import { awayDays, greeting, heroMood, leafPath, memory, todayTags, weekEcho, weekLeaves, type LeafDay } from "@/lib/homeExtras";
+import { MIN_DAYS, pairDays, topInsights, usableDays, type Insight } from "@/lib/insights";
+import { METRIC_CARD, TIP_CARD, cardHref } from "@/lib/libraryLinks";
 import { plural } from "@/lib/plural";
 import { getProfile } from "@/lib/settings";
-import { activeHabits } from "@/lib/habits";
-import { loadTree } from "@/lib/garden";
-import { HabitsToday } from "@/components/habits/HabitsToday";
+import { getStart, startDay, type StartInfo } from "@/lib/start";
 import { TIPS } from "@/lib/tips";
 import { latestTestByDay, pickTip } from "@/lib/today";
-import type { TreeState } from "@/lib/tree";
-import { weeklyReview, type WeeklyReview } from "@/lib/weekly";
-import { btnPrimary } from "@/components/ui/controls";
+import { FEATURE_LABEL, getSeenBranch, loadUnlocks, markBranchSeen, type FeatureId, type UnlockState } from "@/lib/unlocks";
+import { activeHabits } from "@/lib/habits";
 import { ExamsCard } from "./ExamsCard";
 import { GoalPeek } from "./GoalPeek";
-import { getFocusGoal } from "@/lib/focusGoal";
-import { daysUntil, upcomingExams } from "@/lib/exams";
-import { DayRings, ProgressRing, WeekStrip } from "@/components/ui/visuals";
-import { getStart, startDay, type StartInfo } from "@/lib/start";
+import { Memory } from "./HomeExtras";
+import { LeafPathRow, WeekLeaves } from "./Leaves";
+import { NewBranch } from "./NewBranch";
 import { StartWeek } from "./StartWeek";
-import { Memory, WeekTop } from "./HomeExtras";
-import { awayDays, memory, weekTags } from "@/lib/homeExtras";
 
 type Data = {
   today: CheckIn | null;
   score: number | null;
-  tree: TreeState;
-  week: WeeklyReview;
+  unlocks: UnlockState;
+  /** Paired days (Минутка + test) for Открытия, and the strongest one. */
   usable: number;
+  insight: Insight | null;
   focusToday: number;
-  habitsDone: number;
+  brainToday: boolean;
   habitsTotal: number;
-  goal: number;
   /** Nearest exam within a week, for the line under the greeting. */
   exam: { title: string; days: number } | null;
+  hasExams: boolean;
   /** First 7 days after consent: the personal start plan. */
   start: { info: StartInfo; day: number } | null;
-  brainToday: boolean;
   /** Days away (≥3) before today, for a guilt-free welcome back. */
   away: number | null;
-  weekTop: ReturnType<typeof weekTags>;
+  leaves: LeafDay[];
+  /** Short echo of today's Минутка: a repeating tag, else today's tags. */
+  echo: string | null;
   memory: ReturnType<typeof memory>;
 };
 
-const dateFmt = new Intl.DateTimeFormat("ru-RU", { weekday: "short", day: "numeric", month: "long" });
+const weekdayFmt = new Intl.DateTimeFormat("ru-RU", { weekday: "long" });
+const dateFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" });
+const DAYS: [string, string, string] = ["день", "дня", "дней"];
 
-function greeting(h: number): string {
-  if (h >= 5 && h < 12) return "Доброе утро";
-  if (h >= 12 && h < 18) return "Добрый день";
-  if (h >= 18 && h < 23) return "Добрый вечер";
-  return "Доброй ночи";
-}
-
-/** One calm line under the greeting: a close exam, or the focus goal reached. */
-export function subline(d: Pick<Data, "exam" | "focusToday" | "goal"> & { away?: number | null }): string | null {
-  if (d.away) return "С возвращением! Начните с малого — хватит 15 минут.";
+/** One calm line under the greeting: welcome back, a close exam, or nothing. */
+export function subline(d: Pick<Data, "exam"> & { away?: number | null }): string | null {
+  if (d.away) return "С возвращением! Начнём с малого — одна Минутка.";
   if (d.exam) {
     const { title, days } = d.exam;
     if (days === 0) return `Сегодня «${title}». Удачи!`;
     if (days === 1) return `Завтра «${title}»`;
-    return `До «${title}» ${days} ${plural(days, ["день", "дня", "дней"])}`;
+    return `До «${title}» ${days} ${plural(days, DAYS)}`;
   }
-  if (d.focusToday >= d.goal) return "Цель фокуса на сегодня выполнена";
   return null;
 }
 
-/** «Сегодня»: one hero scene, two big actions, then calm rows (docs/DESIGN.md §4). */
+/** «Сегодня»: Өскін + путь из листьев, one primary action, what's next, then the week. */
 export function HomeScreen() {
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
+  const [celebrate, setCelebrate] = useState<number | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -82,40 +79,44 @@ export function HomeScreen() {
       const profile = await getProfile();
       if (!profile) return; // AppShell redirects to onboarding
       const key = dayKey();
-      const [checkins, tests, sessions, tree, habitLogs, habits] = await Promise.all([
+      const [checkins, tests, sessions, unlocks, seen, habits, exams] = await Promise.all([
         db.checkins.toArray(),
         db.focusTests.toArray(),
         db.sessions.toArray(),
-        loadTree(),
-        db.habitLogs.toArray(),
-        activeHabits(),
+        loadUnlocks(),
+        getSeenBranch().catch(() => Infinity),
+        activeHabits().catch(() => []),
+        upcomingExams().catch(() => []),
       ]);
-      const goal = await getFocusGoal();
       const info = await getStart().catch(() => null);
       const day = startDay(profile.consentAt, key);
       const notes = await db.notes.toArray().catch(() => []);
-      const activity = [...checkins, ...tests, ...sessions].map((r) => r.date);
       const brainToday = (await db.brainTests.where("date").equals(key).count().catch(() => 0)) > 0;
-      const next = (await upcomingExams())[0];
+      const activity = [...checkins, ...tests, ...sessions].map((r) => r.date);
+      const today = checkins.find((c) => c.date === key) ?? null;
+      const pairs = pairDays(checkins, tests);
+      const usable = usableDays(pairs);
+      const next = exams[0];
       const examDays = next ? daysUntil(next.date, key) : Infinity;
       if (!alive) return;
       setData({
-        today: checkins.find((c) => c.date === key) ?? null,
+        today,
         score: latestTestByDay(tests).get(key)?.score ?? null,
-        tree,
-        week: weeklyReview(checkins, tests, sessions, key, habitLogs),
-        usable: usableDays(pairDays(checkins, tests)),
+        unlocks,
+        usable,
+        insight: usable >= MIN_DAYS ? (topInsights(pairs, 1)[0] ?? null) : null,
         focusToday: sessions.filter((s) => s.date === key).reduce((a, s) => a + s.minutes, 0),
-        habitsTotal: habits.length,
-        goal,
-        exam: next && examDays <= 7 ? { title: next.title, days: examDays } : null,
-        start: info && day ? { info, day } : null,
         brainToday,
+        habitsTotal: habits.length,
+        exam: next && examDays <= 7 ? { title: next.title, days: examDays } : null,
+        hasExams: exams.length > 0,
+        start: info && day ? { info, day } : null,
         away: awayDays(activity, key),
-        weekTop: weekTags(checkins, key),
+        leaves: weekLeaves(checkins, key),
+        echo: today ? (weekEcho(today, checkins) ?? (todayTags(today).join(" · ") || null)) : null,
         memory: memory(notes, checkins, key, (t) => dayKey(new Date(t))),
-        habitsDone: habits.filter((h) => habitLogs.some((l) => l.habitId === h.id && l.date === key)).length,
       });
+      if (unlocks.branch > seen) setCelebrate(unlocks.branch);
     })().catch(() => alive && setFailed(true));
     return () => {
       alive = false;
@@ -135,240 +136,210 @@ export function HomeScreen() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
+  const closeBranch = useCallback(() => {
+    if (celebrate != null) void markBranchSeen(celebrate).catch(() => {});
+    setCelebrate(null);
+  }, [celebrate]);
+
   const now = new Date();
+  const sub = data ? subline(data) : null;
 
   return (
-    <div className="stagger space-y-6">
-      <header className="flex items-end justify-between gap-3 pt-2">
+    <div className="stagger space-y-4">
+      <header className="flex items-start justify-between gap-3 pt-2">
         <div>
-          <p className="text-[15px] font-medium text-muted first-letter:uppercase">{dateFmt.format(now)}</p>
-          <h1 className="title text-[34px]">{greeting(now.getHours())}</h1>
-          {data && subline(data) && <p className="mt-1 text-[15px] text-muted">{subline(data)}</p>}
+          <p className="text-[12px] font-semibold tracking-[0.07em] text-muted uppercase">
+            {weekdayFmt.format(now)} · {dateFmt.format(now)}
+          </p>
+          <h1 className="mt-1 font-display text-[28px] leading-tight font-bold text-ink">{greeting(now.getHours())}</h1>
+          {sub && <p className="mt-1 text-[15px] text-muted">{sub}</p>}
         </div>
-        <Link href="/settings/" aria-label="Настройки" className="pressable grid size-11 shrink-0 place-items-center text-link md:hidden">
-          <Settings aria-hidden size={24} />
+        <Link href="/settings/" aria-label="Настройки" className="pressable grid size-11 shrink-0 place-items-center text-muted md:hidden">
+          <Settings aria-hidden size={22} />
         </Link>
       </header>
 
       {failed ? (
-        <section role="alert" className="card p-6">
+        <section role="alert" className="rounded-[22px] bg-surface p-5">
           <p className="text-ink">Не удалось открыть данные на этом устройстве.</p>
-          <button type="button" className={`${btnPrimary} mt-4`} onClick={() => setReload((n) => n + 1)}>
+          <button type="button" className={`${btnPrimary} btn-lip mt-4`} onClick={() => setReload((n) => n + 1)}>
             Попробовать ещё раз
           </button>
         </section>
       ) : !data ? (
-        <div aria-busy="true" className="h-[420px] animate-pulse rounded-card-lg bg-surface" />
+        <div aria-busy="true" className="h-[360px] animate-pulse rounded-[24px] bg-steppe" />
       ) : (
         <Loaded data={data} onChange={() => setReload((n) => n + 1)} />
       )}
+
+      <QuietHelp />
+
+      {celebrate != null && <NewBranch branch={celebrate} onDone={closeBranch} />}
     </div>
   );
 }
 
 function Loaded({ data, onChange }: { data: Data; onChange: () => void }) {
-  const { today, score, tree, week, usable, focusToday, habitsDone, habitsTotal, goal: FOCUS_GOAL } = data;
-  const strip = week.days.map((d, i) => ({ date: d.date, done: d.checkin || d.test || d.session || d.habit, today: i === 6 }));
+  const { today, score, unlocks, focusToday } = data;
+  const stage = Math.min(4, unlocks.branch) as OskinStage;
+  const path = leafPath(unlocks);
+  const open = (f: FeatureId) => unlocks.open.has(f);
+  const testsDone = score !== null || data.brainToday;
+  // The one locked feature worth showing: the headline of the next branch.
+  const bud = unlocks.next && !unlocks.showAll ? { label: FEATURE_LABEL[unlocks.next.branch.features[0]!], days: unlocks.next.daysLeft } : null;
 
   return (
     <>
-      {/* Summary: three day rings + facts (Apple Fitness style) */}
-      <section aria-label="Сводка за сегодня" className="rounded-card-lg bg-surface p-4">
-        <div className="flex items-center gap-5">
-          <div
-            role="img"
-            aria-label={`Кольца дня: чек-ин ${today ? "сделан" : "не сделан"}, фокус ${focusToday} из ${FOCUS_GOAL} минут${habitsTotal ? `, привычки ${habitsDone} из ${habitsTotal}` : ""}.`}
-            className="shrink-0"
-          >
-            <DayRings
-              size={116}
-              stroke={13}
-              rings={[
-                { value: today ? 1 : 0, color: "var(--color-s-mind)", track: "color-mix(in srgb, var(--color-s-mind) 26%, transparent)" },
-                { value: focusToday / FOCUS_GOAL, color: "var(--color-s-sleep)", track: "color-mix(in srgb, var(--color-s-sleep) 26%, transparent)" },
-                { value: habitsTotal ? habitsDone / habitsTotal : 0, color: "var(--color-s-activity)", track: "color-mix(in srgb, var(--color-s-activity) 26%, transparent)" },
-              ]}
-            />
-          </div>
-          <dl className="min-w-0 flex-1 space-y-2">
-            <Fact label="Чек-ин" value={today ? "Готов" : "Нет"} dot="bg-s-mind" />
-            <Fact label="Фокус" value={`${focusToday}/${FOCUS_GOAL} мин`} dot="bg-s-sleep" />
-            <Fact label="Привычки" value={habitsTotal ? `${habitsDone} из ${habitsTotal}` : "—"} dot="bg-s-activity" />
-            <div className="flex items-center justify-between gap-2 border-t border-line">
-              <dt className="text-[15px] whitespace-nowrap text-muted">Focus Score</dt>
-              <dd>
-                {score === null ? (
-                  <span className="inline-flex min-h-11 items-center text-[15px] font-semibold text-chevron" aria-label="нет теста сегодня">
-                    —
-                  </span>
-                ) : (
-                  <Link
-                    href="/history/"
-                    aria-label={`Focus Score ${score}, история`}
-                    className="inline-flex min-h-11 items-center text-[15px] font-semibold whitespace-nowrap text-link tabular-nums"
-                  >
-                    {score}
-                  </Link>
-                )}
-              </dd>
-            </div>
-          </dl>
+      {/* Hero: Өскін at today's stage on the steppe, with the leaf path */}
+      <section aria-labelledby="hero-stage" className="grid grid-cols-[112px_1fr] items-center gap-3 rounded-[24px] bg-steppe py-3 pr-4 pl-2">
+        <div className="relative">
+          <span aria-hidden className="absolute top-3 left-1/2 size-[84px] -translate-x-1/2 rounded-full bg-apricot-soft" />
+          <Oskin stage={stage} mood={heroMood(!!today, data.away)} size={112} animated className="relative" title={`Өскін, ${STAGE_NAMES[stage].toLowerCase()}`} />
         </div>
-        <div className="mt-4 border-t border-line pt-3">
-          <WeekStrip days={strip} />
+        <div className="min-w-0">
+          <p id="hero-stage" className="text-[12px] font-semibold tracking-[0.07em] text-leaf-deep uppercase">
+            {STAGE_NAMES[stage]}
+          </p>
+          <p className="mt-1 text-[16px] leading-snug text-ink">
+            <b className="font-semibold">{path.lead}</b> {path.rest}
+          </p>
+          <div className="mt-2">
+            <LeafPathRow path={path} />
+          </div>
         </div>
       </section>
 
-      {/* One contextual primary action: check-in first, then the test. */}
+      {/* One primary action */}
       {!today ? (
-        <Link href="/checkin/" className={`${btnPrimary} w-full`}>
-          Отметить день
+        <Link href="/checkin/" className={`${btnPrimary} btn-lip w-full`}>
+          Минутка · 1 мин
         </Link>
       ) : (
-        score === null && (
-          <Link href="/test/" className={`${btnPrimary} w-full`}>
-            Пройти тест · 90 секунд
+        <>
+          <Link href="/checkin/" className="pressable flex min-h-[64px] items-center gap-3 rounded-[20px] bg-surface px-4 py-3">
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-leaf text-white">
+              <Check size={18} strokeWidth={3} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-semibold text-ink">Минутка готова</span>
+              <span className="block truncate text-[13px] text-muted">{data.echo ?? "Изменить ответы"}</span>
+            </span>
+            <ChevronRight aria-hidden size={18} className="shrink-0 text-chevron" />
           </Link>
-        )
+          {open("tests") && !testsDone && (
+            <Link href="/test/" className={`${btnPrimary} btn-lip w-full`}>
+              Тест реакции · 90 секунд
+            </Link>
+          )}
+        </>
       )}
 
-      {data.start && <StartWeek {...data.start} checkin={!!today} test={score !== null || data.brainToday} focus={focusToday} />}
-
-      <section aria-labelledby="actions-h">
-        <h2 id="actions-h" className="px-4 pb-1.5 text-[13px] text-muted uppercase">
-          Действия
-        </h2>
-        <nav aria-label="Действия" className="group-list">
-          {today && (
-            <Row href="/checkin/" icon={<ClipboardCheck aria-hidden size={18} />} tint="bg-accent text-white" title="Чек-ин готов" sub="Изменить ответы" done />
+      {/* What's next: an open tile and the next bud */}
+      {(open("focus") || bud) && (
+        <nav aria-label="Дальше" className="space-y-2.5">
+          {open("focus") && (
+            <Link href="/focus/" className="pressable flex min-h-[60px] items-center gap-3 rounded-[20px] bg-surface px-4 py-3">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-soft text-accent">
+                <Timer size={18} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] font-semibold text-ink">Тихий заход</span>
+                <span className="block text-[13px] text-muted">{focusToday ? `Сегодня ${focusToday} мин` : "5 · 10 · 15 · 25 минут"}</span>
+              </span>
+              <ChevronRight aria-hidden size={18} className="shrink-0 text-chevron" />
+            </Link>
           )}
-          <Row href="/test/" icon={<Zap aria-hidden size={18} />} tint="bg-orange text-white" title="Тест реакции" sub={score === null ? "90 секунд · Focus Score" : `Сегодня ${score} из 100`} done={score !== null} />
-          <Row href="/focus/" icon={<Timer aria-hidden size={18} />} tint="bg-s-sleep text-white" title="Фокус-сессия" sub={focusToday ? `Сегодня ${focusToday} мин` : "15, 25 или 50 минут"} />
-          <Row href="/breathe/" icon={<Wind aria-hidden size={18} />} tint="bg-s-caffeine text-white" title="Дыхание" sub="1 минута, чтобы успокоиться" />
+          {bud && (
+            <Link href="/tree/" className="pressable flex min-h-[60px] items-center gap-3 rounded-[20px] border-[1.5px] border-dashed border-[#9FC79A] px-4 py-3">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] font-semibold text-ink">{bud.label}</span>
+                <span className="block text-[13px] text-muted">
+                  распустится через {bud.days} {plural(bud.days, DAYS)}
+                </span>
+              </span>
+              <Bud />
+            </Link>
+          )}
         </nav>
-      </section>
+      )}
 
-      <HabitsToday onChange={onChange} />
+      {open("insights") && <Discovery insight={data.insight} usable={data.usable} />}
 
-      <GoalPeek />
-
-      <ExamsCard onChange={onChange} />
-
-      {data.weekTop.length > 0 && <WeekTop tags={data.weekTop} />}
-      {data.memory && <Memory {...data.memory} />}
-
-      {usable < MIN_DAYS && <Countdown days={usable} />}
-      {today && <Tip data={today} />}
-
-      <section aria-labelledby="more-h">
-        <h2 id="more-h" className="px-4 pb-1.5 text-[13px] text-muted uppercase">
-          Обзор
+      <section aria-labelledby="week-h" className="rounded-[20px] bg-surface px-4 pt-3 pb-3.5">
+        <h2 id="week-h" className="pb-2 text-[12px] font-semibold tracking-[0.07em] text-muted uppercase">
+          Неделя
         </h2>
-        <nav aria-label="Обзор" className="grid grid-cols-2 gap-3">
-          <Tile href="/tree/" icon={<Sprout aria-hidden size={18} />} tint="bg-leaf text-white" title="Сад" sub={`${tree.stageName[0]!.toUpperCase()}${tree.stageName.slice(1)} · ${tree.drops} ${plural(tree.drops, ["капля", "капли", "капель"])}`} />
-          <Tile href="/week/" icon={<CalendarRange aria-hidden size={18} />} tint="bg-s-mind text-white" title="Итоги недели" sub="Ваши 7 дней" />
-          <Tile href="/history/" icon={<ChartLine aria-hidden size={18} />} tint="bg-accent text-white" title="История" sub="30 дней" />
-          <Tile href="/goals/" icon={<Flag aria-hidden size={18} />} tint="bg-s-rest text-white" title="Цели" sub="Шаг за шагом" />
-          <Tile href="/notes/" icon={<NotebookPen aria-hidden size={18} />} tint="bg-s-caffeine text-white" title="Заметки" sub="Только для вас" />
-          <Tile href="/settings/#reminder" icon={<BellRing aria-hidden size={18} />} tint="bg-red text-white" title="Напоминание" sub="В удобное время" plain />
-        </nav>
+        <WeekLeaves days={data.leaves} />
       </section>
+
+      {/* Below: only what is relevant today */}
+      {data.start && <StartWeek {...data.start} checkin={!!today} test={testsDone} focus={focusToday} />}
+      {data.hasExams && <ExamsCard onChange={onChange} />}
+      {open("habits") && data.habitsTotal > 0 && <HabitsToday onChange={onChange} />}
+      {open("goals") && <GoalPeek />}
+      {today && <Tip data={today} />}
+      {data.memory && <Memory {...data.memory} />}
     </>
   );
 }
 
-function Fact({ label, value, dot }: { label: string; value: string; dot: string }) {
+/** Locked feature = a bud (leaf-drop), never a padlock. */
+function Bud() {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <dt className="flex items-center gap-2 text-[15px] text-muted">
-        <span aria-hidden className={`size-2 rounded-full ${dot}`} />
-        {label}
-      </dt>
-      <dd className="text-[15px] font-semibold text-ink tabular-nums">{value}</dd>
-    </div>
+    <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden className="shrink-0">
+      <path d="M12 22 V13" stroke="var(--color-leaf-deep)" strokeWidth={2.4} strokeLinecap="round" />
+      <path d="M12 14 C6 12 6 5 12 2 C18 5 18 12 12 14Z" fill="#A9D88E" />
+    </svg>
   );
 }
 
-function Tile({ href, icon, tint, title, sub, plain }: { href: string; icon: React.ReactNode; tint: string; title: string; sub: string; plain?: boolean }) {
-  const cls = "pressable flex min-h-[96px] flex-col justify-between rounded-card-lg bg-surface p-3.5 active:bg-pressed";
-  const inner = (
-    <>
-      <span className={`grid size-8 place-items-center rounded-[8px] ${tint}`}>{icon}</span>
-      <span>
-        <span className="block text-[17px] font-semibold text-ink">{title}</span>
-        <span className="block truncate text-[13px] text-muted">{sub}</span>
-      </span>
-    </>
-  );
-  // Hash deep links need a full load so the target section can scroll into view.
-  return plain ? (
-    <a href={href} className={cls}>
-      {inner}
-    </a>
-  ) : (
-    <Link href={href} className={cls}>
-      {inner}
-    </Link>
-  );
-}
-
-function Row({
-  href,
-  icon,
-  tint,
-  title,
-  sub,
-  plain,
-  done,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  tint: string;
-  title: string;
-  sub: string;
-  plain?: boolean;
-  done?: boolean;
-}) {
-  const inner = (
-    <>
-      <span className={`grid size-8 shrink-0 place-items-center rounded-[8px] ${tint}`}>{icon}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[17px] text-ink">{title}</span>
-        <span className="block text-[13px] text-muted">{sub}</span>
-      </span>
-      {done ? <Check aria-hidden size={20} className="text-leaf" strokeWidth={2.6} /> : <ChevronRight aria-hidden size={18} className="text-chevron" />}
-    </>
-  );
-  const cls = "flex min-h-[60px] items-center gap-3 px-4 py-2 active:bg-pressed";
-  // Hash deep links need a full load so the target section can scroll into view.
-  return plain ? (
-    <a href={href} className={cls}>
-      {inner}
-    </a>
-  ) : (
-    <Link href={href} className={cls}>
-      {inner}
-    </Link>
-  );
-}
-
-function Countdown({ days }: { days: number }) {
-  const left = MIN_DAYS - days;
+/** «Открытие недели»: the strongest association, with day count and a source. Teaser until there is data. */
+function Discovery({ insight, usable }: { insight: Insight | null; usable: number }) {
+  if (!insight) {
+    const left = Math.max(0, MIN_DAYS - usable);
+    return (
+      <Link href="/insights/" className="pressable flex items-center gap-3 rounded-[20px] bg-soft px-4 py-3.5">
+        <Sparkles aria-hidden size={20} className="shrink-0 text-accent" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-semibold text-ink">Открытия копятся</span>
+          <span className="block text-[13px] text-muted">
+            {left > 0 ? `Ещё ${left} ${plural(left, DAYS)} с Минуткой и тестом реакции` : "Явных связей пока нет — это нормально"}
+          </span>
+        </span>
+        <ChevronRight aria-hidden size={18} className="shrink-0 text-chevron" />
+      </Link>
+    );
+  }
+  const tipKey = insight.metric.experiment?.tip;
+  const tip = tipKey ? TIPS[tipKey] : undefined;
+  const card = METRIC_CARD[insight.metric.key];
   return (
-    <Link href="/insights/" className="pressable flex items-center gap-4 rounded-card-lg bg-surface p-4">
-      <ProgressRing value={days / MIN_DAYS} size={52} stroke={6}>
-        <span className="text-[13px] font-semibold text-ink tabular-nums">
-          {days}/{MIN_DAYS}
-        </span>
-      </ProgressRing>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[17px] font-semibold text-ink">
-          До инсайтов {left} {plural(left, ["день", "дня", "дней"])}
-        </span>
-        <span className="block text-[13px] text-muted">Дни, где есть и чек-ин, и тест</span>
-      </span>
-      <ChevronRight aria-hidden size={18} className="text-chevron" />
-    </Link>
+    <section aria-labelledby="disc-h" className="rounded-[20px] bg-soft p-4">
+      <h2 id="disc-h" className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.07em] text-accent uppercase">
+        <Sparkles aria-hidden size={14} /> Открытие недели
+      </h2>
+      <p className="mt-1.5 text-[17px] leading-snug text-ink">{insight.text}</p>
+      <p className="mt-1 text-[13px] text-muted">
+        связано · {insight.days} {plural(insight.days, DAYS)} твоих данных
+      </p>
+      <div className="mt-1 flex flex-wrap items-center gap-x-4">
+        <Link href="/insights/" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-link">
+          Все открытия
+        </Link>
+        {tip ? (
+          <a href={tip.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[13px] text-muted underline">
+            Источник: {tip.source}
+            <span className="sr-only"> (откроется в новой вкладке)</span>
+          </a>
+        ) : (
+          card && (
+            <a href={cardHref(card)} className="inline-flex min-h-11 items-center text-[13px] text-muted underline">
+              Что говорят исследования
+            </a>
+          )
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -376,16 +347,16 @@ function Tip({ data }: { data: CheckInData }) {
   const key = pickTip(data);
   const tip = TIPS[key];
   return (
-    <section aria-labelledby="tip-h" className="rounded-card-lg bg-surface p-4">
-      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
-        <Lightbulb aria-hidden size={15} className="text-orange" /> Совет на завтра
+    <section aria-labelledby="tip-h" className="rounded-[20px] bg-apricot-soft p-4">
+      <p className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.07em] text-muted uppercase">
+        <Lightbulb aria-hidden size={14} /> Совет на завтра · общий совет
       </p>
       <h2 id="tip-h" className="mt-1.5 text-[17px] font-semibold text-ink">
         {tip.title}
       </h2>
-      <p className="mt-1 text-[15px] leading-relaxed text-ink/90">{tip.text}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-x-4">
-        <a href={cardHref(TIP_CARD[key])} className="inline-flex min-h-11 items-center text-[15px] font-medium text-link">
+      <p className="mt-1 text-[15px] leading-relaxed text-ink">{tip.text}</p>
+      <div className="mt-1 flex flex-wrap items-center gap-x-4">
+        <a href={cardHref(TIP_CARD[key])} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-link">
           Подробнее
         </a>
         <a href={tip.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[13px] text-muted underline">
@@ -393,6 +364,29 @@ function Tip({ data }: { data: CheckInData }) {
           <span className="sr-only"> (откроется в новой вкладке)</span>
         </a>
       </div>
+      <p className="text-[12px] text-muted">Не является медицинской консультацией</p>
     </section>
+  );
+}
+
+/** «Мне сейчас тяжело»: always available, opens the crisis/help card in place. */
+function QuietHelp() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="pt-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="mx-auto flex min-h-11 items-center px-3 text-[15px] text-link underline underline-offset-4"
+      >
+        Мне сейчас тяжело
+      </button>
+      {open && (
+        <div className="mt-2">
+          <CrisisCard />
+        </div>
+      )}
+    </div>
   );
 }

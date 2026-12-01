@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChoiceField } from "@/components/ui/controls";
 import { DEFAULT_GOAL, GOALS, getFocusGoal, setFocusGoal, type Goal } from "@/lib/focusGoal";
+import { groupBox, groupFooter, groupTitle } from "./style";
 
 const OPTIONS = GOALS.map((g) => ({ value: String(g), label: `${g} мин` }));
 
@@ -27,13 +28,13 @@ export function FocusGoalCard() {
 
   return (
     <section aria-labelledby="s-goal">
-      <h2 id="s-goal" className="px-4 pb-1.5 text-[13px] text-muted uppercase">
+      <h2 id="s-goal" className={groupTitle}>
         Цель фокуса
       </h2>
-      <div className="group-list p-4">
+      <div className={`${groupBox} p-4`}>
         <ChoiceField legend="Минут фокус-сессий в день" name="goal" value={String(goal)} options={OPTIONS} onChange={change} columns={2} />
       </div>
-      <p className="px-4 pt-1.5 text-[13px] leading-snug text-muted">Кольцо «Фокус» на главной замкнётся, когда наберёте эти минуты. Начните с малого.</p>
+      <p className={groupFooter}>Кольцо «Фокус» на главной замкнётся, когда наберёте эти минуты. Начните с малого.</p>
     </section>
   );
 }

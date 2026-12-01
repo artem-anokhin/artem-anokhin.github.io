@@ -6,17 +6,18 @@ import type { SphereStyle } from "@/lib/spheres";
 import { tap } from "@/lib/haptics";
 
 export const btnPrimary =
-  "pressable inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-[14px] bg-accent px-5 text-[17px] font-semibold text-white transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:bg-pressed disabled:text-muted";
+  "pressable btn-lip inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-2xl bg-accent px-5 text-[17px] font-semibold text-white transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:bg-pressed disabled:text-muted disabled:shadow-none";
 export const btnSecondary =
-  "pressable inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-[14px] bg-soft px-5 text-[17px] font-semibold text-link transition-colors hover:bg-soft-hover";
+  "pressable inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-2xl bg-soft px-5 text-[17px] font-semibold text-link transition-colors hover:bg-soft-hover";
+/** Quiet text-only action (e.g. «Пропустить»). */
+export const btnGhost =
+  "pressable inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-2xl px-5 text-[17px] font-semibold text-muted transition-colors hover:bg-black/5";
 /** Primary button on night (dark) surfaces. */
 export const btnNight =
-  "pressable inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-[14px] bg-accent px-5 text-[17px] font-semibold text-white transition-colors hover:bg-deep disabled:opacity-50";
+  "pressable btn-lip inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-2xl bg-accent px-5 text-[17px] font-semibold text-white transition-colors hover:bg-deep disabled:opacity-50";
 export const btnNightGhost =
-  "pressable inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-[14px] bg-night-2 px-5 text-[17px] font-semibold text-night-ink transition-colors hover:bg-[#2c2c2e]";
+  "pressable inline-flex min-h-[50px] items-center justify-center gap-2 text-center rounded-2xl bg-night-2 px-5 text-[17px] font-semibold text-night-ink transition-colors hover:bg-white/15";
 
-/** Default look when no sphere is given (onboarding, settings). */
-const NEUTRAL: Pick<SphereStyle, "base" | "tint" | "ink"> = { base: "bg-accent", tint: "bg-surface", ink: "text-link" };
 type Theme = Pick<SphereStyle, "base" | "tint" | "ink">;
 
 const focusRing = "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent has-[:focus-visible]:outline-offset-2";
@@ -38,7 +39,6 @@ export function ChoiceField<T extends string>({
   options,
   onChange,
   columns = 1,
-  theme = NEUTRAL,
 }: {
   legend: string;
   name: string;
@@ -46,6 +46,7 @@ export function ChoiceField<T extends string>({
   options: readonly { value: T; label: string }[];
   onChange: (v: T) => void;
   columns?: 1 | 2 | 3;
+  /** Kept for API compatibility; selection is always the brand leaf ring. */
   theme?: Theme;
 }) {
   const cols = columns === 1 ? "grid-cols-1" : columns === 2 ? "grid-cols-2" : "grid-cols-3";
@@ -58,8 +59,8 @@ export function ChoiceField<T extends string>({
           return (
             <label
               key={o.value}
-              className={`pressable flex min-h-[50px] cursor-pointer items-center justify-center rounded-[12px] px-3 text-center text-[15px] font-semibold transition-colors ${
-                on ? `${theme.base} text-white` : "bg-surface text-ink ring-1 ring-line ring-inset hover:bg-pressed"
+              className={`pressable flex min-h-14 cursor-pointer items-center justify-center rounded-2xl bg-surface px-3 text-center text-[15px] font-semibold text-ink transition-shadow ${
+                on ? "ring-2 ring-leaf ring-inset" : "ring-1 ring-line ring-inset hover:bg-pressed"
               } ${focusRing}`}
             >
               <input type="radio" name={name} value={o.value} checked={on} onChange={() => { tap(); onChange(o.value); }} className="sr-only" />
@@ -125,6 +126,26 @@ function Bars({ n }: { n: Scale5 }) {
   );
 }
 
+/** Leaf-density glyph: more leaves = more of it (brand scale instead of stars). */
+const LEAVES: readonly [number, number, number][] = [
+  [20, 13, -90],
+  [11, 22, -30],
+  [29, 22, 30],
+  [12, 31, -50],
+  [28, 31, 50],
+];
+function Leaves({ n }: { n: Scale5 }) {
+  return (
+    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden>
+      <path d="M20 38 V16" stroke="#2F7D4F" strokeWidth="2.2" strokeLinecap="round" />
+      {LEAVES.slice(0, n).map(([x, y, r], i) => (
+        <ellipse key={i} cx={x} cy={y} rx="8" ry="4.2" transform={`rotate(${r} ${x} ${y})`} fill={n === 5 ? "#2F7D4F" : "#4FA36A"} />
+      ))}
+      {n === 5 && <circle cx="20" cy="8" r="3.4" fill="#EE8A4D" />}
+    </svg>
+  );
+}
+
 /** 1–5 scale: glyph tiles, the chosen word shown below. */
 export function ScaleField({
   legend,
@@ -133,8 +154,7 @@ export function ScaleField({
   onChange,
   low,
   high,
-  theme = NEUTRAL,
-  glyph = "bars",
+  glyph = "leaves",
   words,
 }: {
   legend: string;
@@ -144,7 +164,7 @@ export function ScaleField({
   low: string;
   high: string;
   theme?: Theme;
-  glyph?: "face" | "bars";
+  glyph?: "leaves" | "face" | "bars";
   /** Optional word for each value (index 0 = 1). */
   words?: readonly [string, string, string, string, string];
 }) {
@@ -159,8 +179,8 @@ export function ScaleField({
           return (
             <label
               key={n}
-              className={`pressable flex h-14 cursor-pointer items-center justify-center rounded-[12px] transition-colors ${
-                on ? `${theme.base} text-white` : `bg-surface ring-1 ring-line ring-inset ${theme.ink}`
+              className={`pressable flex h-[72px] cursor-pointer items-center justify-center rounded-2xl bg-surface text-ink transition-shadow ${
+                on ? "ring-2 ring-leaf ring-inset" : "ring-1 ring-line ring-inset hover:bg-pressed"
               } ${focusRing}`}
             >
               <input
@@ -175,12 +195,12 @@ export function ScaleField({
                 className="sr-only"
                 aria-label={`${n} из 5${n === 1 ? ` — ${low}` : n === 5 ? ` — ${high}` : ""}`}
               />
-              {glyph === "face" ? <Face n={n} /> : <Bars n={n} />}
+              {glyph === "face" ? <Face n={n} /> : glyph === "bars" ? <Bars n={n} /> : <Leaves n={n} />}
             </label>
           );
         })}
       </div>
-      <p aria-hidden className={`mt-2 text-center text-[15px] font-semibold ${theme.ink}`}>
+      <p aria-hidden className="mt-2 text-center text-[15px] font-semibold text-ink">
         {word}
       </p>
     </fieldset>
@@ -196,7 +216,6 @@ export function Stepper({
   max,
   step = 1,
   unit,
-  theme = NEUTRAL,
 }: {
   label: string;
   value: number;
@@ -209,11 +228,11 @@ export function Stepper({
 }) {
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v * 100) / 100)));
   const shown = String(value).replace(".", ",");
-  const btn = `pressable grid size-11 place-items-center rounded-full bg-soft ${theme.ink} disabled:opacity-40`;
+  const btn = "pressable grid size-11 place-items-center rounded-full bg-soft text-accent disabled:opacity-40";
   return (
     <div role="group" aria-label={label}>
       <p className="mb-2.5 text-[15px] font-semibold text-ink">{label}</p>
-      <div className="flex items-center justify-between rounded-[14px] bg-surface p-2 ring-1 ring-line ring-inset">
+      <div className="flex items-center justify-between rounded-2xl bg-surface p-2 ring-1 ring-line ring-inset">
         <button type="button" className={btn} onClick={() => set(value - step)} disabled={value <= min} aria-label={`Уменьшить: ${label}`}>
           <Minus aria-hidden size={22} />
         </button>
@@ -232,7 +251,7 @@ export function Stepper({
 const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0"));
 const MINUTES = Array.from({ length: 12 }, (_, m) => String(m * 5).padStart(2, "0"));
 const selectCls =
-  "stat h-14 min-w-0 flex-1 appearance-none rounded-[12px] bg-surface text-center text-[24px] text-ink ring-1 ring-line ring-inset focus-visible:outline-3 focus-visible:outline-accent";
+  "stat h-14 min-w-0 flex-1 appearance-none rounded-2xl bg-surface text-center text-[24px] text-ink ring-1 ring-line ring-inset focus-visible:outline-3 focus-visible:outline-accent";
 
 /** 24-hour time picker (hours + 5-minute steps), independent of the phone's 12/24 h setting. */
 export function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {

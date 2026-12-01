@@ -7,6 +7,8 @@ import { HELP_LINES } from "@/lib/crisis";
 import { ReminderCard } from "./ReminderCard";
 import { FocusGoalCard } from "./FocusGoalCard";
 import { InstallRow } from "./InstallRow";
+import { GardenToggle } from "./GardenToggle";
+import { groupBox, groupFooter, groupTitle } from "./style";
 import { db } from "@/lib/db";
 import { DEMO_DAYS, clearDemo, isDemo, loadDemo } from "@/lib/demo";
 import { deleteAllData, downloadJson, exportData, exportFileName, importData } from "@/lib/privacy";
@@ -155,7 +157,7 @@ export function SettingsScreen() {
   }
 
   const row = "flex min-h-[50px] w-full items-center gap-3 px-4 py-2.5 text-left text-[17px] active:bg-pressed";
-  const icon = (bg: string) => `grid size-[30px] shrink-0 place-items-center rounded-[7px] text-white ${bg}`;
+  const icon = (bg: string) => `grid size-[30px] shrink-0 place-items-center rounded-full text-white ${bg}`;
 
   return (
     <div className="space-y-7">
@@ -173,6 +175,8 @@ export function SettingsScreen() {
           </p>
         </div>
       </Group>
+
+      <GardenToggle />
 
       <FocusGoalCard />
 
@@ -214,8 +218,8 @@ export function SettingsScreen() {
       </Group>
 
       {pending !== null && (
-        <div role="group" aria-labelledby="s-import-confirm" className="rounded-card-lg bg-surface p-4">
-          <p id="s-import-confirm" className="text-[17px] font-semibold text-ink">
+        <div role="group" aria-labelledby="s-import-confirm" className="rounded-[24px] bg-apricot-soft p-4">
+          <p id="s-import-confirm" className="text-[17px] font-semibold text-night">
             Заменить текущие данные данными из файла?
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -254,7 +258,7 @@ export function SettingsScreen() {
       <Group id="s-about" title="Поддержка" footer="Или обратитесь к психологу вашего вуза.">
         {HELP_LINES.map((l) => (
           <a key={l.phone} href={`tel:${l.phone}`} className={row}>
-            <span className="w-12 text-[22px] font-bold text-link tabular-nums">{l.phone}</span>
+            <span className="w-14 font-display text-[22px] font-black text-link tabular-nums">{l.phone}</span>
             <span className="flex-1 text-[15px] text-ink">{l.label}</span>
           </a>
         ))}
@@ -272,15 +276,15 @@ export function SettingsScreen() {
   );
 }
 
-/** iOS-style settings group: small header, white rows, muted footer. */
+/** Settings group: small green label, rounded white rows, muted footer. */
 function Group({ id, title, footer, children }: { id: string; title: string; footer?: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="px-4 pb-1.5 text-[13px] text-muted uppercase">
+      <h2 id={id} className={groupTitle}>
         {title}
       </h2>
-      <div className="group-list">{children}</div>
-      {footer && <p className="px-4 pt-1.5 text-[13px] leading-snug text-muted">{footer}</p>}
+      <div className={groupBox}>{children}</div>
+      {footer && <p className={groupFooter}>{footer}</p>}
     </section>
   );
 }

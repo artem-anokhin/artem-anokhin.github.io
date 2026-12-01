@@ -1,18 +1,18 @@
-import { BookOpen, ChartLine, Settings, Sprout, Sun, Timer, type LucideIcon } from "lucide-react";
+import { BookOpen, Lightbulb, Settings, Sprout, Sun, Timer, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; also?: readonly string[] };
 
-/** 4 tabs (docs/DESIGN.md §5). `also` = other sections that light up the same tab. */
+/** 4 tabs: Сегодня · Открытия · Фокус · Сад. `also` = other sections that light up the same tab. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Сегодня", icon: Sun, also: ["/settings/", "/checkin/", "/habits/", "/goals/", "/notes/"] },
+  { href: "/insights/", label: "Открытия", icon: Lightbulb, also: ["/library/", "/week/", "/history/", "/stats/"] },
   { href: "/focus/", label: "Фокус", icon: Timer, also: ["/test/", "/breathe/", "/tests/"] },
   { href: "/tree/", label: "Сад", icon: Sprout },
-  { href: "/insights/", label: "Инсайты", icon: ChartLine, also: ["/library/", "/week/", "/history/", "/stats/"] },
 ];
 
 /** Extra desktop-sidebar items (mobile reaches them from screens). */
 export const SIDEBAR_EXTRA: readonly NavItem[] = [
-  { href: "/library/", label: "Библиотека", icon: BookOpen },
+  { href: "/library/", label: "Полка знаний", icon: BookOpen },
   { href: "/settings/", label: "Настройки", icon: Settings },
 ];
 

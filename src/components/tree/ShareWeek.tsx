@@ -19,7 +19,7 @@ export function ShareWeek({ stageName, activeDays }: { stageName: string; active
   }, []);
 
   async function onShare() {
-    const tree = document.querySelector("#tree-card svg[role=img]");
+    const tree = document.querySelector("#share-oskin svg[role=img]");
     if (!tree) return;
     setStatus("busy");
     try {
@@ -42,8 +42,8 @@ export function ShareWeek({ stageName, activeDays }: { stageName: string; active
       </button>
       <p role="status" className="mt-2 text-sm text-muted">
         {status === "downloaded" && "Картинка сохранена — можно выложить в сторис."}
-        {status === "error" && "Не получилось создать картинку. Попробуйте ещё раз."}
-        {(status === "idle" || status === "busy") && "На картинке только дерево и число дней с чек-ином. Без заметок и оценок."}
+        {status === "error" && "Не получилось создать картинку. Попробуй ещё раз."}
+        {(status === "idle" || status === "busy") && "На картинке только Өскін и число дней с Минуткой. Без заметок и оценок."}
       </p>
     </div>
   );

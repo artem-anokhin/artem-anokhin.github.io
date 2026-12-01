@@ -210,6 +210,10 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
     --color-surface: #1d2640;
     --color-card: #1d2640;
     --color-line: #2e3a59;
+    --color-steppe: #1f3328;
+    --color-apricot-soft: #3a2a22;
+    --color-garden: #1f3328;
+    --color-soft: #25305a;
     --color-ink: #ffffff;
     --color-muted: #98989f;
     --color-soft: #1a2547;

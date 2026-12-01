@@ -30,12 +30,14 @@ import { hasCrisisWording } from "@/lib/crisis";
 import { NOISES, chime, isNoiseId, playNoise, stopNoise, unlockAudio, type NoiseId } from "@/lib/sound";
 import { CrisisCard } from "@/components/CrisisCard";
 import { loadTree } from "@/lib/garden";
-import { GrowingSprout, sproutPhase } from "./GrowingSprout";
+import { sproutPhase } from "./GrowingSprout";
+import { ShanyrakTimer } from "./ShanyrakTimer";
+import { DawnScene, type OskinStage } from "@/components/brand/Oskin";
 import { ShareSession } from "./ShareSession";
 import { listGoals, openSteps, toggleStep, type GoalStep } from "@/lib/goals";
 import { NewAwardChip } from "@/components/tree/NewAwardChip";
 import { btnNight, btnNightGhost } from "@/components/ui/controls";
-import { DropIcon, ProgressRing, TreeScene } from "@/components/ui/visuals";
+import { DropIcon, ProgressRing } from "@/components/ui/visuals";
 
 type View =
   | { kind: "loading" }
@@ -89,7 +91,7 @@ function useWakeLock(on: boolean) {
   }, [on]);
 }
 
-/** «Фокус»: study timer that waters the tree (night surface, docs/DESIGN.md §4). */
+/** «Тихий заход»: focus timer on the night surface; Өскін grows while you work. */
 export function FocusScreen() {
   const [view, setView] = useState<View>({ kind: "loading" });
   const [length, setLength] = useState<SessionLength>(25);
@@ -287,8 +289,8 @@ export function FocusScreen() {
         {view.kind === "setup" && (
           <div className="stagger space-y-7">
             <header>
-              <h1 className="title mt-1 text-[32px] text-night-ink">Фокус-сессия</h1>
-              <p className="mt-2 text-[17px] text-night-muted">Учитесь без отвлечений: за сессию из семени вырастет росток, а дерево получит каплю.</p>
+              <h1 className="mt-1 font-display text-[28px] leading-tight font-bold text-night-ink">Тихий заход</h1>
+              <p className="mt-2 text-[17px] text-night-muted">Одна задача, телефон в сторону. Өскін растёт, пока ты занят, а сад получает каплю.</p>
             </header>
 
             {invite && (
@@ -315,22 +317,25 @@ export function FocusScreen() {
               </section>
             )}
 
-            <TreeScene night stage={stage} wilting={false} title="Ваше дерево ночью" className="h-56 rounded-card-lg" />
+            <div className="overflow-hidden rounded-[28px] bg-night-2">
+              <DawnScene night stage={Math.max(0, Math.min(4, stage)) as OskinStage} mood="calm" height={200} title="Өскін на холме ночью" />
+            </div>
 
             <fieldset>
               <legend className="mb-3 text-[17px] font-semibold text-night-ink">Длительность</legend>
-              <div className="grid grid-cols-3 gap-1 rounded-full bg-night-2 p-1">
+              <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${SESSION_LENGTHS.length}, minmax(0, 1fr))` }}>
                 {SESSION_LENGTHS.map((m) => {
                   const on = m === length;
                   return (
                     <label
                       key={m}
-                      className={`pressable flex min-h-12 cursor-pointer items-center justify-center rounded-full text-[17px] font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-glow ${
-                        on ? "bg-white text-accent" : "text-night-ink/85"
+                      className={`pressable flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-2xl leading-none transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-glow ${
+                        on ? "bg-white text-[#1B2540] ring-2 ring-apricot ring-inset" : "bg-night-2 text-night-ink/90"
                       }`}
                     >
-                      <input type="radio" name="len" value={m} checked={on} onChange={() => setLength(m)} className="sr-only" />
-                      {m} мин
+                      <input type="radio" name="len" value={m} checked={on} onChange={() => setLength(m)} className="sr-only" aria-label={`${m} мин`} />
+                      <span aria-hidden className="font-display text-[22px] font-black tabular-nums">{m}</span>
+                      <span aria-hidden className="mt-1 text-[13px] font-medium">мин</span>
                     </label>
                   );
                 })}
@@ -469,7 +474,7 @@ export function FocusScreen() {
               {view.active.task ? view.active.task : "Фокус"} · {view.active.minutes} минут
             </p>
             <RunningSprout active={view.active} now={now} />
-            <p className="max-w-xs text-[15px] text-night-muted">Телефон отложен — росток растёт. Можно закрыть вкладку: таймер продолжится.</p>
+            <p className="max-w-xs text-[15px] text-night-muted">Телефон отложен — Өскін растёт. Можно закрыть вкладку: таймер продолжится.</p>
             {noise !== "off" && (
               <button
                 type="button"
@@ -520,14 +525,12 @@ export function FocusScreen() {
         {view.kind === "done" && (
           <div id="session-done" className="flex flex-1 flex-col items-center justify-center-safe gap-4 text-center" role="status">
             <div className="animate-pop">
-              <ProgressRing night size={150} stroke={7} value={1} color="#83CF6E">
-                <GrowingSprout progress={1} className="w-[100px]" />
-              </ProgressRing>
+              <ShanyrakTimer progress={1} size={190} mood="happy" />
             </div>
             <p className="inline-flex animate-drop items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold text-night-ink">
-              <DropIcon size={20} /> +1 капля в ваше дерево
+              <DropIcon size={20} /> +1 капля в сад
             </p>
-            <h1 className="title text-[30px] text-night-ink">
+            <h1 className="font-display text-[26px] leading-tight font-bold text-night-ink">
               {view.minutes} {plural(view.minutes, ["минута", "минуты", "минут"])} фокуса
             </h1>
             {view.task && <p className="-mt-4 text-[17px] text-night-ink/85">{view.task}</p>}
@@ -631,28 +634,26 @@ export function FocusScreen() {
   );
 }
 
-/** Running view centrepiece: the sprout grows with the ring; a drop waters it every 20%. */
+/** Running view centrepiece: the shanyrak ring fills, Өскін grows from seed to bloom. */
 function RunningSprout({ active, now }: { active: ActiveSession; now: number }) {
   const left = remainingMs(active, now);
   const p = 1 - left / (active.minutes * 60_000);
   const milestone = Math.floor(Math.max(0, Math.min(1, p)) * 5);
   return (
     <>
-      <ProgressRing night size={256} stroke={10} value={p} label={`Осталось ${fmt(left)}`}>
-        <span className="relative block">
-          <GrowingSprout progress={p} className="w-[210px]" />
-          {milestone > 0 && (
-            <span key={milestone} className="absolute top-6 left-1/2 -ml-2.5 animate-water" aria-hidden>
-              <DropIcon size={20} />
-            </span>
-          )}
-        </span>
-      </ProgressRing>
+      <span className="relative block">
+        <ShanyrakTimer progress={p} label={`Осталось ${fmt(left)}`} />
+        {milestone > 0 && (
+          <span key={milestone} className="absolute top-10 left-1/2 -ml-2.5 animate-water" aria-hidden>
+            <DropIcon size={20} />
+          </span>
+        )}
+      </span>
       <div>
-        <p className="stat text-[56px] text-night-ink" aria-live="off">
+        <p className="font-display text-[52px] leading-none font-black text-night-ink tabular-nums" aria-live="off">
           {fmt(left)}
         </p>
-        <p className="mt-2 text-[17px] font-semibold text-[#9BDB7E]" aria-live="polite">
+        <p className="mt-3 text-[17px] font-semibold text-[#9BDB7E]" aria-live="polite">
           {sproutPhase(p)}
         </p>
       </div>

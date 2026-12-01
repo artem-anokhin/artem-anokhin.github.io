@@ -7,7 +7,7 @@ import { getProfile } from "./settings";
  * the `sessions` table and water the tree (one drop per day with a session).
  */
 
-export const SESSION_LENGTHS = [15, 25, 50] as const;
+export const SESSION_LENGTHS = [5, 10, 15, 25, 50] as const;
 export type SessionLength = (typeof SESSION_LENGTHS)[number];
 const ACTIVE_KEY = "activeSession";
 

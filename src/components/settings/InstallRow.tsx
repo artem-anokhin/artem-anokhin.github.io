@@ -2,6 +2,7 @@
 
 import { Share, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
+import { groupBox, groupFooter, groupTitle } from "./style";
 
 type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -44,12 +45,12 @@ export function InstallRow() {
 
   return (
     <section aria-labelledby="s-install">
-      <h2 id="s-install" className="px-4 pb-1.5 text-[13px] text-muted uppercase">
+      <h2 id="s-install" className={groupTitle}>
         Приложение
       </h2>
-      <div className="group-list">
+      <div className={groupBox}>
         <button type="button" onClick={onClick} aria-expanded={prompt ? undefined : showHow} className="flex min-h-[50px] w-full items-center gap-3 px-4 py-2.5 text-left text-[17px] active:bg-pressed">
-          <span className="grid size-[30px] shrink-0 place-items-center rounded-[7px] bg-ink text-surface">
+          <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-ink text-surface">
             <Smartphone aria-hidden size={18} />
           </span>
           <span className="flex-1 text-ink">Установить на экран «Домой»</span>
@@ -63,7 +64,7 @@ export function InstallRow() {
           </p>
         )}
       </div>
-      <p className="px-4 pt-1.5 text-[13px] leading-snug text-muted">Работает без интернета, данные остаются на устройстве.</p>
+      <p className={groupFooter}>Работает без интернета, данные остаются на устройстве.</p>
     </section>
   );
 }

@@ -55,7 +55,7 @@ describe("treeState", () => {
     expect(at("2026-11-20").wilting).toBe(true); // 17, 18, 19 silent
     expect(at("2026-11-20").drops).toBe(1); // drops are kept
     const msgs = treeMessages(at("2026-11-20"));
-    expect(msgs[0]?.text).toMatch(/капли на месте/);
+    expect(msgs[0]?.text).toMatch(/листья на месте/);
     expect(msgs[1]?.source?.name).toMatch(/Lally/);
   });
 
@@ -67,8 +67,8 @@ describe("treeState", () => {
     });
     expect(s.week).toEqual({ checkins: 2, tests: 2, sessions: 0, best: { score: 72, date: "2026-11-18" } });
     expect(treeMessages(s).map((m) => m.text)).toEqual([
-      "За 7 дней чек-инов: 2, тестов: 2.",
-      "Лучший Focus Score недели — 72, в среду.",
+      "За 7 дней Минуток: 2, тестов: 2.",
+      "Лучший балл фокуса недели — 72, в среду.",
     ]);
   });
 

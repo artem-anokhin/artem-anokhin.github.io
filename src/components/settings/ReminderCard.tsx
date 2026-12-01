@@ -4,6 +4,7 @@ import { CalendarPlus } from "lucide-react";
 import { useState } from "react";
 import { TimeField } from "@/components/ui/controls";
 import { buildIcs, googleCalendarUrl, isTime } from "@/lib/reminder";
+import { groupBox, groupFooter, groupTitle } from "./style";
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
 
@@ -29,10 +30,10 @@ export function ReminderCard() {
   const row = "flex min-h-[50px] w-full items-center gap-3 px-4 py-2.5 text-left text-[17px] active:bg-pressed";
   return (
     <section id="reminder" aria-labelledby="s-reminder" className="scroll-mt-6">
-      <h2 id="s-reminder" className="px-4 pb-1.5 text-[13px] text-muted uppercase">
+      <h2 id="s-reminder" className={groupTitle}>
         Напоминание
       </h2>
-      <div className="group-list">
+      <div className={groupBox}>
         <div className="px-4 py-3">
           <TimeField label="Время чек-ина" value={time} onChange={(v) => { setTime(v); setDone(false); }} />
         </div>
@@ -53,7 +54,7 @@ export function ReminderCard() {
           Другой календарь (.ics)
         </button>
       </div>
-      <p role="status" className="px-4 pt-1.5 text-[13px] leading-snug text-muted">
+      <p role="status" className={groupFooter}>
         {done
           ? "Готово — проверьте, что событие появилось в календаре."
           : "Ежедневное событие в вашем календаре. Google получит только время, название и ссылку. Для iPhone выберите .ics."}

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { CrisisCard } from "@/components/CrisisCard";
 import Link from "next/link";
-import { X } from "lucide-react";
-import { ChoiceField, ScaleField, Stepper, TimeField, YesNoField } from "@/components/ui/controls";
-import { SPHERE_STYLE } from "@/lib/spheres";
+import { ChevronLeft, X } from "lucide-react";
+import { ChoiceField, ScaleField, Stepper, TimeField, YesNoField, btnGhost, btnPrimary } from "@/components/ui/controls";
+import { OskinHead, type OskinMood } from "@/components/brand/Oskin";
 import {
   ACTIVITY_OPTIONS,
   FOOD_OPTIONS,
@@ -25,6 +25,46 @@ import { TagPicker } from "./TagPicker";
 import type { Mode } from "@/lib/settings";
 
 const TOTAL = SPHERES.length + 1; // 7 spheres + optional note
+
+/** Өскін reacts to the sphere on screen (never sad or punishing). */
+function moodFor(key: SphereKey | null, d: CheckInData): OskinMood {
+  switch (key) {
+    case "sleep":
+      return "sleepy";
+    case "caffeine":
+      return "surprised";
+    case "mind":
+      return d.mind.mood >= 4 ? "happy" : d.mind.mood <= 2 ? "tired" : "calm";
+    case "activity":
+    case "rest":
+      return "happy";
+    case "work":
+      return "focused";
+    default:
+      return "calm";
+  }
+}
+
+/** Seven leaves: one per sphere, filled as you go. */
+function LeafProgress({ step }: { step: number }) {
+  return (
+    <div className="flex flex-1 items-center justify-center gap-1.5" aria-hidden>
+      {SPHERES.map((x, i) => {
+        const state = i < step ? "done" : i === step ? "now" : "todo";
+        return (
+          <svg key={x.key} viewBox="0 0 24 16" width="26" height="18">
+            <path
+              d="M2 14 C3 6 10 1 22 2 C21 10 14 15 2 14Z"
+              fill={state === "done" ? "#4FA36A" : state === "now" ? "#8CC97C" : "none"}
+              stroke={state === "todo" ? "#9FC79A" : "#2F7D4F"}
+              strokeWidth={state === "todo" ? 1.6 : 1.2}
+            />
+          </svg>
+        );
+      })}
+    </div>
+  );
+}
 
 export function CheckInWizard({
   initial,
@@ -46,6 +86,12 @@ export function CheckInWizard({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // What the current sphere looked like on entry, so «Пропустить» leaves it unanswered.
+  const entry = useRef<{ key: SphereKey; value: unknown; had: boolean } | null>({
+    key: "sleep",
+    value: initial.sleep,
+    had: initial.answered === undefined || initial.answered.includes("sleep"),
+  });
   const firstRender = useRef(true);
 
   // Move focus to the new sphere title so keyboard and screen-reader users follow the step.
@@ -93,6 +139,21 @@ export function CheckInWizard({
   const title = isNote ? "Заметка" : step === 5 ? (mode === "work" ? "Работа" : "Учёба") : (SPHERES[step]?.title ?? "");
   const progress = Math.round(((step + 1) / TOTAL) * 100);
 
+  const go = (n: number) => {
+    const key = SPHERES[n]?.key;
+    entry.current = key ? { key, value: d[key], had: touched === null || touched.has(key) } : null;
+    setStep(n);
+  };
+
+  const skip = () => {
+    const e = entry.current;
+    if (e && SPHERES[step]?.key === e.key) {
+      setD((prev) => ({ ...prev, [e.key]: e.value }));
+      if (!e.had) setTouched((prev) => (prev === null || !prev.has(e.key) ? prev : new Set([...prev].filter((k) => k !== e.key))));
+    }
+    go(step + 1);
+  };
+
   async function save() {
     setSaving(true);
     setError(false);
@@ -105,9 +166,9 @@ export function CheckInWizard({
   }
 
   const sphereKey = isNote ? null : SPHERES[step]!.key;
-  const st = sphereKey ? SPHERE_STYLE[sphereKey] : null;
-  const theme = st ?? { base: "bg-navy", tint: "bg-bg", ink: "text-link" };
-  const question = isNote ? "Как прошёл день?" : QUESTIONS[sphereKey!];
+  // Chips and tiles use the brand leaf for «chosen», not sphere colours.
+  const theme = { base: "bg-leaf-deep", tint: "bg-bg", ink: "text-ink" };
+  const question = isNote ? "Пара слов о дне?" : QUESTIONS[sphereKey!];
 
   return (
     <form
@@ -115,40 +176,35 @@ export function CheckInWizard({
       onSubmit={(e) => {
         e.preventDefault();
         if (isNote) void save();
-        else setStep(step + 1);
+        else go(step + 1);
       }}
     >
       <div className="mx-auto w-full max-w-xl flex-1 px-4 pt-[calc(8px+env(safe-area-inset-top))]">
-        <div className="flex items-center gap-3">
-          <Link href="/" aria-label="Закрыть чек-ин" className="pressable grid size-11 shrink-0 place-items-center text-link">
+        <div className="flex items-center gap-2">
+          {step > 0 ? (
+            <button type="button" aria-label="Назад" onClick={() => go(step - 1)} className="pressable grid size-11 shrink-0 place-items-center rounded-full text-link">
+              <ChevronLeft aria-hidden size={24} />
+            </button>
+          ) : (
+            <span className="size-11 shrink-0" aria-hidden />
+          )}
+          <div role="progressbar" aria-label="Прогресс Минутки" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="flex flex-1">
+            <LeafProgress step={step} />
+          </div>
+          <Link href="/" aria-label="Закрыть Минутку" className="pressable grid size-11 shrink-0 place-items-center rounded-full text-muted">
             <X aria-hidden size={22} />
           </Link>
-          <div
-            role="progressbar"
-            aria-label="Прогресс отметки"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progress}
-            className="grid flex-1 grid-cols-8 gap-1"
-          >
-            {[...SPHERES.map((x) => x.key), "note" as const].map((k, i) => (
-              <span
-                key={k}
-                className={`h-1 rounded-full transition-colors ${
-                  i < step ? (k === "note" ? "bg-accent" : SPHERE_STYLE[k].base) : i === step ? theme.base : "bg-fill-strong"
-                }`}
-              />
-            ))}
-          </div>
         </div>
 
-        <section key={step} className="stagger mt-6 space-y-6 pb-6" aria-labelledby="sphere-title">
-          <div>
-            <p className={`text-[13px] font-semibold ${st?.ink ?? "text-link"}`}>{isNote ? "Последний шаг" : `Сфера ${step + 1} из ${SPHERES.length}`}</p>
-            <h2 id="sphere-title" ref={headingRef} tabIndex={-1} className="title text-[34px] focus:outline-none">
-              {title}
+        <section key={step} className="stagger mt-4 space-y-6 pb-6" aria-labelledby="sphere-title">
+          <div className="flex flex-col items-center text-center">
+            <OskinHead mood={moodFor(sphereKey, d)} size={76} />
+            <p className="mt-3 text-[12px] font-semibold tracking-[0.07em] text-leaf-deep uppercase">
+              {isNote ? "Последний шаг" : `${title} · ${step + 1} из ${SPHERES.length}`}
+            </p>
+            <h2 id="sphere-title" ref={headingRef} tabIndex={-1} className="mt-1 font-display text-[24px] leading-tight font-bold text-ink focus:outline-none">
+              {question}
             </h2>
-            <p className="mt-0.5 text-[17px] text-muted">{question}</p>
           </div>
 
           {step === 0 && (
@@ -160,7 +216,7 @@ export function CheckInWizard({
               <p className="-mt-3 text-[15px] text-muted" aria-live="polite">
                 Сон: <b>{safeHours(d.sleep.bedtime, d.sleep.wake)}</b>
               </p>
-              <ScaleField legend="Качество сна" name="sleepq" value={d.sleep.quality} onChange={(v) => patch("sleep", { quality: v })} low="плохо" high="отлично" theme={theme} glyph="face" words={["Плохо", "Так себе", "Нормально", "Хорошо", "Отлично"]} />
+              <ScaleField legend="Качество сна" name="sleepq" value={d.sleep.quality} onChange={(v) => patch("sleep", { quality: v })} low="плохо" high="отлично" theme={theme} words={["Плохо", "Так себе", "Нормально", "Хорошо", "Отлично"]} />
             </>
           )}
 
@@ -183,7 +239,7 @@ export function CheckInWizard({
 
           {step === 3 && (
             <>
-              <ScaleField legend="Настроение" name="mood" value={d.mind.mood} onChange={(v) => patch("mind", { mood: v })} low="плохое" high="отличное" theme={theme} glyph="face" words={["Плохое", "Грустно", "Ровное", "Хорошее", "Отличное"]} />
+              <ScaleField legend="Настроение" name="mood" value={d.mind.mood} onChange={(v) => patch("mind", { mood: v })} low="плохое" high="отличное" theme={theme} words={["Плохое", "Грустно", "Ровное", "Хорошее", "Отличное"]} />
               <ScaleField legend="Уровень стресса" name="stress" value={d.mind.stress} onChange={(v) => patch("mind", { stress: v })} low="спокойно" high="очень сильный" theme={theme} words={["Спокойно", "Немного", "Средний", "Высокий", "Очень сильный"]} />
               {picker("mind", "Какие были чувства?", { fold: 8, placeholder: "Своё: например, гордость" })}
             </>
@@ -191,8 +247,8 @@ export function CheckInWizard({
 
           {step === 4 && (
             <>
-              <ChoiceField legend="Сколько двигались сегодня?" name="activity" columns={2} value={d.activity.level} options={ACTIVITY_OPTIONS} onChange={(v) => patch("activity", { level: v })} theme={theme} />
-              {picker("activity", "Чем двигались?", { placeholder: "Своё: например, скалолазание" })}
+              <ChoiceField legend="Сколько движения" name="activity" columns={2} value={d.activity.level} options={ACTIVITY_OPTIONS} onChange={(v) => patch("activity", { level: v })} theme={theme} />
+              {picker("activity", "Какое было движение?", { placeholder: "Своё: например, скалолазание" })}
             </>
           )}
 
@@ -206,7 +262,7 @@ export function CheckInWizard({
 
           {step === 6 && (
             <>
-              {picker("rest", "Чем отдыхали?", { fold: 12, placeholder: "Своё: например, фанфики" })}
+              {picker("rest", "Что было из отдыха?", { fold: 12, placeholder: "Своё: например, фанфики" })}
               <ChoiceField legend="Какой это был отдых?" name="rest" columns={2} value={d.rest.type} options={REST_OPTIONS} onChange={(v) => {
                   restManual.current = true;
                   patch("rest", { type: v });
@@ -218,7 +274,7 @@ export function CheckInWizard({
             <>
               <label className="block">
                 <span className="mb-2 block text-[15px] font-semibold text-ink">
-                  Пара слов для себя <span className="font-normal text-muted">необязательно</span>
+                  Для себя <span className="font-normal text-muted">необязательно</span>
                 </span>
                 <textarea
                   rows={5}
@@ -237,26 +293,28 @@ export function CheckInWizard({
 
           {error && (
             <p role="alert" className="font-medium text-ink">
-              Не удалось сохранить. Попробуйте ещё раз — ответы не потерялись.
+              Не удалось сохранить. Попробуй ещё раз — ответы не потерялись.
             </p>
           )}
         </section>
       </div>
 
-      <div className="sticky bottom-0 border-t border-line bg-chrome/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-xl gap-3 px-5 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))]">
-          {step > 0 && (
-            <button type="button" className="pressable inline-flex min-h-[50px] items-center justify-center rounded-[14px] bg-soft px-5 text-[17px] font-semibold text-link" onClick={() => setStep(step - 1)}>
-              Назад
+      <div className="sticky bottom-0 bg-bg/95">
+        <div className="mx-auto grid max-w-xl grid-cols-[1fr_1.4fr] gap-3 px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))]">
+          {isNote ? (
+            <button type="submit" disabled={saving} className={`${btnPrimary} col-span-2 disabled:opacity-60`}>
+              {saving ? "Сохраняем…" : "Сохранить"}
             </button>
+          ) : (
+            <>
+              <button type="button" className={btnGhost} onClick={skip}>
+                Пропустить
+              </button>
+              <button type="submit" className={btnPrimary}>
+                Дальше
+              </button>
+            </>
           )}
-          <button
-            type="submit"
-            disabled={saving}
-            className="pressable inline-flex min-h-[50px] flex-1 items-center justify-center rounded-[14px] bg-accent text-[17px] font-semibold text-white disabled:opacity-60"
-          >
-            {isNote ? (saving ? "Сохраняем…" : "Сохранить") : "Далее"}
-          </button>
         </div>
       </div>
     </form>
@@ -264,11 +322,11 @@ export function CheckInWizard({
 }
 
 const QUESTIONS: Record<SphereKey, string> = {
-  sleep: "Во сколько легли и встали?",
-  food: "Как вы ели сегодня?",
+  sleep: "Как спалось?",
+  food: "Как сегодня с едой?",
   caffeine: "Кофе, энергетики и вода",
-  mind: "Как вы себя чувствуете?",
-  activity: "Сколько было движения и какого?",
+  mind: "Как ты сегодня?",
+  activity: "Сколько было движения?",
   work: "Сколько и насколько тяжело?",
   rest: "Что было для души?",
 };

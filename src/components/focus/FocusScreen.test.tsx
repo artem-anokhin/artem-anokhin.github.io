@@ -19,7 +19,7 @@ describe("FocusScreen", () => {
     expect(document.documentElement.dataset.immersive).toBe("1");
     fireEvent.click(await screen.findByRole("button", { name: "Завершить раньше" }, { timeout: 4000 }));
     fireEvent.click(await screen.findByRole("button", { name: "Завершить" }, { timeout: 4000 }));
-    expect(await screen.findByRole("heading", { name: "Фокус-сессия" }, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Тихий заход" }, { timeout: 4000 })).toBeInTheDocument();
     expect(await db.sessions.count()).toBe(0);
     await waitFor(() => expect(document.documentElement.dataset.immersive).toBeUndefined());
   }, 15_000);

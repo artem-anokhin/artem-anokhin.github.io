@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { db } from "./db";
 import { exportData, importData } from "./privacy";
-import { completeOnboarding, getStart, sanitizeStart, saveStart, sessionFor, startDay, startPlan } from "./start";
+import { CARDS } from "./library";
+import { STRUGGLES, blockerFor, completeOnboarding, getStart, sanitizeStart, saveStart, sessionFor, startDay, startPlan } from "./start";
 
 afterEach(async () => {
   await db.settings.clear();
@@ -13,6 +14,24 @@ describe("start plan", () => {
     expect(p.map((x) => x.title)).toEqual(["Начинайте с 15 минут", "Разбейте работу на шаги", "Чек-ин 30 секунд в день"]);
     expect(p[0]!.card).toBe("if-then");
     expect(p[1]!.card).toBe("woop");
+  });
+
+  it("struggle plan: three steps, each backed by a library card with sources; legacy records keep the old plan", () => {
+    for (const { value } of STRUGGLES) {
+      const p = startPlan({ goal: "daily", blocker: blockerFor(value), struggle: value });
+      expect(p).toHaveLength(3);
+      for (const x of p) expect(CARDS.find((c) => c.id === x.card)?.sources.length).toBeGreaterThan(0);
+    }
+    expect(startPlan({ goal: "daily", blocker: "tired", struggle: "sleep" })[0]!.card).toBe("sleep-hours");
+    expect(startPlan({ goal: "daily", blocker: "tired" })[0]!.card).toBe("sleep-hours");
+    expect(startPlan({ goal: "daily", blocker: "tired" })[0]!.title).toBe("Отмечайте сон в чек-ине");
+    expect(sessionFor({ goal: "work", blocker: blockerFor("procrastination") })).toBe(15);
+  });
+
+  it("sanitises the struggle: keeps known values, rejects unknown, stays optional", () => {
+    expect(sanitizeStart({ goal: "daily", blocker: "stress", score: null, struggle: "stress" })).toEqual({ goal: "daily", blocker: "stress", score: null, struggle: "stress" });
+    expect(sanitizeStart({ goal: "daily", blocker: "stress", score: null, struggle: "x" })).toBeNull();
+    expect(sanitizeStart({ goal: "daily", blocker: "stress", score: null })).toEqual({ goal: "daily", blocker: "stress", score: null });
   });
 
   it("suggests session length by answers", () => {
@@ -51,11 +70,11 @@ describe("start plan", () => {
     expect(await saveStart({ goal: "exams", blocker: "tired", score: 64 })).toBeNull();
     expect(await getStart()).toBeNull();
     await db.settings.put({ key: "profile", value: { mode: "study", consentAt: 1 } });
-    await saveStart({ goal: "exams", blocker: "tired", score: 64, treeName: "Дуб" });
+    await saveStart({ goal: "exams", blocker: "tired", score: 64, treeName: "Дуб", struggle: "sleep" });
     const file = await exportData();
     await db.settings.clear();
     await db.settings.put({ key: "profile", value: { mode: "study", consentAt: 1 } });
     await importData(JSON.parse(JSON.stringify(file)));
-    expect(await getStart()).toEqual({ goal: "exams", blocker: "tired", score: 64, treeName: "Дуб" });
+    expect(await getStart()).toEqual({ goal: "exams", blocker: "tired", score: 64, treeName: "Дуб", struggle: "sleep" });
   });
 });

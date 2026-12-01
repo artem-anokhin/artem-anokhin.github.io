@@ -60,4 +60,15 @@ describe("SettingsScreen", () => {
     expect(screen.getByRole("link", { name: /111/ })).toHaveAttribute("href", "tel:111");
     expect(screen.getByRole("link", { name: /150/ })).toHaveAttribute("href", "tel:150");
   });
+
+  it("toggles «show all features» and stores it", async () => {
+    await seed();
+    render(<SettingsScreen />);
+    const sw = await screen.findByRole("switch", { name: "Показать все функции сразу" });
+    await waitFor(() => expect(sw).toBeEnabled());
+    expect(sw).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(sw);
+    await waitFor(async () => expect((await db.settings.get("showAllFeatures"))?.value).toBe(true));
+    expect(sw).toHaveAttribute("aria-checked", "true");
+  });
 });

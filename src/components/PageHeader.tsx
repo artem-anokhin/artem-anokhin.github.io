@@ -14,8 +14,8 @@ export function PageHeader({
     <header className="mb-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          {accent && <p className="text-[15px] font-medium text-muted first-letter:uppercase">{accent}</p>}
-          <h1 className="title text-[34px]">{title}</h1>
+          {accent && <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{accent}</p>}
+          <h1 className="mt-0.5 font-display text-[28px] leading-[1.15] font-bold tracking-[-0.01em] text-ink">{title}</h1>
         </div>
         {action}
       </div>

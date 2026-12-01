@@ -10,25 +10,26 @@ afterEach(async () => {
   await db.settings.clear();
 });
 
-const advance = () => act(() => vi.advanceTimersByTime(300));
-
 describe("Onboarding", () => {
-  it("warm-up skipped → two questions → plan → nothing stored until consent", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+  it("warm-up skipped → one question → sourced plan → nothing stored until consent", async () => {
     const done = vi.fn();
     render(<Onboarding onDone={done} />);
-    fireEvent.click(screen.getByRole("button", { name: "Поехали" }));
+    expect(screen.getByText("Привет! Я Өскін")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Начнём" }));
     fireEvent.click(screen.getByRole("button", { name: "Пропустить" }));
-    fireEvent.click(screen.getByRole("button", { name: /Работа/ }));
-    advance();
-    fireEvent.click(screen.getByRole("button", { name: /Трудно начать/ }));
-    advance();
-    expect(screen.getByText("Ваша неделя старта")).toBeInTheDocument();
-    expect(screen.getByText("Начинайте с 15 минут")).toBeInTheDocument();
-    expect(screen.getByText("Сессии по 50 минут с перерывом")).toBeInTheDocument();
+    const show = screen.getByRole("button", { name: "Показать мой план" });
+    expect(show).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /Откладываю дела/ }));
+    expect(screen.getByRole("button", { name: /Откладываю дела/ })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Работаю" }));
+    fireEvent.click(show);
+    expect(screen.getByText("Твоя неделя старта")).toBeInTheDocument();
+    expect(screen.getByText("Начни с 15 минут")).toBeInTheDocument();
+    expect(screen.getByText("Назови главную помеху")).toBeInTheDocument();
+    expect(screen.getByText("общий совет")).toBeInTheDocument();
     expect(screen.getByText(/не ответ AI/)).toBeInTheDocument();
+    expect(screen.getByText(/Wang, Wang & Gai, 2021/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Далее" }));
-    vi.useRealTimers(); // Dexie needs real timers
     expect(await getProfile()).toBeNull();
     expect(screen.getByText("Не является медицинской консультацией")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /111/ })).toHaveAttribute("href", "tel:111");
@@ -38,13 +39,13 @@ describe("Onboarding", () => {
     fireEvent.click(screen.getByRole("button", { name: "Начать" }));
     await waitFor(() => expect(done).toHaveBeenCalled());
     expect((await getProfile())!.mode).toBe("work");
-    expect(await getStart()).toEqual({ goal: "work", blocker: "start", score: null, treeName: "Дуб" });
+    expect(await getStart()).toEqual({ goal: "work", blocker: "start", struggle: "procrastination", score: null, treeName: "Дуб" });
   });
 
   it("a completed warm-up shows the start point", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     render(<Onboarding onDone={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Поехали" }));
+    fireEvent.click(screen.getByRole("button", { name: "Начнём" }));
     fireEvent.click(screen.getByRole("button", { name: /Я готов/ }));
     for (let i = 0; i < 8; i++) {
       act(() => vi.advanceTimersByTime(700));
@@ -54,11 +55,9 @@ describe("Onboarding", () => {
       const right = btns.find((b) => getComputedStyle(b.querySelector("span")!).backgroundColor === ink) ?? btns[0]!;
       fireEvent.click(right);
     }
-    fireEvent.click(screen.getByRole("button", { name: /Сессия и экзамены/ }));
-    advance();
-    fireEvent.click(screen.getByRole("button", { name: /Телефон/ }));
-    advance();
-    expect(screen.getByText("Ваша точка отсчёта")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Фокус/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Показать мой план" }));
+    expect(screen.getByText("Твоя точка отсчёта")).toBeInTheDocument();
     expect(screen.getByText("Телефон — вне поля зрения")).toBeInTheDocument();
   });
 });

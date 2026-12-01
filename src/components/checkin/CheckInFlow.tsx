@@ -7,9 +7,9 @@ import { db, dayKey, saveCheckIn, type CheckIn } from "@/lib/db";
 import { getProfile, type Profile } from "@/lib/settings";
 import { btnPrimary, btnSecondary } from "@/components/ui/controls";
 import { DropIcon } from "@/components/ui/visuals";
-import { TreeSvg } from "@/components/tree/TreeSvg";
+import { Oskin, type OskinStage } from "@/components/brand/Oskin";
 import { STAGES, STAGE_AT } from "@/lib/tree";
-import { MIN_DAYS, pairDays, usableDays } from "@/lib/insights";
+import { loadUnlocks, type UnlockState } from "@/lib/unlocks";
 import { plural } from "@/lib/plural";
 import { loadTree } from "@/lib/garden";
 import { CheckInWizard } from "./CheckInWizard";
@@ -21,7 +21,7 @@ type State =
   | { kind: "loading" }
   | { kind: "error" }
   | { kind: "wizard"; profile: Profile; prefill: CheckInData; isEdit: boolean; recent: Record<TagSphere, string[]> }
-  | { kind: "done"; isEdit: boolean; stage: number; next: string[]; tags: string[]; echo: string | null; stageUp: boolean };
+  | { kind: "done"; isEdit: boolean; stage: number; next: string[]; tags: string[]; echo: string | null; stageUp: boolean; testsOpen: boolean };
 
 /** Strip storage fields so a row can seed the wizard. */
 function toData(row: CheckIn): CheckInData {
@@ -50,7 +50,7 @@ export function CheckInFlow() {
     };
   }, []);
 
-  if (state.kind === "loading") return <div aria-busy="true" className="min-h-dvh animate-pulse bg-s-sleep-tint" />;
+  if (state.kind === "loading") return <div aria-busy="true" className="min-h-dvh bg-bg" />;
   if (state.kind === "error") {
     return (
       <div className="grid min-h-dvh place-items-center p-6 text-center">
@@ -63,7 +63,7 @@ export function CheckInFlow() {
       </div>
     );
   }
-  if (state.kind === "done") return <Done isEdit={state.isEdit} stage={state.stage} next={state.next} tags={state.tags} echo={state.echo} stageUp={state.stageUp} />;
+  if (state.kind === "done") return <Done {...state} />;
 
   return (
     <CheckInWizard
@@ -80,7 +80,8 @@ export function CheckInFlow() {
           return;
         }
         const tree = await loadTree().catch(() => null);
-        const next = await whatsNext(tree?.stage ?? 0, tree?.drops ?? 0).catch(() => []);
+        const unlocks = await loadUnlocks().catch(() => null);
+        const next = whatsNext(tree?.stage ?? 0, tree?.drops ?? 0, unlocks);
         const all = await db.checkins.toArray().catch(() => []);
         setState({
           kind: "done",
@@ -90,6 +91,7 @@ export function CheckInFlow() {
           tags: TAG_SPHERES.flatMap((s) => tagLabels(row, s)),
           stageUp: !!before && !!tree && tree.stage > before.stage,
           echo: weekEcho(row, all),
+          testsOpen: !!unlocks?.open.has("tests"),
         });
       }}
     />
@@ -97,18 +99,11 @@ export function CheckInFlow() {
 }
 
 /** «Что дальше»: the next small milestones, so tomorrow has a reason (no streak pressure). */
-async function whatsNext(stage: number, drops: number): Promise<string[]> {
+function whatsNext(stage: number, drops: number, unlocks: UnlockState | null): string[] {
   const out: string[] = [];
-  const [checkins, tests] = await Promise.all([db.checkins.toArray(), db.focusTests.toArray()]);
-  const usable = usableDays(pairDays(checkins, tests));
-  const hasTestToday = tests.some((t) => t.date === dayKey());
-  if (usable < MIN_DAYS) {
-    const left = MIN_DAYS - usable - (hasTestToday ? 0 : 1);
-    out.push(
-      left <= 0
-        ? "После теста сегодня откроются первые инсайты"
-        : `До первых инсайтов: ещё ${left} ${plural(left, ["день", "дня", "дней"])} с чек-ином и тестом`,
-    );
+  if (unlocks?.next && unlocks.next.daysLeft > 0) {
+    const { branch, daysLeft } = unlocks.next;
+    out.push(`Ветка «${branch.name}» распустится через ${daysLeft} ${plural(daysLeft, ["день", "дня", "дней"])} с Минуткой`);
   }
   const nextAt = STAGE_AT[stage + 1];
   if (nextAt !== undefined) {
@@ -118,60 +113,81 @@ async function whatsNext(stage: number, drops: number): Promise<string[]> {
   return out;
 }
 
-function Done({ isEdit, stage, next, tags, echo, stageUp }: { isEdit: boolean; stage: number; next: string[]; tags: string[]; echo: string | null; stageUp: boolean }) {
+function Done({
+  isEdit,
+  stage,
+  next,
+  tags,
+  echo,
+  stageUp,
+  testsOpen,
+}: {
+  isEdit: boolean;
+  stage: number;
+  next: string[];
+  tags: string[];
+  echo: string | null;
+  stageUp: boolean;
+  testsOpen: boolean;
+}) {
+  const oskinStage = Math.max(0, Math.min(4, stage)) as OskinStage;
   return (
-    <div className="flex min-h-dvh flex-col bg-bg px-4 pt-16 pb-[calc(16px+env(safe-area-inset-bottom))] text-center">
+    <div className="flex min-h-dvh flex-col bg-steppe px-4 pt-12 pb-[calc(16px+env(safe-area-inset-bottom))] text-center text-[#1B2540]">
       <div className="mx-auto w-full max-w-md flex-1">
         {!isEdit && (
-          <p className="inline-flex animate-drop items-center gap-2 rounded-full bg-surface px-4 py-2 text-[15px] font-semibold text-ink">
+          <p className="inline-flex animate-drop items-center gap-2 rounded-full bg-white px-4 py-2 text-[15px] font-semibold">
             <DropIcon size={20} /> +1 капля
           </p>
         )}
-        <div className="mx-auto mt-6 w-56 origin-bottom animate-grow">
-          <TreeSvg stage={stage} wilting={false} title={`Дерево: ${STAGES[stage]}`} />
+        <div className="mx-auto mt-4 flex justify-center">
+          <Oskin stage={oskinStage} mood="happy" prop={stageUp ? "arms-up" : "wave"} size={190} animated title={`Өскін: ${STAGES[oskinStage]}`} />
         </div>
-        <h1 className="title mt-6 text-[28px]" role="status">
-          {stageUp ? `Новая стадия — «${STAGES[stage]}»!` : isEdit ? "Чек-ин обновлён" : "День отмечен"}
+        <h1 className="mt-4 font-display text-[26px] leading-tight font-bold" role="status">
+          {stageUp ? `Новая стадия — «${STAGES[stage]}»!` : isEdit ? "Минутка обновлена" : "Минутка засчитана"}
         </h1>
         {stageUp && (
-          <Link href="/tree/" className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-link">
+          <Link href="/tree/" className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-[#2F4FB0] underline underline-offset-4">
             Посмотреть сад и поделиться
           </Link>
         )}
-        <p className="mt-2 text-[17px] text-muted">
-          {isEdit ? "Изменения сохранены только на этом устройстве." : "Ещё 90 секунд — и узнаете свой Focus Score на сегодня."}
+        <p className="mt-2 text-[17px] text-[#566079]">
+          {isEdit ? "Изменения сохранены только на этом устройстве." : "Өскін подрос. Ответы остаются только на этом устройстве."}
         </p>
+        {echo && <p className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-[#2F7D4F]">{echo}</p>}
         {tags.length > 0 && (
-          <p className="mt-4 text-[15px] text-ink" aria-label={`Ваш день: ${tags.join(", ")}`}>
+          <p className="mt-3 text-[15px]" aria-label={`Твой день: ${tags.join(", ")}`}>
             {tags.slice(0, 6).join(" · ")}
             {tags.length > 6 ? ` · +${tags.length - 6}` : ""}
           </p>
         )}
-        {echo && <p className="mt-2 inline-flex rounded-full bg-s-activity-tint px-3 py-1 text-[15px] font-semibold text-s-activity-ink">{echo}</p>}
         {!isEdit && (
           <div className="mt-5">
             <NewAwardChip />
           </div>
         )}
         {!isEdit && next.length > 0 && (
-          <ul className="group-list mt-6 text-left" aria-label="Что дальше">
+          <ul className="mt-6 space-y-2 text-left" aria-label="Что дальше">
             {next.map((t) => (
-              <li key={t} className="px-4 py-3 text-[15px] text-ink">
+              <li key={t} className="flex items-start gap-3 rounded-[20px] bg-white px-4 py-3 text-[15px]">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden className="mt-0.5 shrink-0">
+                  <path d="M12 22 V13" stroke="#2F7D4F" strokeWidth="2.4" strokeLinecap="round" />
+                  <path d="M12 14 C6 12 6 5 12 2 C18 5 18 12 12 14Z" fill="#A9D88E" />
+                </svg>
                 {t}
               </li>
             ))}
           </ul>
         )}
       </div>
-      <div className="mx-auto grid w-full max-w-md gap-3">
-        {!isEdit && (
-          <Link href="/test/" className={btnPrimary}>
+      <div className="mx-auto mt-6 grid w-full max-w-md gap-3">
+        <Link href="/" className={btnPrimary}>
+          На сегодня
+        </Link>
+        {!isEdit && testsOpen && (
+          <Link href="/test/" className={btnSecondary}>
             Пройти тест фокуса
           </Link>
         )}
-        <Link href="/" className={btnSecondary}>
-          На главную
-        </Link>
       </div>
     </div>
   );

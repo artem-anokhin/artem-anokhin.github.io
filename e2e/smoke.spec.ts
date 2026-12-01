@@ -17,14 +17,14 @@ test("onboarding → demo → every screen fits 375px → check-in → focus →
   await page.goto("/");
   await expect(page).toHaveURL(/\/welcome\/$/);
   await fitsWidth(page);
-  await page.getByRole("button", { name: "Поехали" }).click();
+  await page.getByRole("button", { name: "Начнём" }).click();
   await page.getByRole("button", { name: "Пропустить" }).click();
-  await page.getByRole("button", { name: /Сессия и экзамены/ }).click();
-  await page.getByRole("button", { name: /Телефон/ }).click();
+  await page.getByRole("button", { name: /^Фокус/ }).click();
+  await page.getByRole("button", { name: "Показать мой план" }).click();
   await page.getByRole("button", { name: "Далее" }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Начать" }).click();
-  await expect(page.getByRole("link", { name: /Отметить день/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Отметить день|Минутка/ })).toBeVisible();
 
   await page.goto("/settings/");
   await page.getByRole("button", { name: "Показать демо-данные" }).click();
@@ -54,7 +54,7 @@ test("onboarding → demo → every screen fits 375px → check-in → focus →
   await page.goto("/settings/");
   await page.getByRole("button", { name: "Убрать демо-данные" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("link", { name: /Отметить день/ }).click();
+  await page.getByRole("link", { name: /Отметить день|Минутка/ }).click();
   for (let i = 0; i < 7; i++) await page.getByRole("button", { name: "Далее" }).click();
   await page.getByRole("button", { name: "Сохранить" }).click();
   await expect(page.getByRole("status").filter({ hasText: "День отмечен" })).toBeVisible();
