@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Onest, Unbounded } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" });
+const onest = Onest({ subsets: ["latin", "cyrillic", "cyrillic-ext"], variable: "--font-onest" });
+const unbounded = Unbounded({ subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["500", "700", "900"], variable: "--font-unbounded" });
 
 export const metadata: Metadata = {
   title: "FocusAI",
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F2F2F7" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#F3F6FB" },
+    { media: "(prefers-color-scheme: dark)", color: "#1B2540" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -45,7 +46,7 @@ const CSP = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={inter.variable}>
+    <html lang="ru" className={`${onest.variable} ${unbounded.variable}`}>
       <head>
         {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
         {/* Invite links carry a start time: never send page URLs to other sites. */}

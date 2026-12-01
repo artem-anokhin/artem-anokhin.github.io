@@ -2,53 +2,53 @@
 
 /* Design tokens — «Apple-clean» (docs/DESIGN.md). Brand blue is the single interactive tint. */
 @theme {
-  --color-navy: #1e5bff;
-  --color-deep: #1648d8;
-  --color-accent: #1e5bff;
-  --color-soft: #eaf0ff;
-  --color-bg: #f2f2f7;
+  --color-navy: #2f4fb0;
+  --color-deep: #22397f;
+  --color-accent: #2f4fb0;
+  --color-soft: #e4eaf8;
+  --color-bg: #f3f6fb;
   --color-card: #ffffff;
-  --color-line: #e5e5ea;
-  --color-ink: #1c1c1e;
-  --color-muted: #6c6c70;
-  --color-leaf: #5db55a;
-  --color-leaf-light: #83cf6e;
-  --color-trunk: #a9774f;
-  --color-bloom: #f49ac1;
+  --color-line: #dce3ef;
+  --color-ink: #1b2540;
+  --color-muted: #566079;
+  --color-leaf: #4fa36a;
+  --color-leaf-light: #8cc97c;
+  --color-trunk: #8a5b3c;
+  --color-bloom: #ee8a4d;
   --color-danger: #b42318;
 
   /* Semantic tokens (light values; dark values below). */
-  --color-link: #1e5bff;
-  --color-fill: #e9e9ee;
-  --color-fill-strong: #d1d1d6;
-  --color-pressed: #e5e5ea;
+  --color-link: #2f4fb0;
+  --color-fill: #e7edf7;
+  --color-fill-strong: #cfd8e8;
+  --color-pressed: #dce3ef;
   --color-chevron: #c4c4c7;
-  --color-chrome: #f9f9f9;
-  --color-seg: #e3e3e8;
+  --color-chrome: #f7f9fc;
+  --color-seg: #e1e7f2;
   --color-seg-on: #ffffff;
-  --color-soft-hover: #dde6ff;
+  --color-soft-hover: #d7e0f5;
   --color-danger-tint: #fdecec;
-  --color-accent-weak: #c9d7ff;
-  --color-garden: #eef6ec;
+  --color-accent-weak: #c9d4ef;
+  --color-garden: #e2f0df;
   --color-orange: #f08a00;
   --color-red: #d70015;
-  --color-tab-off: #6c6c70;
-  --color-link-night: #7ea2ff;
+  --color-tab-off: #566079;
+  --color-link-night: #9db2ff;
 
   /* «Спокойный сад фокуса» (docs/DESIGN.md) */
   --color-surface: #ffffff;
-  --color-sand: #f2f2f7;
-  --color-sand-ink: #6c6c70;
+  --color-sand: #f3f6fb;
+  --color-sand-ink: #566079;
   --color-sky-top: #cfe0ff;
   --color-sky-bottom: #f3f7ff;
   --color-hill-far: #b9e0b0;
   --color-hill-near: #83cf6e;
-  --color-sun: #ffc75a;
+  --color-sun: #f9d3b5;
   --color-water: #3aa8f0;
-  --color-night: #000000;
-  --color-night-2: #1c1c1e;
-  --color-night-ink: #ffffff;
-  --color-night-muted: #98989f;
+  --color-night: #1b2540;
+  --color-night-2: #2a3557;
+  --color-night-ink: #f3f6fb;
+  --color-night-muted: #b9c3da;
   --color-glow: #4d7dff;
 
   /* Sphere colors: base / tint / ink */
@@ -74,8 +74,12 @@
   --color-s-rest-tint: #fff6dc;
   --color-s-rest-ink: #7a5200;
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-onest), system-ui, sans-serif;
+  --color-apricot: #ee8a4d;
+  --color-apricot-soft: #fce3d0;
+  --color-steppe: #e2f0df;
+  --color-leaf-deep: #2f7d4f;
   
 
   --radius-card: 14px;
@@ -150,7 +154,7 @@
     @apply bg-surface rounded-card-lg shadow-soft;
   }
   .title {
-    @apply font-sans font-bold leading-[1.15] tracking-[-0.022em] text-ink;
+    @apply font-display font-bold leading-[1.12] tracking-[-0.02em] text-ink;
   }
   /* Section label: calm sentence case, no letter-spaced caps. */
   .eyebrow {
@@ -160,7 +164,7 @@
     @apply font-sans font-bold tabular-nums leading-none tracking-[-0.03em];
   }
   .night {
-    @apply bg-black text-night-ink;
+    @apply bg-night text-night-ink;
   }
   /* iOS-style inset grouped list. */
   .group-list {
@@ -202,10 +206,10 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-bg: #000000;
-    --color-surface: #1c1c1e;
-    --color-card: #1c1c1e;
-    --color-line: #38383a;
+    --color-bg: #111a2e;
+    --color-surface: #1d2640;
+    --color-card: #1d2640;
+    --color-line: #2e3a59;
     --color-ink: #ffffff;
     --color-muted: #98989f;
     --color-soft: #1a2547;
@@ -241,3 +245,16 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
     --color-s-rest-ink: #ffd36b;
   }
 }
+
+/* Өскін motion: breathe, blink, slow shanyrak spin. Still frame is the finished look. */
+@media (prefers-reduced-motion: no-preference) {
+  .oskin-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: oskin-breathe 4s ease-in-out infinite alternate; }
+  .oskin-blink { transform-box: fill-box; transform-origin: 50% 50%; animation: oskin-blink 5.2s infinite; }
+  .oskin-spin { transform-box: fill-box; transform-origin: 50% 50%; animation: oskin-spin 90s linear infinite; }
+}
+@keyframes oskin-breathe { from { transform: scale(1); } to { transform: scale(1.03); } }
+@keyframes oskin-blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
+@keyframes oskin-spin { to { transform: rotate(360deg); } }
+/* Lip shadow for primary actions (Duolingo-like press depth, brand colours). */
+.btn-lip { box-shadow: 0 4px 0 var(--color-deep); }
+.btn-lip:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--color-deep); }
