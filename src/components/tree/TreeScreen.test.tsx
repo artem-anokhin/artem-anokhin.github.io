@@ -17,7 +17,7 @@ describe("TreeScreen", () => {
     expect(screen.getByText("Глава 1 · начало")).toBeInTheDocument();
     expect(screen.getByText(/0 листьев · ни один не потерян/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Минутка" })).toHaveAttribute("href", expect.stringMatching(/^\/checkin\/?$/));
-    expect(screen.queryByRole("link", { name: "Тихий заход" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Мини-тесты" })).toBeNull();
     expect(screen.getByRole("link", { name: /Помощь 111 · 150/ })).toBeInTheDocument();
   });
 
@@ -35,7 +35,7 @@ describe("TreeScreen", () => {
     render(<TreeScreen />);
     fireEvent.click(await screen.findByRole("button", { name: /Росток: через 3 дня/ }));
     const sheet = screen.getByRole("dialog", { name: "Росток" });
-    expect(within(sheet).getByText("Тихий заход")).toBeInTheDocument();
+    expect(within(sheet).getByText("Мини-тесты")).toBeInTheDocument();
     expect(within(sheet).getByText(/осталось 3 дня/)).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole("button", { name: "Закрыть" }));
     expect(screen.queryByRole("dialog")).toBeNull();

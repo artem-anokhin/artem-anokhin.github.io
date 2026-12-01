@@ -28,9 +28,9 @@ export interface Branch {
 }
 
 export const BRANCHES: readonly Branch[] = [
-  { stage: 0, days: 0, name: "Семя", features: ["minutka", "plan"] },
-  { stage: 1, days: 3, name: "Росток", features: ["focus", "breathe", "tests"] },
-  { stage: 2, days: 7, name: "Саженец", features: ["insights", "experiment", "stats"] },
+  { stage: 0, days: 0, name: "Семя", features: ["minutka", "plan", "focus", "breathe"] },
+  { stage: 1, days: 3, name: "Росток", features: ["tests", "stats"] },
+  { stage: 2, days: 7, name: "Саженец", features: ["insights", "experiment"] },
   { stage: 3, days: 14, name: "Дерево", features: ["habits", "goals", "recipe"] },
   { stage: 4, days: 30, name: "Цветёт", features: ["chapter"] },
 ];

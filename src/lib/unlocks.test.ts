@@ -6,7 +6,8 @@ describe("unlockState", () => {
     const s = unlockState(0);
     expect(s.branch).toBe(0);
     expect(s.open.has("minutka")).toBe(true);
-    expect(s.open.has("focus")).toBe(false);
+    expect(s.open.has("focus")).toBe(true);
+    expect(s.open.has("tests")).toBe(false);
     expect(s.next?.daysLeft).toBe(3);
   });
   it("counts days with data, not calendar days", () => {

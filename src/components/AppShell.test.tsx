@@ -41,7 +41,7 @@ describe("AppShell", () => {
     await consent();
     render(<AppShell><p>content</p></AppShell>);
     expect(await screen.findByRole("heading", { name: "Эта ветка ещё не распустилась" })).toBeInTheDocument();
-    expect(screen.getByText(/откроется через 7 дней с Минуткой/)).toBeInTheDocument();
+    expect(screen.getByText(/откроется через 3 дн(я|ей) с Минуткой/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Показать всё" })).toHaveAttribute("href", expect.stringMatching(/^\/settings\/?$/));
     expect(screen.queryByText("content")).not.toBeInTheDocument();
   });

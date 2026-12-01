@@ -34,9 +34,8 @@ describe("HomeScreen", () => {
     expect(screen.getByText("Семя")).toBeInTheDocument();
     expect(screen.getByText("0 из 7 дней")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "0 из 7 листьев" })).toBeInTheDocument();
-    expect(screen.getByText("Тихий заход")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Тихий заход/ })).toHaveAttribute("href", expect.stringMatching(/^\/focus\/?$/));
     expect(screen.getByText("распустится через 3 дня")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Тихий заход/ })?.getAttribute("href")).not.toMatch(/focus/);
     expect(screen.queryByText(/Открытие недели/)).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -97,9 +96,9 @@ describe("HomeScreen", () => {
     await seedCheckinDays(3);
     const { unmount } = render(<HomeScreen />);
     const dialog = await screen.findByRole("dialog");
-    expect(dialog).toHaveTextContent("Открылся: Тихий заход");
-    expect(dialog).toHaveTextContent("Фокус на одну задачу");
-    expect(screen.getByRole("link", { name: "Попробовать" })).toHaveAttribute("href", expect.stringMatching(/^\/focus\/?$/));
+    expect(dialog).toHaveTextContent("Открылся: Мини-тесты");
+    expect(dialog).toHaveTextContent("Короткие игры на внимание и память");
+    expect(screen.getByRole("link", { name: "Попробовать" })).toHaveAttribute("href", expect.stringMatching(/^\/tests\/?$/));
     fireEvent.click(screen.getByRole("button", { name: "Позже" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(async () => expect((await db.settings.get("seenBranch"))?.value).toBe(1));
@@ -117,7 +116,7 @@ describe("StartWeek on home", () => {
     const { unmount } = render(<HomeScreen />);
     expect(await screen.findByText("Неделя старта")).toBeInTheDocument();
     expect(screen.getByText(/День 1 из 7/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Фокус 15 минут/ })).toHaveAttribute("href", expect.stringMatching(/^\/focus\/?$/));
+    expect(screen.getByRole("link", { name: /Тихий заход · 15 минут/ })).toHaveAttribute("href", expect.stringMatching(/^\/focus\/?$/));
     unmount();
     await db.settings.put({ key: "profile", value: { mode: "study", consentAt: Date.now() - 9 * 86_400_000 } });
     render(<HomeScreen />);

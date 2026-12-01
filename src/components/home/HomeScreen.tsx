@@ -273,7 +273,7 @@ function Loaded({ data, onChange }: { data: Data; onChange: () => void }) {
       </section>
 
       {/* Below: only what is relevant today */}
-      {data.start && <StartWeek {...data.start} checkin={!!today} test={testsDone} focus={focusToday} />}
+      {data.start && <StartWeek {...data.start} checkin={!!today} test={testsDone} focus={focusToday} testsOpen={data.unlocks.open.has("tests")} />}
       {data.hasExams && <ExamsCard onChange={onChange} />}
       {open("habits") && data.habitsTotal > 0 && <HabitsToday onChange={onChange} />}
       {open("goals") && <GoalPeek />}

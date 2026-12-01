@@ -6,21 +6,23 @@ import { cardHref } from "@/lib/libraryLinks";
 import { START_DAYS, sessionFor, startPlan, type StartInfo } from "@/lib/start";
 
 /** «Неделя старта · день N из 7»: three small tasks a day, tuned to the onboarding answers. */
-export function StartWeek({ info, day, checkin, test, focus }: { info: StartInfo; day: number; checkin: boolean; test: boolean; focus: number }) {
+export function StartWeek({ info, day, checkin, test, focus, testsOpen = true }: { info: StartInfo; day: number; checkin: boolean; test: boolean; focus: number; testsOpen?: boolean }) {
   const minutes = sessionFor(info);
   const tasks = [
-    { key: "checkin", href: "/checkin/", title: "Чек-ин дня", sub: "30 секунд", done: checkin, icon: <ClipboardCheck aria-hidden size={18} />, tint: "bg-accent" },
-    { key: "test", href: "/tests/", title: "Разминка для ума", sub: "Тест реакции или мини-тест", done: test, icon: <Brain aria-hidden size={18} />, tint: "bg-orange" },
-    { key: "focus", href: "/focus/", title: `Фокус ${minutes} минут`, sub: focus ? `Сегодня ${focus} мин` : "Одна сессия", done: focus >= minutes, icon: <Timer aria-hidden size={18} />, tint: "bg-s-sleep" },
+    { key: "checkin", href: "/checkin/", title: "Минутка", sub: "Отметить день · 1 минута", done: checkin, icon: <ClipboardCheck aria-hidden size={18} />, tint: "bg-leaf" },
+    ...(testsOpen
+      ? [{ key: "test", href: "/tests/", title: "Разминка для ума", sub: "Тест реакции или мини-тест", done: test, icon: <Brain aria-hidden size={18} />, tint: "bg-apricot" }]
+      : []),
+    { key: "focus", href: "/focus/", title: `Тихий заход · ${minutes} минут`, sub: focus ? `Сегодня ${focus} мин` : "Одна задача, телефон в сторону", done: focus >= minutes, icon: <Timer aria-hidden size={18} />, tint: "bg-accent" },
   ];
   const done = tasks.filter((t) => t.done).length;
   const tip = startPlan(info)[0]!;
 
   return (
-    <section aria-labelledby="start-h" className="rounded-card-lg bg-surface">
+    <section aria-labelledby="start-h" className="rounded-[24px] bg-surface">
       <div className="flex items-center justify-between gap-3 px-4 pt-4">
         <div>
-          <h2 id="start-h" className="text-[20px] font-semibold text-ink">
+          <h2 id="start-h" className="font-display text-[19px] font-bold text-ink">
             Неделя старта
           </h2>
           <p className="text-[15px] text-muted">
