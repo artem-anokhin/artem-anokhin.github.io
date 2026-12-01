@@ -35,7 +35,7 @@ export function ReminderCard() {
       </h2>
       <div className={groupBox}>
         <div className="px-4 py-3">
-          <TimeField label="Время чек-ина" value={time} onChange={(v) => { setTime(v); setDone(false); }} />
+          <TimeField label="Время Минутки" value={time} onChange={(v) => { setTime(v); setDone(false); }} />
         </div>
         <a
           href={ok ? googleCalendarUrl(time, appUrl()) : undefined}
@@ -56,8 +56,8 @@ export function ReminderCard() {
       </div>
       <p role="status" className={groupFooter}>
         {done
-          ? "Готово — проверьте, что событие появилось в календаре."
-          : "Ежедневное событие в вашем календаре. Google получит только время, название и ссылку. Для iPhone выберите .ics."}
+          ? "Готово — проверь, что событие появилось в календаре."
+          : "Ежедневное событие в твоём календаре. Google получит только время, название и ссылку. Для iPhone выбери .ics."}
       </p>
     </section>
   );

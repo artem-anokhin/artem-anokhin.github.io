@@ -110,10 +110,11 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         <section key={step} className="stagger mt-4 flex flex-1 flex-col">
           {step === "hello" && (
             <>
-              <div className="-mx-5 overflow-hidden">
-                <DawnScene stage={0} mood="happy" prop="wave" animated height={260} title="Өскін — семечко на холме на рассвете" />
+              {/* Scene fills the free height (svg slices from the bottom), so there is no empty band. */}
+              <div className="-mx-5 -mt-2 relative min-h-[300px] flex-[6_1_0%] overflow-hidden">
+                <DawnScene stage={0} mood="happy" prop="wave" animated height={320} heroScale={1.3} className="absolute inset-x-0 bottom-0 h-full w-full" title="Өскін — семечко на холме на рассвете" />
               </div>
-              <h1 className="title mt-6 text-center text-[34px] text-balance">Привет! Я Өскін</h1>
+              <h1 className="title mt-5 text-center text-[34px] text-balance">Привет! Я Өскін</h1>
               <p className="mx-auto mt-3 max-w-[20rem] text-center text-[18px] leading-snug text-ink">
                 Росток, который растёт, когда ты заботишься о себе. Минута в день.
               </p>
@@ -133,7 +134,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                 </ul>
               )}
               <div className="min-h-6 flex-1" />
-              <button type="button" className={`${primary} mt-8`} onClick={() => go("warmup")}>
+              <button type="button" className={`${primary} mt-6`} onClick={() => go("warmup")}>
                 Начнём
               </button>
               {!about ? (

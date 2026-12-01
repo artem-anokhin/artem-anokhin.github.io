@@ -344,7 +344,7 @@ export function FocusScreen() {
 
             <div>
               <label htmlFor="task" className="mb-3 block text-[17px] font-semibold text-night-ink">
-                Над чем работаете? <span className="font-normal text-night-muted">· необязательно</span>
+                Над чем работаешь? <span className="font-normal text-night-muted">· необязательно</span>
               </label>
               <input
                 id="task"

@@ -29,7 +29,7 @@ describe("reminder", () => {
     const ics = buildIcs("21:00", "https://focusai.app", now);
     const enc = new TextEncoder();
     for (const line of ics.split("\r\n")) expect(enc.encode(line).length).toBeLessThanOrEqual(75);
-    expect(ics.replace(/\r\n /g, "")).toContain("DESCRIPTION:Отметьте день и пройдите тест: https://focusai.app/");
+    expect(ics.replace(/\r\n /g, "")).toContain("DESCRIPTION:Отметь день и пройди тест: https://focusai.app/");
     const bad = buildIcs("21:00", "javascript:alert(1)\r\nX:1", now);
     expect(bad).not.toContain("javascript");
     expect(bad).not.toContain("URL:");

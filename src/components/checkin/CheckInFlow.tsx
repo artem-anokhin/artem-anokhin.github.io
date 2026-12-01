@@ -139,8 +139,9 @@ function Done({
             <DropIcon size={20} /> +1 капля
           </p>
         )}
-        <div className="mx-auto mt-4 flex justify-center">
+        <div className="relative mx-auto mt-4 flex w-[190px] justify-center">
           <Oskin stage={oskinStage} mood="happy" prop={stageUp ? "arms-up" : "wave"} size={190} animated title={`Өскін: ${STAGES[oskinStage]}`} />
+          {!isEdit && <FlyingLeaf crownTop={oskinStage <= 1 ? "48%" : "22%"} />}
         </div>
         <h1 className="mt-4 font-display text-[26px] leading-tight font-bold" role="status">
           {stageUp ? `Новая стадия — «${STAGES[stage]}»!` : isEdit ? "Минутка обновлена" : "Минутка засчитана"}
@@ -190,5 +191,33 @@ function Done({
         )}
       </div>
     </div>
+  );
+}
+
+const LEAF_FLY_CSS = `
+.leaf-fly { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .leaf-fly { display: block; animation: leaf-fly 1100ms cubic-bezier(0.33, 1, 0.68, 1) 250ms both; }
+}
+@keyframes leaf-fly {
+  0% { opacity: 0; transform: translate(-120px, 150px) rotate(-70deg) scale(0.9); }
+  15% { opacity: 1; }
+  55% { transform: translate(-50px, -10px) rotate(-10deg) scale(1); }
+  85% { opacity: 1; transform: translate(0, 0) rotate(20deg) scale(0.8); }
+  100% { opacity: 0; transform: translate(0, 0) rotate(20deg) scale(0.3); }
+}`;
+
+/** Check-in finish: one small leaf drifts into Өскін's crown (hidden with reduced motion). */
+function FlyingLeaf({ crownTop }: { crownTop: string }) {
+  return (
+    <>
+      <style>{LEAF_FLY_CSS}</style>
+      <span aria-hidden className="leaf-fly pointer-events-none absolute left-1/2 -ml-2" style={{ top: crownTop }}>
+        <svg width="16" height="16" viewBox="0 0 16 16">
+          <path d="M2 14 C2 6 6 2 14 2 C14 10 10 14 2 14Z" fill="#4FA36A" />
+          <path d="M3 13 L11 5" stroke="#2F7D4F" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      </span>
+    </>
   );
 }

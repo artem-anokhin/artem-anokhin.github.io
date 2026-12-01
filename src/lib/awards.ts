@@ -61,16 +61,16 @@ export function awards({ checkins, tests, sessions, habitLogs, stage, goalsDone 
   const yes = (b: boolean) => (b ? 1 : 0);
 
   const list: Omit<Award, "done">[] = [
-    { id: "first-checkin", title: "Первый шаг", hint: "Первый чек-ин", have: checkins.length, need: 1 },
-    { id: "week-checkins", title: "Неделя наблюдений", hint: "7 дней с чек-ином", have: checkins.length, need: 7 },
-    { id: "month-checkins", title: "Исследователь", hint: "30 дней с чек-ином", have: checkins.length, need: 30 },
+    { id: "first-checkin", title: "Первый шаг", hint: "Первая Минутка", have: checkins.length, need: 1 },
+    { id: "week-checkins", title: "Неделя наблюдений", hint: "7 дней с Минуткой", have: checkins.length, need: 7 },
+    { id: "month-checkins", title: "Исследователь", hint: "30 дней с Минуткой", have: checkins.length, need: 30 },
     { id: "first-session", title: "Первый росток", hint: "Первая фокус-сессия", have: sessions.length, need: 1 },
     { id: "five-hours", title: "5 часов фокуса", hint: "Всего в фокус-сессиях", have: Math.floor(minutes / 60), need: 5 },
     { id: "twenty-hours", title: "20 часов фокуса", hint: "Всего в фокус-сессиях", have: Math.floor(minutes / 60), need: 20 },
     { id: "calm-five", title: "Без отвлечений", hint: "5 сессий, не выходя из приложения", have: calm, need: 5 },
     { id: "ten-tests", title: "10 замеров", hint: "10 тестов реакции", have: tests.length, need: 10 },
     { id: "habit-ten", title: "Маленькие шаги", hint: "10 дней с привычкой", have: habitDays, need: 10 },
-    { id: "bloom", title: "Цветущее дерево", hint: "Вырастить дерево до цветения", have: stage, need: 4 },
+    { id: "bloom", title: "Цветущий Өскін", hint: "Вырастить Өскін до цветения", have: stage, need: 4 },
     { id: "first-goal", title: "Цель достигнута", hint: "Отметить первую цель выполненной", have: goalsDone, need: 1 },
     // Secret ones: described only after they are earned.
     { id: "night-owl", secret: true, title: "Сова", hint: "Фокус-сессия после полуночи. Сон тоже важен 😉", have: yes(sessions.some((s) => hour(s.startedAt) < 4)), need: 1 },
@@ -82,7 +82,7 @@ export function awards({ checkins, tests, sessions, habitLogs, stage, goalsDone 
       id: "answer-42",
       secret: true,
       title: "Ответ на главный вопрос",
-      hint: "Задача с названием «42». Не паникуйте!",
+      hint: "Задача с названием «42». Не паникуй!",
       have: yes(sessions.some((s) => s.task?.trim() === "42")),
       need: 1,
     },

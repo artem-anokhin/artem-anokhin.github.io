@@ -110,21 +110,21 @@ const BY_STRUGGLE: Record<Struggle, PlanPoint[]> = {
 export function startPlan(s: Pick<StartInfo, "goal" | "blocker" | "struggle">): PlanPoint[] {
   if (s.struggle) return BY_STRUGGLE[s.struggle];
   const byGoal: Record<StartGoal, PlanPoint> = {
-    exams: { title: "Добавьте дату экзамена", text: "На главной появится обратный отсчёт и минуты подготовки к нему.", href: "/", sphere: "rest" },
-    thesis: { title: "Разбейте работу на шаги", text: "Цель с шагами и планом «если — то» по методу WOOP.", href: "/goals/", card: "woop", sphere: "rest" },
-    daily: { title: "Выберите 1–2 маленькие привычки", text: "Привычка складывается за недели, пропуск одного дня её не ломает.", href: "/habits/", card: "habits", sphere: "activity" },
+    exams: { title: "Добавь дату экзамена", text: "На главной появится обратный отсчёт и минуты подготовки к нему.", href: "/", sphere: "rest" },
+    thesis: { title: "Разбей работу на шаги", text: "Цель с шагами и планом «если — то» по методу WOOP.", href: "/goals/", card: "woop", sphere: "rest" },
+    daily: { title: "Выбери 1–2 маленькие привычки", text: "Привычка складывается за недели, пропуск одного дня её не ломает.", href: "/habits/", card: "habits", sphere: "activity" },
     work: { title: "Сессии по 50 минут с перерывом", text: "Перерывы до 10 минут связаны с бодростью и меньшей усталостью.", href: "/focus/", card: "micro-breaks", sphere: "sleep" },
   };
   const byBlocker: Record<Blocker, PlanPoint> = {
-    phone: { title: "Телефон — вне поля зрения", text: "Попробуйте на время сессии убрать его в сумку или другую комнату.", href: "/focus/", card: "phone", sphere: "caffeine" },
-    tired: { title: "Отмечайте сон в чек-ине", text: "Через 7 дней покажем, как сон связан с вашим фокусом.", href: "/checkin/", card: "sleep-hours", sphere: "sleep" },
+    phone: { title: "Телефон — вне поля зрения", text: "Попробуй на время сессии убрать его в сумку или другую комнату.", href: "/focus/", card: "phone", sphere: "caffeine" },
+    tired: { title: "Отмечай сон в Минутке", text: "Через 7 дней покажем, как сон связан с твоим фокусом.", href: "/checkin/", card: "sleep-hours", sphere: "sleep" },
     stress: { title: "Минута дыхания перед учёбой", text: "Медленное дыхание связано с более спокойным состоянием. Исследования небольшие.", href: "/breathe/", card: "breathing", sphere: "mind" },
-    start: { title: "Начинайте с 15 минут", text: "И план «если — то»: «Если 18:00, то открываю конспект».", href: "/focus/", card: "if-then", sphere: "mind" },
+    start: { title: "Начинай с 15 минут", text: "И план «если — то»: «Если 18:00, то открываю конспект».", href: "/focus/", card: "if-then", sphere: "mind" },
   };
   return [
     byBlocker[s.blocker],
     byGoal[s.goal],
-    { title: "Чек-ин 30 секунд в день", text: "Через 7 дней увидите, что связано с вашей концентрацией.", href: "/checkin/", card: "correlations", sphere: "activity" },
+    { title: "Минутка — 30 секунд в день", text: "Через 7 дней увидишь, что связано с твоей концентрацией.", href: "/checkin/", card: "correlations", sphere: "activity" },
   ];
 }
 

@@ -4,7 +4,7 @@
  */
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
-export const REMINDER_TITLE = "FocusAI: чек-ин за 1 минуту";
+export const REMINDER_TITLE = "FocusAI: Минутка";
 
 export function isTime(t: string): boolean {
   return TIME_RE.test(t);
@@ -71,7 +71,7 @@ export function buildIcs(time: string, appUrl: string, now = new Date()): string
     `DTEND:${plus5min(start)}`,
     "RRULE:FREQ=DAILY",
     `SUMMARY:${REMINDER_TITLE}`,
-    `DESCRIPTION:${icsText(`Отметьте день и пройдите тест${url ? `: ${url}` : "."}`)}`,
+    `DESCRIPTION:${icsText(`Отметь день и пройди тест${url ? `: ${url}` : "."}`)}`,
     ...(url ? [`URL:${url}`] : []),
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
@@ -95,7 +95,7 @@ export function googleCalendarUrl(time: string, appUrl: string, now = new Date()
     text: REMINDER_TITLE,
     dates: `${start}/${plus5min(start)}`,
     recur: "RRULE:FREQ=DAILY",
-    details: `Отметьте день и пройдите тест${safeUrl(appUrl) ? `: ${safeUrl(appUrl)}` : "."}`,
+    details: `Отметь день и пройди тест${safeUrl(appUrl) ? `: ${safeUrl(appUrl)}` : "."}`,
   });
   return `https://calendar.google.com/calendar/render?${q}`;
 }

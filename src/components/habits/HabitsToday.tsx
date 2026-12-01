@@ -60,6 +60,7 @@ export function HabitsToday({ onChange }: { onChange?: () => void }) {
 
   return (
     <section aria-labelledby="habits-h">
+      <style>{LEAF_CHECK_CSS}</style>
       <div className="flex items-baseline justify-between px-1">
         <h2 id="habits-h" className="pb-2 font-display text-[18px] font-bold text-ink">
           Привычки · <span className="tabular-nums">{done}/{habits.length}</span>
@@ -86,7 +87,7 @@ export function HabitsToday({ onChange }: { onChange?: () => void }) {
               >
                 <span
                   aria-hidden
-                  className={`grid size-8 shrink-0 place-items-center ${LEAF} transition-colors ${on ? "animate-pop bg-leaf text-white" : "border-2 border-leaf"}`}
+                  className={`grid size-8 shrink-0 place-items-center ${LEAF} transition-colors ${on ? "motion-safe:animate-[leaf-check_280ms_cubic-bezier(0.34,1.56,0.64,1)] bg-leaf text-white" : "border-2 border-leaf"}`}
                 >
                   {on && <Check size={16} strokeWidth={3} />}
                 </span>
@@ -112,3 +113,6 @@ export function HabitsToday({ onChange }: { onChange?: () => void }) {
     </section>
   );
 }
+
+/** Habit check: the leaf fills with a soft overshoot (0.8 → 1.1 → 1, 280 ms); motion-safe only. */
+const LEAF_CHECK_CSS = "@keyframes leaf-check{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:scale(1)}}";

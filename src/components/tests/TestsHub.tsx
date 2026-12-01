@@ -11,6 +11,12 @@ import { LEAF, TONE, type Tone } from "@/components/library/tones";
 
 type Row = { href: string; title: string; sub: string; icon: React.ReactNode; tone: Tone; values: number[]; unit: string };
 
+/**
+ * Card tone follows what a test measures, never decoration: attention (focus sphere) = soft blue,
+ * working memory (mind sphere) = steppe green. Night is reserved for the test screens themselves.
+ */
+const TEST_TONE = { attention: "soft", memory: "steppe" } as const satisfies Record<string, Tone>;
+
 /** «Мини-тесты»: three short attention/memory tests with your own trend (no norms). */
 export function TestsHub() {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -26,16 +32,16 @@ export function TestsHub() {
             title: "Тест реакции",
             sub: "Устойчивость внимания · 90 секунд",
             icon: <Zap aria-hidden size={20} />,
-            tone: "night",
+            tone: TEST_TONE.attention,
             values: [...focus].sort((a, b) => a.takenAt - b.takenAt).map((t) => t.score),
-            unit: "Focus Score",
+            unit: "баллов фокуса",
           },
           {
             href: "/tests/stroop/",
             title: "Цвет и слово",
             sub: "Контроль внимания · 1 минута",
             icon: <Palette aria-hidden size={20} />,
-            tone: "apricot",
+            tone: TEST_TONE.attention,
             values: stroop.map((t) => t.score),
             unit: "баллов",
           },
@@ -44,7 +50,7 @@ export function TestsHub() {
             title: "Запомни порядок",
             sub: "Рабочая память · 1–2 минуты",
             icon: <Brain aria-hidden size={20} />,
-            tone: "soft",
+            tone: TEST_TONE.memory,
             values: span.map((t) => t.score),
             unit: "в ряд",
           },

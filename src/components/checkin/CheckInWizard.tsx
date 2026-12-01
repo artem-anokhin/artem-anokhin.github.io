@@ -22,6 +22,7 @@ import {
 import { hasCrisisWording } from "@/lib/crisis";
 import { TAGS, customText, sphereTags, tagById, tagsFor, type TagSphere } from "@/lib/tags";
 import { TagPicker } from "./TagPicker";
+import { SleepQualityField, SleepTimeField } from "./SleepFields";
 import type { Mode } from "@/lib/settings";
 
 const TOTAL = SPHERES.length + 1; // 7 spheres + optional note
@@ -210,13 +211,13 @@ export function CheckInWizard({
           {step === 0 && (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <TimeField label="Отход ко сну" value={d.sleep.bedtime} onChange={(v) => patch("sleep", { bedtime: v })} />
-                <TimeField label="Пробуждение" value={d.sleep.wake} onChange={(v) => patch("sleep", { wake: v })} />
+                <SleepTimeField label="Отход ко сну" value={d.sleep.bedtime} onChange={(v) => patch("sleep", { bedtime: v })} />
+                <SleepTimeField label="Пробуждение" value={d.sleep.wake} onChange={(v) => patch("sleep", { wake: v })} />
               </div>
               <p className="-mt-3 text-[15px] text-muted" aria-live="polite">
                 Сон: <b>{safeHours(d.sleep.bedtime, d.sleep.wake)}</b>
               </p>
-              <ScaleField legend="Качество сна" name="sleepq" value={d.sleep.quality} onChange={(v) => patch("sleep", { quality: v })} low="плохо" high="отлично" theme={theme} words={["Плохо", "Так себе", "Нормально", "Хорошо", "Отлично"]} />
+              <SleepQualityField value={d.sleep.quality} onChange={(v) => patch("sleep", { quality: v })} words={["Плохо", "Так себе", "Средне", "Хорошо", "Отлично"]} />
             </>
           )}
 

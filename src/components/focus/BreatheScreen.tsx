@@ -143,7 +143,7 @@ export function BreatheScreen() {
             <h1 className="title text-[30px] text-night-ink">
               {view.minutes} {plural(view.minutes, ["минута", "минуты", "минут"])} спокойного дыхания
             </h1>
-            <p className="text-[17px] text-night-muted">Заметьте, как вы себя чувствуете. Если захочется, можно приступать к делу.</p>
+            <p className="text-[17px] text-night-muted">Заметь, как ты себя чувствуешь. Если захочется, можно приступать к делу.</p>
             <div className="grid w-full max-w-sm gap-2">
               <Link href="/focus/" className={`${btnNight} w-full`}>
                 К фокус-сессии

@@ -156,7 +156,15 @@ function moodByDay(checkins: CheckIn[]): Map<string, number> {
 
 const MOOD_WORDS = ["", "очень плохое", "плохое", "среднее", "хорошее", "отличное"];
 /** Mood 1–5 → share of the mind-sphere color. */
-const MOOD_MIX = [0, 22, 40, 60, 80, 100];
+/** Same brand-green density scale as «Календарь фокуса» in stats: brighter mood = deeper green. */
+const MOOD_FILL = [
+  "",
+  "color-mix(in srgb, var(--color-leaf) 18%, var(--color-surface))",
+  "color-mix(in srgb, var(--color-leaf) 35%, var(--color-surface))",
+  "color-mix(in srgb, var(--color-leaf) 65%, var(--color-surface))",
+  "var(--color-leaf)",
+  "var(--color-leaf-deep)",
+];
 
 /** «Год в пикселях»-style grid: one square per day, colored by mood (Daylio-like). */
 function MoodPixels({ days, moods }: { days: HistoryDay[]; moods: Map<string, number> }) {
@@ -192,7 +200,7 @@ function MoodPixels({ days, moods }: { days: HistoryDay[]; moods: Map<string, nu
                 aria-label={label}
                 className="block size-full rounded-[6px]"
                 style={{
-                background: m ? `color-mix(in srgb, var(--color-s-mind) ${MOOD_MIX[m]}%, var(--color-surface))` : "var(--color-fill)",
+                background: m ? MOOD_FILL[m] : "var(--color-fill)",
                 outline: m ? undefined : "1px dashed var(--color-line)",
                   outlineOffset: -1,
                 }}
@@ -207,7 +215,7 @@ function MoodPixels({ days, moods }: { days: HistoryDay[]; moods: Map<string, nu
           <span
             key={m}
             className="size-3.5 rounded-[4px]"
-            style={{ background: `color-mix(in srgb, var(--color-s-mind) ${MOOD_MIX[m]}%, var(--color-surface))` }}
+            style={{ background: MOOD_FILL[m] }}
           />
         ))}
         лучше

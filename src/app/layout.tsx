@@ -9,7 +9,7 @@ const unbounded = Unbounded({ subsets: ["latin", "cyrillic", "cyrillic-ext"], we
 
 export const metadata: Metadata = {
   title: "FocusAI",
-  description: "Узнайте, что мешает вашей концентрации, и улучшайте её за минуту в день.",
+  description: "Узнай, что мешает твоей концентрации, и улучшай её за минуту в день.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon-192.png" },
 };

@@ -183,7 +183,7 @@ export function recentCustom(rows: CheckInData[], limit = 8): Record<TagSphere, 
 }
 
 /**
- * «Чем вы занимались в дни с лучшим фокусом»: mean score on days with a tag vs without.
+ * «Чем ты занимался(ась) в дни с лучшим фокусом»: mean score on days with a tag vs without.
  * Only tags with ≥3 days on both sides; caller enforces the overall ≥7-day rule.
  */
 export interface TagEffect {

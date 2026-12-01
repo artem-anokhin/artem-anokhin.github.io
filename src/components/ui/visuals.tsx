@@ -32,8 +32,8 @@ export function ProgressRing({
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={night ? "#6E95FF" : "#3D73FF"} />
-            <stop offset="1" stopColor={night ? "#4D7DFF" : "#1E5BFF"} />
+            <stop offset="0" stopColor={night ? "#9DB2FF" : "#4A68C9"} />
+            <stop offset="1" stopColor={night ? "#7EA2FF" : "#2F4FB0"} />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={night ? "rgba(255,255,255,.14)" : "var(--color-fill)"} strokeWidth={stroke} />

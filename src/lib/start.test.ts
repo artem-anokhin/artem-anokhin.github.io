@@ -11,7 +11,7 @@ afterEach(async () => {
 describe("start plan", () => {
   it("builds three points: blocker, goal, common check-in; each sourced or a feature", () => {
     const p = startPlan({ goal: "thesis", blocker: "start" });
-    expect(p.map((x) => x.title)).toEqual(["Начинайте с 15 минут", "Разбейте работу на шаги", "Чек-ин 30 секунд в день"]);
+    expect(p.map((x) => x.title)).toEqual(["Начинай с 15 минут", "Разбей работу на шаги", "Минутка — 30 секунд в день"]);
     expect(p[0]!.card).toBe("if-then");
     expect(p[1]!.card).toBe("woop");
   });
@@ -24,7 +24,7 @@ describe("start plan", () => {
     }
     expect(startPlan({ goal: "daily", blocker: "tired", struggle: "sleep" })[0]!.card).toBe("sleep-hours");
     expect(startPlan({ goal: "daily", blocker: "tired" })[0]!.card).toBe("sleep-hours");
-    expect(startPlan({ goal: "daily", blocker: "tired" })[0]!.title).toBe("Отмечайте сон в чек-ине");
+    expect(startPlan({ goal: "daily", blocker: "tired" })[0]!.title).toBe("Отмечай сон в Минутке");
     expect(sessionFor({ goal: "work", blocker: blockerFor("procrastination") })).toBe(15);
   });
 

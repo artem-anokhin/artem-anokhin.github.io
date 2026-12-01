@@ -5,13 +5,13 @@ import { History } from "lucide-react";
 import { CrisisCard } from "@/components/CrisisCard";
 import { hasCrisisWording } from "@/lib/crisis";
 
-/** «Неделю назад вы записали…»: an old note, hidden until tapped (someone may be looking at the screen). */
+/** «Неделю назад ты записал(а)…»: an old note, hidden until tapped (someone may be looking at the screen). */
 export function Memory({ label, text }: { label: string; text: string }) {
   const [open, setOpen] = useState(false);
   return (
     <section aria-label="Воспоминание" className="rounded-card-lg bg-surface p-4">
       <p className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
-        <History aria-hidden size={15} className="text-s-mind" /> {label} вы записали
+        <History aria-hidden size={15} className="text-s-mind" /> {label} ты записал(а)
       </p>
       {open ? (
         <>

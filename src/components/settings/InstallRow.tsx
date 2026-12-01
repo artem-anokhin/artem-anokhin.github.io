@@ -59,7 +59,7 @@ export function InstallRow() {
           <p className="flex items-start gap-2 px-4 py-3 text-[15px] text-ink">
             <Share aria-hidden size={18} className="mt-0.5 shrink-0 text-link" />
             <span>
-              В Safari нажмите «Поделиться», затем «На экран «Домой»». FocusAI откроется как приложение, без адресной строки.
+              В Safari нажми «Поделиться», затем «На экран «Домой»». FocusAI откроется как приложение, без адресной строки.
             </span>
           </p>
         )}

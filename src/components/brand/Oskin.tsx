@@ -381,6 +381,12 @@ function artTransform(stage: OskinStage): string {
   return `translate(${(cx - 100 * k).toFixed(1)} ${(ground - 212 * k).toFixed(1)}) scale(${k})`;
 }
 
+function heroTransform(stage: OskinStage, k: number): string {
+  const cx = stage <= 1 ? 182 : stage === 2 ? 150 : 112;
+  const ground = stage <= 1 ? 162 : 150;
+  return `translate(${cx} ${ground}) scale(${k}) translate(${-cx} ${-ground})`;
+}
+
 /**
  * Signature composition «Шаңырақ-рассвет»: a shanyrak disc rising behind a hill,
  * Өскін standing on it. Day = peach disc on sky, night = apricot disc on ink.
@@ -395,6 +401,8 @@ export function DawnScene({
   grain = false,
   title,
   children,
+  heroScale = 1,
+  className,
 }: {
   stage?: OskinStage;
   mood?: OskinMood;
@@ -405,6 +413,9 @@ export function DawnScene({
   grain?: boolean;
   title?: string;
   children?: ReactNode;
+  /** Enlarge Өскін around its ground point (hero screens); 1 = default composition. */
+  heroScale?: number;
+  className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
   const disc = night ? APRICOT : "#FCE3D0";
@@ -412,7 +423,7 @@ export function DawnScene({
   const hill1 = night ? "#244A35" : "#CBE3C6";
   const hill2 = night ? "#1E3B2B" : "#B3D9AF";
   return (
-    <svg viewBox="0 0 360 220" width="100%" height={height} preserveAspectRatio="xMidYMax slice" role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg viewBox="0 0 360 220" width="100%" height={height} preserveAspectRatio="xMidYMax slice" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       {night && (
         <g fill="#F3F6FB" opacity={0.75}>
           <circle cx={40} cy={30} r={1.6} />
@@ -443,7 +454,7 @@ export function DawnScene({
           </filter>
         </defs>
       )}
-      <g transform={artTransform(stage)} filter={grain ? `url(#dg-${uid})` : undefined}>
+      <g transform={heroScale === 1 ? artTransform(stage) : `${heroTransform(stage, heroScale)} ${artTransform(stage)}`} filter={grain ? `url(#dg-${uid})` : undefined}>
         <StageArt stage={stage} mood={mood} prop={prop} animated={animated} />
       </g>
       {children}

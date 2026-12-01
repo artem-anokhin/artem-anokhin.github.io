@@ -22,6 +22,6 @@ export const SPHERE_STYLE: Record<SphereKey, SphereStyle> = {
   caffeine: { icon: GlassWater, hex: "#14A3B8", base: "bg-s-caffeine", text: "text-s-caffeine", tint: "bg-s-caffeine-tint", ink: "text-s-caffeine-ink", ring: "border-s-caffeine" },
   mind: { icon: Smile, hex: "#E8679A", base: "bg-s-mind", text: "text-s-mind", tint: "bg-s-mind-tint", ink: "text-s-mind-ink", ring: "border-s-mind" },
   activity: { icon: Footprints, hex: "#3FAE5A", base: "bg-s-activity", text: "text-s-activity", tint: "bg-s-activity-tint", ink: "text-s-activity-ink", ring: "border-s-activity" },
-  work: { icon: BookOpen, hex: "#1E5BFF", base: "bg-s-work", text: "text-s-work", tint: "bg-s-work-tint", ink: "text-s-work-ink", ring: "border-s-work" },
+  work: { icon: BookOpen, hex: "#2F4FB0", base: "bg-s-work", text: "text-s-work", tint: "bg-s-work-tint", ink: "text-s-work-ink", ring: "border-s-work" },
   rest: { icon: Sofa, hex: "#E0A325", base: "bg-s-rest", text: "text-s-rest", tint: "bg-s-rest-tint", ink: "text-s-rest-ink", ring: "border-s-rest" },
 };

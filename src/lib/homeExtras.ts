@@ -29,7 +29,7 @@ export function weekTags(checkins: Pick<CheckIn, "date" | "mind" | "activity" | 
     .slice(0, top);
 }
 
-/** «Неделю / месяц / год назад вы записали»: a note or check-in note from exactly 7, 30 or 365 days ago. */
+/** «Неделю / месяц / год назад ты записал(а)»: a note or check-in note from exactly 7, 30 or 365 days ago. */
 export function memory(notes: Pick<Note, "text" | "createdAt">[], checkins: Pick<CheckIn, "date" | "note">[], today: string, dayKeyOf: (t: number) => string) {
   for (const [ago, label] of [
     [365, "Год назад"],

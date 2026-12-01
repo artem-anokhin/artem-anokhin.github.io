@@ -84,7 +84,7 @@ export function SettingsScreen() {
         setSaved(true);
       }
     } catch {
-      setError("Не получилось сохранить. Попробуйте ещё раз.");
+      setError("Не получилось сохранить. Попробуй ещё раз.");
     }
   }
 
@@ -123,7 +123,7 @@ export function SettingsScreen() {
     try {
       downloadJson(await exportData(), exportFileName());
     } catch {
-      setError("Не получилось экспортировать. Попробуйте ещё раз.");
+      setError("Не получилось экспортировать. Попробуй ещё раз.");
     }
   }
 
@@ -138,7 +138,7 @@ export function SettingsScreen() {
       window.location.assign("/");
     } catch {
       setBusy(false);
-      setError("Не получилось. Попробуйте ещё раз.");
+      setError("Не получилось. Попробуй ещё раз.");
     }
   }
 
@@ -152,7 +152,7 @@ export function SettingsScreen() {
       window.location.assign("/welcome/");
     } catch {
       setBusy(false);
-      setError("Не получилось удалить данные. Попробуйте ещё раз.");
+      setError("Не получилось удалить данные. Попробуй ещё раз.");
     }
   }
 
@@ -187,7 +187,7 @@ export function SettingsScreen() {
       <Group
         id="s-export"
         title="Перенос данных"
-        footer="Экспорт — файл JSON со всеми отметками, заметками и настройками. Он не зашифрован — храните его осторожно. Импорт на другом телефоне перенесёт всё без аккаунта."
+        footer="Экспорт — файл JSON со всеми отметками, заметками и настройками. Он не зашифрован — храни его осторожно. Импорт на другом телефоне перенесёт всё без аккаунта."
       >
         <button type="button" onClick={onExport} className={row}>
           <span className={icon("bg-accent")}>
@@ -210,7 +210,7 @@ export function SettingsScreen() {
             <span className="flex-1">
               <span className="block text-ink">{dataKind === "demo" ? "Убрать демо-данные" : "Показать демо-данные"}</span>
               <span className="block text-[13px] text-muted">
-                {dataKind === "demo" ? "Ваши собственные отметки останутся" : `Пример за ${DEMO_DAYS} день с пометкой «демо-данные»`}
+                {dataKind === "demo" ? "Твои собственные отметки останутся" : `Пример за ${DEMO_DAYS} день с пометкой «демо-данные»`}
               </span>
             </span>
           </button>
@@ -255,7 +255,7 @@ export function SettingsScreen() {
         )}
       </Group>
 
-      <Group id="s-about" title="Поддержка" footer="Или обратитесь к психологу вашего вуза.">
+      <Group id="s-about" title="Поддержка" footer="Или обратись к психологу своего вуза.">
         {HELP_LINES.map((l) => (
           <a key={l.phone} href={`tel:${l.phone}`} className={row}>
             <span className="w-14 font-display text-[22px] font-black text-link tabular-nums">{l.phone}</span>

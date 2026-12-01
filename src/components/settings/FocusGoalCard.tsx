@@ -34,7 +34,7 @@ export function FocusGoalCard() {
       <div className={`${groupBox} p-4`}>
         <ChoiceField legend="Минут фокус-сессий в день" name="goal" value={String(goal)} options={OPTIONS} onChange={change} columns={2} />
       </div>
-      <p className={groupFooter}>Кольцо «Фокус» на главной замкнётся, когда наберёте эти минуты. Начните с малого.</p>
+      <p className={groupFooter}>Кольцо «Фокус» на главной замкнётся, когда наберёшь эти минуты. Начни с малого.</p>
     </section>
   );
 }

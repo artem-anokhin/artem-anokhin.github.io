@@ -26,6 +26,17 @@ const SPHERE: Record<AwardId, Sphere> = {
   "answer-42": "work",
 };
 
+/** Brand «Степной сад» palette per group: main / dark accent / background (dark-mode aware via tokens). */
+const PAL: Record<Sphere, { m: string; k: string; b: string }> = {
+  sleep: { m: "var(--color-accent)", k: "var(--color-deep)", b: "var(--color-soft)" },
+  work: { m: "var(--color-accent)", k: "var(--color-deep)", b: "var(--color-soft)" },
+  food: { m: "var(--color-apricot)", k: "var(--color-trunk)", b: "var(--color-apricot-soft)" },
+  mind: { m: "var(--color-apricot)", k: "var(--color-leaf-deep)", b: "var(--color-steppe)" },
+  caffeine: { m: "var(--color-trunk)", k: "var(--color-leaf-deep)", b: "var(--color-apricot-soft)" },
+  activity: { m: "var(--color-leaf)", k: "var(--color-leaf-deep)", b: "var(--color-steppe)" },
+  rest: { m: "var(--color-leaf-deep)", k: "var(--color-trunk)", b: "var(--color-steppe)" },
+};
+
 const R = { strokeLinecap: "round", strokeLinejoin: "round", fill: "none" } as const;
 
 function art(id: AwardId, c: Ink): JSX.Element {
@@ -214,7 +225,7 @@ export function AwardArt({
   }
   const s = SPHERE[id];
   const c: Ink = done
-    ? { m: `var(--color-s-${s})`, k: `var(--color-s-${s}-ink)`, w: "#fff", b: `var(--color-s-${s}-tint)` }
+    ? { ...PAL[s], w: "#fff" }
     : { m: "var(--color-fill-strong)", k: "var(--color-fill-strong)", w: "var(--color-fill)", b: "var(--color-fill)" };
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>

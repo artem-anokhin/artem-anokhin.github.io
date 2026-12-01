@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens — «Apple-clean» (docs/DESIGN.md). Brand blue is the single interactive tint. */
+/* Design tokens — «Степной сад». Accent blue is the single interactive tint. */
 @theme {
   --color-navy: #2f4fb0;
   --color-deep: #22397f;
@@ -22,7 +22,7 @@
   --color-fill: #e7edf7;
   --color-fill-strong: #cfd8e8;
   --color-pressed: #dce3ef;
-  --color-chevron: #c4c4c7;
+  --color-chevron: #b4bed2;
   --color-chrome: #f7f9fc;
   --color-seg: #e1e7f2;
   --color-seg-on: #ffffff;
@@ -67,9 +67,9 @@
   --color-s-activity: #3fae5a;
   --color-s-activity-tint: #e7f5ea;
   --color-s-activity-ink: #1f6b35;
-  --color-s-work: #1e5bff;
-  --color-s-work-tint: #e7eeff;
-  --color-s-work-ink: #0a2a9e;
+  --color-s-work: #2f4fb0;
+  --color-s-work-tint: #e4eaf8;
+  --color-s-work-ink: #22397f;
   --color-s-rest: #e0a325;
   --color-s-rest-tint: #fff6dc;
   --color-s-rest-ink: #7a5200;
@@ -82,12 +82,13 @@
   --color-leaf-deep: #2f7d4f;
   
 
-  --radius-card: 14px;
-  --radius-card-lg: 18px;
-  --radius-sheet: 24px;
+  --radius-card: 20px;
+  --radius-card-lg: 22px;
+  --radius-sheet: 28px;
+  /* No soft blurry shadows: depth is a hard lip. */
   --shadow-card: none;
-  --shadow-soft: 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  --shadow-lift: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-soft: none;
+  --shadow-lift: 0 3px 0 rgba(27, 37, 64, 0.08);
   --shadow-glow: 0 0 0 1px rgba(91, 140, 255, 0.25), 0 0 48px rgba(91, 140, 255, 0.35);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -141,7 +142,7 @@
   }
   body {
     @apply bg-bg text-ink font-sans antialiased;
-    font-feature-settings: "cv11", "ss01";
+    letter-spacing: 0;
   }
   :focus-visible {
     outline: 3px solid var(--color-accent);
@@ -153,22 +154,24 @@
   .card {
     @apply bg-surface rounded-card-lg shadow-soft;
   }
+  /* Unbounded heading: the only place with tight tracking. */
   .title {
     @apply font-display font-bold leading-[1.12] tracking-[-0.02em] text-ink;
   }
-  /* Section label: calm sentence case, no letter-spaced caps. */
+  /* Section label (Onest): calm sentence case, no letter-spaced caps. */
   .eyebrow {
-    @apply text-[15px] font-semibold tracking-[-0.01em] text-muted;
+    @apply text-[15px] font-semibold tracking-normal text-muted;
   }
+  /* Big numbers: Unbounded 900, tabular. */
   .stat {
-    @apply font-sans font-bold tabular-nums leading-none tracking-[-0.03em];
+    @apply font-display font-black tabular-nums leading-none tracking-[-0.02em];
   }
   .night {
     @apply bg-night text-night-ink;
   }
-  /* iOS-style inset grouped list. */
+  /* Grouped list: white surface card with subtle line dividers. */
   .group-list {
-    @apply divide-y divide-line overflow-hidden rounded-card-lg bg-surface;
+    @apply divide-y divide-line/70 overflow-hidden rounded-[22px] bg-surface;
   }
   .pressable {
     @apply transition-transform duration-150 active:scale-[0.97];
@@ -202,7 +205,7 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
   display: none;
 }
 
-/* Dark appearance — follows the system setting, like Apple apps. */
+/* Dark appearance — follows the system setting (night palette). */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -212,27 +215,25 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
     --color-line: #2e3a59;
     --color-steppe: #1f3328;
     --color-apricot-soft: #3a2a22;
-    --color-garden: #1f3328;
-    --color-soft: #25305a;
     --color-ink: #ffffff;
-    --color-muted: #98989f;
+    --color-muted: #b9c3da;
     --color-soft: #1a2547;
     --color-link: #7ea2ff;
-    --color-fill: #2c2c2e;
-    --color-fill-strong: #48484a;
-    --color-pressed: #2c2c2e;
-    --color-chevron: #5a5a5e;
-    --color-chrome: #161618;
-    --color-seg: #2c2c2e;
-    --color-seg-on: #636366;
+    --color-fill: #26304d;
+    --color-fill-strong: #3a4666;
+    --color-pressed: #26304d;
+    --color-chevron: #5e6a88;
+    --color-chrome: #151e33;
+    --color-seg: #26304d;
+    --color-seg-on: #3a4666;
     --color-soft-hover: #22306a;
     --color-danger: #ff6961;
     --color-danger-tint: #3a1414;
     --color-accent-weak: #2a3f80;
     --color-garden: #10241a;
-    --color-tab-off: #98989f;
-    --color-sand: #1c1c1e;
-    --color-sand-ink: #98989f;
+    --color-tab-off: #b9c3da;
+    --color-sand: #111a2e;
+    --color-sand-ink: #b9c3da;
     --color-s-sleep-tint: #23234a;
     --color-s-sleep-ink: #a5a7ff;
     --color-s-food-tint: #3a2410;

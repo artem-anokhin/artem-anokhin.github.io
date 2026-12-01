@@ -37,22 +37,22 @@ export function shareCardSvg({ treeSvg, stageName, activeDays, url }: ShareCardI
   const font = "-apple-system, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
   const dots = Array.from({ length: 7 }, (_, i) => {
     const cx = 540 - 3 * 92 + i * 92;
-    return `<circle cx="${cx}" cy="1540" r="30" fill="${i < days ? "#1E5BFF" : "#E5E5EA"}"/>`;
+    return `<circle cx="${cx}" cy="1540" r="30" fill="${i < days ? "#2F4FB0" : "#DCE3EF"}"/>`;
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">
-<rect width="100%" height="100%" fill="#F2F2F7"/>
-<text x="96" y="210" font-family="${font}" font-weight="600" font-size="40" fill="#6C6C70">FOCUSAI · НЕДЕЛЯ</text>
-<text x="96" y="300" font-family="${font}" font-weight="700" font-size="92" letter-spacing="-2" fill="#1C1C1E">Моя неделя фокуса</text>
+<rect width="100%" height="100%" fill="#F3F6FB"/>
+<text x="96" y="210" font-family="${font}" font-weight="600" font-size="40" fill="#566079">FOCUSAI · НЕДЕЛЯ</text>
+<text x="96" y="300" font-family="${font}" font-weight="700" font-size="92" letter-spacing="-2" fill="#1B2540">Моя неделя фокуса</text>
 <rect x="72" y="380" width="936" height="900" rx="56" fill="#FFFFFF"/>
 <defs><linearGradient id="focusai-card-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF6EC"/></linearGradient></defs>
 <rect x="72" y="380" width="936" height="900" rx="56" fill="url(#focusai-card-bg)"/>
 ${placeTree(treeSvg)}
-<text x="540" y="1250" text-anchor="middle" font-family="${font}" font-weight="600" font-size="44" fill="#1C1C1E">Стадия дерева: ${esc(stageName)}</text>
-<text x="540" y="1440" text-anchor="middle" font-family="${font}" font-weight="700" font-size="120" letter-spacing="-3" fill="#1C1C1E">${days} из 7</text>
+<text x="540" y="1250" text-anchor="middle" font-family="${font}" font-weight="600" font-size="44" fill="#1B2540">Өскін: ${esc(stageName)}</text>
+<text x="540" y="1440" text-anchor="middle" font-family="${font}" font-weight="700" font-size="120" letter-spacing="-3" fill="#1B2540">${days} из 7</text>
 ${dots}
-<text x="540" y="1650" text-anchor="middle" font-family="${font}" font-weight="500" font-size="44" fill="#6C6C70">${plural(days, ["день", "дня", "дней"])} с чек-ином</text>
-<text x="540" y="1790" text-anchor="middle" font-family="${font}" font-weight="600" font-size="40" fill="#1E5BFF">FocusAI — 1 минута в день</text>
-<text x="540" y="1846" text-anchor="middle" font-family="${font}" font-weight="500" font-size="32" fill="#6C6C70">${esc(url)}</text>
+<text x="540" y="1650" text-anchor="middle" font-family="${font}" font-weight="500" font-size="44" fill="#566079">${plural(days, ["день", "дня", "дней"])} с Минуткой</text>
+<text x="540" y="1790" text-anchor="middle" font-family="${font}" font-weight="600" font-size="40" fill="#2F4FB0">FocusAI — 1 минута в день</text>
+<text x="540" y="1846" text-anchor="middle" font-family="${font}" font-weight="500" font-size="32" fill="#566079">${esc(url)}</text>
 </svg>`;
 }
 
@@ -81,16 +81,16 @@ export function sessionCardSvg({ sproutSvg, minutes, todayMinutes, task, url }: 
   const t = Math.max(m, Math.round(todayMinutes));
   const hours = t >= 60 ? `${Math.floor(t / 60)} ч ${t % 60 ? `${t % 60} мин` : ""}`.trim() : `${t} мин`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">
-<rect width="100%" height="100%" fill="#000000"/>
-<text x="96" y="210" font-family="${font}" font-weight="600" font-size="40" fill="#98989F">FOCUSAI · ФОКУС</text>
-<circle cx="540" cy="760" r="330" fill="none" stroke="#83CF6E" stroke-width="22"/>
+<rect width="100%" height="100%" fill="#1B2540"/>
+<text x="96" y="210" font-family="${font}" font-weight="600" font-size="40" fill="#B9C3DA">FOCUSAI · ФОКУС</text>
+<circle cx="540" cy="760" r="330" fill="none" stroke="#4FA36A" stroke-width="22"/>
 <svg x="300" y="480" width="480" height="520" viewBox="0 0 120 130">${inner}</svg>
 <text x="540" y="1300" text-anchor="middle" font-family="${font}" font-weight="700" font-size="140" letter-spacing="-4" fill="#FFFFFF">${m} ${plural(m, ["минута", "минуты", "минут"])}</text>
 <text x="540" y="1390" text-anchor="middle" font-family="${font}" font-weight="600" font-size="56" fill="#FFFFFF">в фокус-сессии</text>
-${task ? `<text x="540" y="1490" text-anchor="middle" font-family="${font}" font-weight="500" font-size="52" fill="#9BDB7E">${esc(task)}</text>` : ""}
-<text x="540" y="1610" text-anchor="middle" font-family="${font}" font-weight="500" font-size="44" fill="#98989F">Сегодня всего: ${hours}</text>
+${task ? `<text x="540" y="1490" text-anchor="middle" font-family="${font}" font-weight="500" font-size="52" fill="#8CC97C">${esc(task)}</text>` : ""}
+<text x="540" y="1610" text-anchor="middle" font-family="${font}" font-weight="500" font-size="44" fill="#B9C3DA">Сегодня всего: ${hours}</text>
 <text x="540" y="1790" text-anchor="middle" font-family="${font}" font-weight="600" font-size="40" fill="#7EA2FF">FocusAI — фокус растёт, как сад</text>
-<text x="540" y="1846" text-anchor="middle" font-family="${font}" font-weight="500" font-size="32" fill="#98989F">${esc(url)}</text>
+<text x="540" y="1846" text-anchor="middle" font-family="${font}" font-weight="500" font-size="32" fill="#B9C3DA">${esc(url)}</text>
 </svg>`;
 }
 

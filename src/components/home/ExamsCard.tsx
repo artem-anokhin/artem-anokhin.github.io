@@ -97,7 +97,7 @@ export function ExamsCard({ onChange }: { onChange?: () => void } = {}) {
       {hasCrisisWording(title) && <CrisisCard />}
       {error && (
         <p role="alert" className="text-[15px] text-danger">
-          Не получилось добавить. Проверьте название и дату (не раньше сегодня).
+          Не получилось добавить. Проверь название и дату (не раньше сегодня).
         </p>
       )}
       <div className="flex gap-2">
@@ -125,7 +125,7 @@ export function ExamsCard({ onChange }: { onChange?: () => void } = {}) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] text-ink">Экзамены и дедлайны</span>
-              <span className="block text-[13px] text-muted">Добавьте дату — покажем, сколько дней осталось</span>
+              <span className="block text-[13px] text-muted">Добавь дату — покажем, сколько дней осталось</span>
             </span>
             <Plus aria-hidden size={20} className="text-link" />
           </button>
