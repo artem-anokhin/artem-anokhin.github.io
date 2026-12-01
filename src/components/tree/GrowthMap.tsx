@@ -60,7 +60,7 @@ export function GrowthMap({ unlocks }: { unlocks: UnlockState }) {
               <Oskin stage={b.stage as OskinStage} mood={kind === "bud" ? "sleepy" : "calm"} size={40} noGround className={kind === "bud" ? "opacity-60" : undefined} />
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-[16px] font-bold text-ink">{b.name}</span>
-                <span className={`block text-[13px] ${kind === "now" ? "font-semibold text-leaf-deep dark:text-leaf" : "text-muted"}`}>{when}</span>
+                <span className={`block text-[13px] ${kind === "now" ? "font-semibold text-leaf-deep" : "text-muted"}`}>{when}</span>
               </span>
             </>
           );
@@ -132,7 +132,7 @@ function BudSheet({ branch, unlocks, onClose }: { branch: Branch; unlocks: Unloc
       >
         <div className="flex items-start gap-3">
           <div className="flex-1">
-            <p className="text-[12px] font-semibold tracking-[.07em] text-leaf-deep uppercase dark:text-leaf">Бутон · ветка {branch.stage + 1}</p>
+            <p className="text-[12px] font-semibold tracking-[.07em] text-leaf-deep uppercase">Бутон · ветка {branch.stage + 1}</p>
             <h3 id="bud-title" className="mt-1 font-display text-[22px] font-bold text-ink">
               {branch.name}
             </h3>

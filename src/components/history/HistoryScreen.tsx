@@ -122,7 +122,7 @@ export function HistoryScreen() {
               </span>
               <span className="text-[13px] text-muted">
                 {d.checkedIn ? (
-                  <span className="inline-flex items-center gap-1 text-leaf-deep dark:text-leaf">
+                  <span className="inline-flex items-center gap-1 text-leaf-deep">
                     <Check aria-hidden size={15} strokeWidth={3} /> Минутка
                   </span>
                 ) : (

@@ -110,7 +110,7 @@ function ExperimentCard({
         <>
           <h3 className="mt-2 font-display text-[20px] leading-snug font-bold text-ink">{tip.title}</h3>
           <p className="mt-2 text-[15px] text-ink">{tip.text}</p>
-          <p className="mt-2 text-[15px] font-semibold text-leaf-deep dark:text-leaf">Пробуй {EXPERIMENT_DAYS} дней подряд — потом сравним.</p>
+          <p className="mt-2 text-[15px] font-semibold text-leaf-deep">Пробуй {EXPERIMENT_DAYS} дней подряд — потом сравним.</p>
           <a href={tip.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[13px] text-muted underline">
             Источник: {tip.source}
             <span className="sr-only"> (откроется в новой вкладке)</span>
@@ -255,7 +255,7 @@ export function InsightsScreen() {
         </>
       ) : insights.length === 0 ? (
         <section className="rounded-[28px] bg-steppe p-5">
-          <p className={`${LABEL} text-leaf-deep dark:text-leaf`}>Моя инструкция</p>
+          <p className={`${LABEL} text-leaf-deep`}>Моя инструкция</p>
           <p className="mt-2 font-display text-[19px] leading-snug font-bold text-ink">Явных связей пока нет</p>
           <p className="mt-2 text-[15px] text-ink">Это нормально. Продолжай Минутку и тест — страницы появятся сами. Сейчас {days} {plural(days, DAYS)} данных.</p>
         </section>
@@ -320,7 +320,7 @@ function WeekHero({ week }: { week: (number | null)[] }) {
     <Link href="/week/" className="pressable block overflow-hidden rounded-[28px] bg-surface p-5">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className={`${LABEL} text-leaf-deep dark:text-leaf`}>Глава недели</p>
+          <p className={`${LABEL} text-leaf-deep`}>Глава недели</p>
           <p className="mt-1 font-display text-[19px] font-bold text-ink">Итоги недели</p>
         </div>
         <span className="inline-flex min-h-11 items-center gap-0.5 text-[15px] font-semibold text-accent dark:text-link">
@@ -440,7 +440,7 @@ function LockedHero({ days }: { days: number }) {
       <div className="flex items-center gap-4">
         <Oskin stage={days >= 3 ? 1 : 0} prop="book" mood="focused" size={104} className="shrink-0" />
         <div className="min-w-0">
-          <p className={`${LABEL} text-leaf-deep dark:text-leaf`}>Первая страница</p>
+          <p className={`${LABEL} text-leaf-deep`}>Первая страница</p>
           <h2 id="locked-title" className="mt-1 font-display text-[24px] leading-tight font-bold text-ink tabular-nums">
             {days} из {MIN_DAYS} дней
           </h2>
@@ -541,7 +541,7 @@ function TimeOfDayCard({ tod }: { tod: TimeOfDay }) {
 function TagEffectsCard({ fx, days }: { fx: TagEffect[]; days: number }) {
   return (
     <section aria-labelledby="tagfx-h" className="rounded-[28px] bg-steppe p-5">
-      <p className={`flex items-center gap-1.5 ${LABEL} text-leaf-deep dark:text-leaf`}>
+      <p className={`flex items-center gap-1.5 ${LABEL} text-leaf-deep`}>
         <Sparkles aria-hidden size={15} /> Твои занятия и фокус
       </p>
       <h2 id="tagfx-h" className="mt-2 font-display text-[19px] leading-snug font-bold text-ink">
@@ -563,7 +563,7 @@ function TagEffectsCard({ fx, days }: { fx: TagEffect[]; days: number }) {
               </span>
             </span>
             <span
-              className={`font-display text-[17px] font-black tabular-nums ${t.diff > 0 ? "text-leaf-deep dark:text-leaf" : "text-ink"}`}
+              className={`font-display text-[17px] font-black tabular-nums ${t.diff > 0 ? "text-leaf-deep" : "text-ink"}`}
               aria-label={`в среднем на ${Math.abs(t.diff)} ${plural(Math.abs(t.diff), POINTS)} ${t.diff > 0 ? "выше" : "ниже"}`}
             >
               {t.diff > 0 ? "+" : "−"}

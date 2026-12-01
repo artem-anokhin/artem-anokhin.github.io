@@ -79,7 +79,7 @@
   --color-apricot: #ee8a4d;
   --color-apricot-soft: #fce3d0;
   --color-steppe: #e2f0df;
-  --color-leaf-deep: #2f7d4f;
+  --color-leaf-deep: #26683f;
   
 
   --radius-card: 20px;
@@ -213,6 +213,7 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
     --color-surface: #1d2640;
     --color-card: #1d2640;
     --color-line: #2e3a59;
+    --color-leaf-deep: #8fd3a0;
     --color-steppe: #1f3328;
     --color-apricot-soft: #3a2a22;
     --color-ink: #ffffff;

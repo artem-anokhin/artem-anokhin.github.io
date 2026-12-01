@@ -315,7 +315,7 @@ function Discovery({ insight, usable }: { insight: Insight | null; usable: numbe
   const card = METRIC_CARD[insight.metric.key];
   return (
     <section aria-labelledby="disc-h" className="rounded-[20px] bg-soft p-4">
-      <h2 id="disc-h" className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.07em] text-accent uppercase">
+      <h2 id="disc-h" className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.07em] text-link uppercase">
         <Sparkles aria-hidden size={14} /> Открытие недели
       </h2>
       <p className="mt-1.5 text-[17px] leading-snug text-ink">{insight.text}</p>

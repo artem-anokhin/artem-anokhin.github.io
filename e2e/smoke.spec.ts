@@ -24,7 +24,7 @@ test("onboarding → demo → every screen fits 375px → check-in → focus →
   await page.getByRole("button", { name: "Далее" }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Начать" }).click();
-  await expect(page.getByRole("link", { name: /Отметить день|Минутка/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Минутка · 1 мин/ })).toBeVisible();
 
   await page.goto("/settings/");
   await page.getByRole("button", { name: "Показать демо-данные" }).click();
@@ -54,12 +54,12 @@ test("onboarding → demo → every screen fits 375px → check-in → focus →
   await page.goto("/settings/");
   await page.getByRole("button", { name: "Убрать демо-данные" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("link", { name: /Отметить день|Минутка/ }).click();
-  for (let i = 0; i < 7; i++) await page.getByRole("button", { name: "Далее" }).click();
+  await page.getByRole("link", { name: /Минутка · 1 мин/ }).click();
+  for (let i = 0; i < 7; i++) await page.getByRole("button", { name: "Дальше" }).click();
   await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "День отмечен" })).toBeVisible();
-  await page.getByRole("link", { name: "На главную" }).click();
-  await expect(page.getByText("Чек-ин готов")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Минутка засчитана" })).toBeVisible();
+  await page.getByRole("link", { name: "На сегодня" }).click();
+  await expect(page.getByText("Минутка готова")).toBeVisible();
 
   // Focus session starts and hides navigation; stopping early saves nothing.
   await page.goto("/focus/");
@@ -80,7 +80,7 @@ test("onboarding → demo → every screen fits 375px → check-in → focus →
 
 test("a challenge link opens the test without onboarding; the rest of the app still needs consent", async ({ page }) => {
   await page.goto("/tests/stroop/?vs=74");
-  await expect(page.getByText(/Вас вызвали: у друга 74/)).toBeVisible();
+  await expect(page.getByText(/Тебя вызвали: у друга 74/)).toBeVisible();
   await expect(page).toHaveURL(/\/tests\/stroop\/\?vs=74$/);
   await page.goto("/notes/");
   await expect(page).toHaveURL(/\/welcome\/$/);

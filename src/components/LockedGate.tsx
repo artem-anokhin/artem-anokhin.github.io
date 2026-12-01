@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Oskin, type OskinStage } from "@/components/brand/Oskin";
 import { btnPrimary } from "@/components/ui/controls";
+import { db, PROFILE_KEY } from "@/lib/db";
 import { FEATURE_HINT, FEATURE_LABEL, branchOf, featureForRoute, loadUnlocks, type FeatureId, type UnlockState } from "@/lib/unlocks";
 import { isActive } from "@/lib/nav";
 import { plural } from "@/lib/plural";
@@ -27,8 +28,12 @@ export function LockedGate({ pathname, children }: { pathname: string; children:
   useEffect(() => {
     if (!feature) return;
     let alive = true;
-    loadUnlocks()
-      .then((u) => alive && setState({ path: pathname, unlocks: u }))
+    Promise.all([loadUnlocks(), db.settings.get(PROFILE_KEY)])
+      // Guests (no consent yet) only reach guest pages, e.g. a friend's challenge link: never lock those.
+      .then(([u, profile]) => {
+        const consented = typeof (profile?.value as { consentAt?: unknown } | undefined)?.consentAt === "number";
+        if (alive) setState({ path: pathname, unlocks: consented ? u : null });
+      })
       // Fail open: a storage error must not hide a screen behind a bud.
       .catch(() => alive && setState({ path: pathname, unlocks: null }));
     return () => {

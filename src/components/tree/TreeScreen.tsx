@@ -68,7 +68,7 @@ export function TreeScreen() {
     <div className="space-y-7">
       <section id="tree-card" aria-labelledby="garden-title" className="-mx-4 -mt-4 overflow-hidden bg-soft md:mx-0 md:mt-0 md:rounded-[28px]">
         <header className="px-5 pt-6">
-          <p className={`${label} text-leaf-deep dark:text-leaf`}>{days > 0 ? `Глава 1 · день ${days}` : "Глава 1 · начало"}</p>
+          <p className={`${label} text-leaf-deep`}>{days > 0 ? `Глава 1 · день ${days}` : "Глава 1 · начало"}</p>
           <h1 id="garden-title" className="mt-1 font-display text-[34px] leading-tight font-bold text-ink">
             Сад
           </h1>
@@ -166,7 +166,7 @@ export function TreeScreen() {
         <Awards stage={tree.stage} />
       </div>
 
-      <section aria-label="Настоящие деревья" className="flex items-center gap-3 rounded-[24px] bg-apricot-soft p-4 text-night">
+      <section aria-label="Настоящие деревья" className="flex items-center gap-3 rounded-[24px] bg-apricot-soft p-4 text-ink">
         <svg viewBox="0 0 24 24" width={32} height={32} aria-hidden className="shrink-0">
           {[0, 72, 144, 216, 288].map((a) => (
             <ellipse key={a} cx={12} cy={7} rx={3.2} ry={4.6} fill="#EE8A4D" transform={`rotate(${a} 12 12)`} />
@@ -174,7 +174,7 @@ export function TreeScreen() {
           <circle cx={12} cy={12} r={2.6} fill="#FCE3D0" />
         </svg>
         <p className="text-[15px]">
-          Когда Өскін зацветёт, партнёры посадят настоящее дерево. <span className="text-[#566079]">(партнёров ищем)</span>
+          Когда Өскін зацветёт, партнёры посадят настоящее дерево. <span className="text-muted">(партнёров ищем)</span>
         </p>
       </section>
 

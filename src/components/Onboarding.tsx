@@ -98,7 +98,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             </button>
           ) : (
             <p className="font-display text-[17px] font-bold text-ink">
-              Focus<span className="text-leaf-deep dark:text-leaf">AI</span>
+              Focus<span className="text-leaf-deep">AI</span>
             </p>
           )}
           <span className="sr-only">
@@ -149,7 +149,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
           {step === "struggle" && (
             <>
-              <p className="text-[13px] font-semibold tracking-[0.06em] text-leaf-deep uppercase dark:text-leaf">Один вопрос</p>
+              <p className="text-[13px] font-semibold tracking-[0.06em] text-leaf-deep uppercase">Один вопрос</p>
               <h1 className="title mt-2 text-[30px] text-balance">Что сейчас мешает больше всего?</h1>
               <p className="mt-3 text-[17px] text-muted">Выбери главное. Ответ можно поменять в любой момент.</p>
               <div className="mt-7 flex flex-wrap gap-3" role="group" aria-label="Что сейчас мешает больше всего?">

@@ -11,7 +11,7 @@ async function setup(page: Page) {
   await page.getByRole("button", { name: "Далее" }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Начать" }).click();
-  await page.getByRole("link", { name: /Отметить день|Минутка/ }).waitFor();
+  await page.getByRole("link", { name: /Минутка · 1 мин/ }).waitFor();
   await page.goto("/settings/");
   await page.getByRole("button", { name: /Показать демо-данные/ }).click();
   await page.waitForURL((u) => u.pathname === "/");

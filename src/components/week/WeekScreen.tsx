@@ -87,7 +87,7 @@ export function WeekScreen() {
     <div className="min-h-dvh bg-bg">
       <div className="mx-auto max-w-xl px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">
-          <p className="text-[12px] font-semibold tracking-[.07em] text-leaf-deep uppercase dark:text-leaf">Глава недели · 7 дней</p>
+          <p className="text-[12px] font-semibold tracking-[.07em] text-leaf-deep uppercase">Глава недели · 7 дней</p>
           <Link href="/insights/" aria-label="Закрыть итоги" className="pressable grid size-11 place-items-center rounded-full bg-surface text-ink">
             <X aria-hidden size={22} />
           </Link>
@@ -127,7 +127,7 @@ function Story({ data }: { data: Data }) {
             <span className="stat font-display text-[64px] font-black text-ink">{c.avgScore}</span>
             {scoreDelta !== null && scoreDelta !== 0 && (
               <span
-                className={`rounded-full px-3 py-1 text-[14px] font-semibold ${scoreDelta > 0 ? "bg-steppe text-leaf-deep dark:text-leaf" : "bg-surface text-ink"} tabular-nums`}
+                className={`rounded-full px-3 py-1 text-[14px] font-semibold ${scoreDelta > 0 ? "bg-steppe text-leaf-deep" : "bg-surface text-ink"} tabular-nums`}
               >
                 {scoreDelta > 0 ? "+" : "−"}
                 {Math.abs(scoreDelta)} к прошлой неделе
@@ -202,7 +202,7 @@ function Story({ data }: { data: Data }) {
       {/* 4. Strongest link */}
       {top ? (
         <section aria-labelledby="top-h" className="rounded-[28px] bg-steppe p-5">
-          <h2 id="top-h" className="text-[12px] font-semibold tracking-[.07em] text-leaf-deep uppercase dark:text-leaf">
+          <h2 id="top-h" className="text-[12px] font-semibold tracking-[.07em] text-leaf-deep uppercase">
             Страница недели · {SPHERES.find((s) => s.key === top.metric.sphere)?.title}
           </h2>
           <p className="mt-2 font-display text-[19px] leading-snug font-bold text-ink">{top.text}</p>

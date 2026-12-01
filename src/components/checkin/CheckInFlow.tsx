@@ -57,7 +57,7 @@ export function CheckInFlow() {
         <div>
           <p className="text-ink">Не удалось открыть данные на этом устройстве.</p>
           <Link href="/" className={`${btnPrimary} mt-4`}>
-            На главную
+            На сегодня
           </Link>
         </div>
       </div>
@@ -147,11 +147,11 @@ function Done({
           {stageUp ? `Новая стадия — «${STAGES[stage]}»!` : isEdit ? "Минутка обновлена" : "Минутка засчитана"}
         </h1>
         {stageUp && (
-          <Link href="/tree/" className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-[#2F4FB0] underline underline-offset-4">
+          <Link href="/tree/" className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-link underline underline-offset-4">
             Посмотреть сад и поделиться
           </Link>
         )}
-        <p className="mt-2 text-[17px] text-[#566079]">
+        <p className="mt-2 text-[17px] text-muted">
           {isEdit ? "Изменения сохранены только на этом устройстве." : "Өскін подрос. Ответы остаются только на этом устройстве."}
         </p>
         {echo && <p className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-[#2F7D4F]">{echo}</p>}

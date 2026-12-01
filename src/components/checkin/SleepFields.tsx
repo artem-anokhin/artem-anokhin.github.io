@@ -20,7 +20,7 @@ export function SleepTimeField({ label, value, onChange }: { label: string; valu
     onChange(v);
   };
   const cls = `stat h-14 min-w-0 flex-1 appearance-none rounded-2xl bg-surface text-center text-[24px] ring-1 ring-line ring-inset focus-visible:outline-3 focus-visible:outline-accent ${
-    touched ? "text-ink" : "text-ink/30"
+    touched ? "text-ink" : "text-muted"
   }`;
   return (
     <div role="group" aria-label={label}>
