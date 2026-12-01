@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { db, dayKey } from "@/lib/db";
 import { emptyCheckIn } from "@/lib/checkin";
@@ -35,9 +35,13 @@ describe("InsightsScreen", () => {
       await db.focusTests.add({ date, takenAt: i, score: 40 + sleepH * 5 });
     }
     render(<InsightsScreen />);
-    expect(await screen.findByText("В ваших данных Focus Score чаще был выше в дни, когда вы спали дольше.")).toBeInTheDocument();
+    expect(await screen.findByText("В твоих данных баллы фокуса чаще были выше в дни, когда сна было больше.")).toBeInTheDocument();
     expect(screen.getAllByText("сильная связь")[0]!).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Начать на 7 дней" })).toBeInTheDocument();
-    expect(screen.queryByText(/вызыва/)).toBeNull();
+    expect(screen.getAllByText("связано · 14 дней")[0]!).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Проверить неделю" })).toBeInTheDocument();
+    expect(screen.queryByText(/вызыва|Focus Score/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Проверить неделю" }));
+    expect(await screen.findByRole("button", { name: "Завершить эксперимент" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Проверить неделю" })).toBeNull();
   });
 });

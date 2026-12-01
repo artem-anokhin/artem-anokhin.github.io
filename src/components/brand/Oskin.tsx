@@ -373,6 +373,14 @@ export function ShanyrakPaths({ color = "#fff" }: { color?: string }) {
   );
 }
 
+/** Seeds and sprouts are small drawings: show them bigger and centred in front of the sunrise. */
+function artTransform(stage: OskinStage): string {
+  const k = stage <= 1 ? 0.95 : stage === 2 ? 0.78 : 0.62;
+  const cx = stage <= 1 ? 182 : stage === 2 ? 150 : 112;
+  const ground = stage <= 1 ? 162 : 150;
+  return `translate(${(cx - 100 * k).toFixed(1)} ${(ground - 212 * k).toFixed(1)}) scale(${k})`;
+}
+
 /**
  * Signature composition «Шаңырақ-рассвет»: a shanyrak disc rising behind a hill,
  * Өскін standing on it. Day = peach disc on sky, night = apricot disc on ink.
@@ -414,7 +422,7 @@ export function DawnScene({
           <circle cx={70} cy={70} r={1.1} />
         </g>
       )}
-      <g transform="translate(250 150) scale(0.95)">
+      <g transform={`translate(${stage <= 1 ? 182 : 250} 150) scale(${stage <= 1 ? 0.7 : 0.95})`}>
         <circle r={100} fill={disc} />
         <g className={animated ? "oskin-spin" : undefined}>
           <ShanyrakPaths color={lines} />
@@ -435,7 +443,7 @@ export function DawnScene({
           </filter>
         </defs>
       )}
-      <g transform="translate(50 18) scale(0.62)" filter={grain ? `url(#dg-${uid})` : undefined}>
+      <g transform={artTransform(stage)} filter={grain ? `url(#dg-${uid})` : undefined}>
         <StageArt stage={stage} mood={mood} prop={prop} animated={animated} />
       </g>
       {children}

@@ -19,6 +19,6 @@ describe("NotesScreen", () => {
     expect(screen.getByRole("note", { name: "Где найти поддержку" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Удалить заметку" }));
     fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
-    expect(await screen.findByText("Здесь появятся ваши заметки.")).toBeInTheDocument();
+    expect(await screen.findByText("Здесь появятся твои заметки.")).toBeInTheDocument();
   });
 });

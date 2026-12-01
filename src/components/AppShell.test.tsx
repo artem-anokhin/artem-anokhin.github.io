@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { AppShell } from "./AppShell";
 
-const nav = vi.hoisted(() => ({ replace: vi.fn(), path: "/insights/" }));
+const nav = vi.hoisted(() => ({ replace: vi.fn(), path: "/stats/" }));
 const { replace } = nav;
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ replace }) }));
 
@@ -12,7 +12,7 @@ const consent = async (extra: { key: string; value: unknown }[] = []) => {
 };
 
 afterEach(async () => {
-  nav.path = "/insights/";
+  nav.path = "/stats/";
   const { db } = await import("@/lib/db");
   await Promise.all([db.settings.clear(), db.checkins.clear()]);
 });

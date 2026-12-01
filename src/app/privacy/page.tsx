@@ -13,14 +13,11 @@ export default function PrivacyPage() {
       <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4">
         ← FocusAI
       </Link>
-      <h1 className="title mt-4 text-3xl">
-        Политика
-        <span className="block text-link">конфиденциальности</span>
-      </h1>
+      <h1 className="mt-4 font-display text-[28px] leading-[1.15] font-bold text-ink">Политика конфиденциальности</h1>
       <p className="mt-2 text-sm text-muted">Обновлено: {UPDATED}</p>
 
-      <div className="card mt-6 space-y-5 p-5 text-ink md:p-6 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-extrabold [&_h2]:text-link">
-        <section>
+      <div className="mt-6 space-y-5 rounded-[24px] border border-line bg-surface p-5 text-ink md:p-6 [&_h2]:font-display [&_h2]:text-[17px] [&_h2]:font-bold [&_h2]:text-ink">
+        <section className="-mx-2 -mt-2 rounded-[20px] bg-steppe p-4">
           <h2>Коротко</h2>
           <p className="mt-1">
             FocusAI не собирает ваши данные. Ответы чек-ина, заметки, результаты тестов и настройки хранятся только на

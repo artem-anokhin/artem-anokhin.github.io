@@ -11,6 +11,7 @@ import { cardHref } from "@/lib/libraryLinks";
 import { tap } from "@/lib/haptics";
 import { btnNight, btnNightGhost } from "@/components/ui/controls";
 import { NightShell, Sparkline } from "./common";
+import { OskinHead } from "@/components/brand/Oskin";
 
 type View = { kind: "intro" } | { kind: "run" } | { kind: "result"; s: StroopSummary | null; prev: number[] };
 
@@ -89,23 +90,24 @@ export function StroopTest() {
       <NightShell>
         {close}
         <div className="stagger flex flex-1 flex-col items-center justify-center-safe gap-6 text-center">
+          <OskinHead mood="focused" size={72} />
           <p aria-hidden className="text-[44px] font-black tracking-tight" style={{ color: "#409CFF" }}>
             КРАСНЫЙ
           </p>
           {vs !== null && (
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold text-night-ink" role="status">
-              <Swords aria-hidden size={18} /> Вас вызвали: у друга {vs}. Сможете больше?
+              <Swords aria-hidden size={18} /> Тебя вызвали: у друга {vs}. Сможешь больше?
             </p>
           )}
           <div>
             <h1 className="title text-[32px] text-night-ink">Цвет и слово</h1>
             <p className="mt-2 text-[17px] text-night-muted">
-              Нажимайте <b className="text-night-ink">цвет букв</b>, а не то, что написано. Здесь правильно — «Синий». {trials.length} слов, около минуты.
+              Нажимай <b className="text-night-ink">цвет букв</b>, а не то, что написано. Здесь правильно — «Синий». {trials.length} слов, около минуты.
             </p>
           </div>
           <ul className="w-full max-w-sm space-y-2 text-left text-[15px] text-night-ink">
-            <li className="rounded-[18px] bg-white/6 px-4 py-3">Отвечайте быстро, но точно</li>
-            <li className="rounded-[18px] bg-white/6 px-4 py-3">Если плохо различаете цвета, этот тест может быть неудобным</li>
+            <li className="rounded-[18px] bg-white/6 px-4 py-3">Отвечай быстро, но точно</li>
+            <li className="rounded-[18px] bg-white/6 px-4 py-3">Если плохо различаешь цвета, этот тест может быть неудобным</li>
           </ul>
         </div>
         <div className="space-y-3">
@@ -113,7 +115,7 @@ export function StroopTest() {
             Начать
           </button>
           <p className="text-center text-[13px] text-night-muted">
-            Классический тест Струпа: избирательное внимание и торможение лишних реакций. Шкала наша, сравнивайте себя с собой.{" "}
+            Классический тест Струпа: избирательное внимание и торможение лишних реакций. Шкала наша, сравнивай себя с собой.{" "}
             <a href={cardHref("stroop")} className="underline">
               Подробнее
             </a>
@@ -135,14 +137,14 @@ export function StroopTest() {
             {i + 1} / {trials.length}
           </span>
         </div>
-        <div className={`flex flex-1 items-center justify-center rounded-card-lg transition-colors ${flash === "bad" ? "bg-red/15" : flash === "ok" ? "bg-white/4" : ""}`}>
-          <p key={i} className="animate-pop text-[52px] font-black tracking-tight" style={{ color: ink.ink }} aria-label={`Слово ${word.label}, цвет букв — выберите`}>
+        <div className={`flex flex-1 items-center justify-center rounded-[24px] transition-colors ${flash === "bad" ? "bg-red/15" : flash === "ok" ? "bg-white/4" : ""}`}>
+          <p key={i} className="animate-pop text-[52px] font-black tracking-tight" style={{ color: ink.ink }} aria-label={`Слово ${word.label}, цвет букв — выбери`}>
             {word.word}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3" role="group" aria-label="Цвет букв">
           {STROOP_COLORS.map((c) => (
-            <button key={c.key} type="button" onClick={() => answer(c.key)} className="pressable flex min-h-16 items-center justify-center gap-2 rounded-card bg-white/10 text-[17px] font-semibold text-night-ink">
+            <button key={c.key} type="button" onClick={() => answer(c.key)} className="pressable flex min-h-16 items-center justify-center gap-2 rounded-[20px] bg-white/10 text-[17px] font-semibold text-night-ink">
               <span aria-hidden className="size-4 rounded-full" style={{ background: c.ink }} />
               {c.label}
             </button>
@@ -174,24 +176,24 @@ export function StroopTest() {
                 ["Медиана", `${s.medianRt} мс`],
                 ["Помеха", s.interference === null ? "—" : `${s.interference > 0 ? "+" : ""}${s.interference} мс`],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-card bg-white/6 p-3">
+                <div key={k} className="rounded-[20px] bg-white/6 p-3">
                   <dt className="text-[13px] text-night-muted">{k}</dt>
                   <dd className="mt-0.5 text-[17px] font-semibold text-night-ink tabular-nums">{v}</dd>
                 </div>
               ))}
             </dl>
-            <p className="max-w-sm text-[13px] text-night-muted">«Помеха» — насколько медленнее вы отвечаете, когда слово и цвет не совпадают. Меньше — лучше.</p>
+            <p className="max-w-sm text-[13px] text-night-muted">«Помеха» — насколько медленнее ты отвечаешь, когда слово и цвет не совпадают. Меньше — лучше.</p>
             {prev.length >= 2 && <Sparkline values={prev} label="Ваши результаты «Цвет и слово»" />}
             <p className="text-[13px] text-night-muted">Шкала наша, не клиническая. Не является медицинской консультацией.</p>
           </>
         ) : (
-          <p className="text-[17px] text-night-ink">Слишком мало ответов для результата. Попробуйте ещё раз.</p>
+          <p className="text-[17px] text-night-ink">Слишком мало ответов для результата. Попробуй ещё раз.</p>
         )}
       </div>
       <div className="grid gap-2">
         {s && guest && (
-          <div className="rounded-card bg-white/8 p-4 text-left">
-            <p className="text-[15px] text-night-ink">Результат не сохранён: мы храним данные только после вашего согласия, и только на этом телефоне.</p>
+          <div className="rounded-[20px] bg-white/8 p-4 text-left">
+            <p className="text-[15px] text-night-ink">Результат не сохранён: мы храним данные только после твоего согласия, и только на этом телефоне.</p>
             <Link href="/welcome/" className={`${btnNight} mt-3 w-full`}>
               Следить за прогрессом
             </Link>

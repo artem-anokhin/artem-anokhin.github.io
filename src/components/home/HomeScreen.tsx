@@ -172,7 +172,7 @@ export function HomeScreen() {
         <Loaded data={data} onChange={() => setReload((n) => n + 1)} />
       )}
 
-      <QuietHelp />
+      <QuietHelp recipe={!!data?.unlocks.open.has("recipe")} />
 
       {celebrate != null && <NewBranch branch={celebrate} onDone={closeBranch} />}
     </div>
@@ -193,7 +193,7 @@ function Loaded({ data, onChange }: { data: Data; onChange: () => void }) {
       {/* Hero: Өскін at today's stage on the steppe, with the leaf path */}
       <section aria-labelledby="hero-stage" className="grid grid-cols-[112px_1fr] items-center gap-3 rounded-[24px] bg-steppe py-3 pr-4 pl-2">
         <div className="relative">
-          <span aria-hidden className="absolute top-3 left-1/2 size-[84px] -translate-x-1/2 rounded-full bg-apricot-soft" />
+          <span aria-hidden className="absolute bottom-5 left-1/2 size-[78px] -translate-x-1/2 rounded-full bg-apricot-soft" />
           <Oskin stage={stage} mood={heroMood(!!today, data.away)} size={112} animated className="relative" title={`Өскін, ${STAGE_NAMES[stage].toLowerCase()}`} />
         </div>
         <div className="min-w-0">
@@ -370,7 +370,7 @@ function Tip({ data }: { data: CheckInData }) {
 }
 
 /** «Мне сейчас тяжело»: always available, opens the crisis/help card in place. */
-function QuietHelp() {
+function QuietHelp({ recipe }: { recipe: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="pt-1">
@@ -383,7 +383,12 @@ function QuietHelp() {
         Мне сейчас тяжело
       </button>
       {open && (
-        <div className="mt-2">
+        <div className="mt-2 grid gap-2">
+          {recipe && (
+            <Link href="/recipe/" className="pressable block rounded-[20px] bg-steppe p-4 text-[15px] font-semibold text-leaf-deep">
+              Мой рецепт плохого дня — что помогало тебе раньше ›
+            </Link>
+          )}
           <CrisisCard />
         </div>
       )}

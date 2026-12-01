@@ -41,6 +41,6 @@ describe("habits UI", () => {
   it("invites to add habits when there are none", async () => {
     await consent();
     render(<HabitsToday />);
-    expect(await screen.findByRole("link", { name: /Добавьте привычки/ })).toHaveAttribute("href", expect.stringMatching(/^\/habits\/?$/));
+    expect(await screen.findByRole("link", { name: /Добавь привычки/ })).toHaveAttribute("href", expect.stringMatching(/^\/habits\/?$/));
   });
 });

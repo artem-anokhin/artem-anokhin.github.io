@@ -1,4 +1,4 @@
-import { BreatheScreen } from "@/components/focus/BreatheScreen";
+import { BreatheScreen } from "@/components/breathe/BreatheScreen";
 
 export const metadata = { title: "Дыхание · FocusAI" };
 

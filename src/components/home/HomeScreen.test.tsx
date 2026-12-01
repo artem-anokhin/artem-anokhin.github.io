@@ -130,9 +130,9 @@ describe("HistoryScreen", () => {
   it("shows the empty state, 7 day rows and all 30 on demand", async () => {
     render(<HistoryScreen />);
     expect(await screen.findByText(/Пока мало данных/)).toBeInTheDocument();
-    expect(screen.getAllByText("Чек-ин: нет")).toHaveLength(7);
+    expect(screen.getAllByText("без Минутки")).toHaveLength(7);
     fireEvent.click(screen.getByRole("button", { name: "Показать все 30 дней" }));
-    expect(screen.getAllByText("Чек-ин: нет")).toHaveLength(30);
+    expect(screen.getAllByText("без Минутки")).toHaveLength(30);
   });
 });
 

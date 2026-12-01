@@ -8,6 +8,7 @@ import { cardHref } from "@/lib/libraryLinks";
 import { tap } from "@/lib/haptics";
 import { btnNight, btnNightGhost } from "@/components/ui/controls";
 import { NightShell, Sparkline } from "./common";
+import { OskinHead } from "@/components/brand/Oskin";
 
 type Phase = "intro" | "show" | "input" | "result";
 const FLASH_MS = 650;
@@ -101,14 +102,15 @@ export function SpanTest() {
       <NightShell>
         {close}
         <div className="stagger flex flex-1 flex-col items-center justify-center-safe gap-6 text-center">
+          <OskinHead mood="focused" size={64} />
           <div aria-hidden className="grid w-40 grid-cols-3 gap-2">
             {Array.from({ length: 9 }, (_, k) => (
-              <span key={k} className={`aspect-square rounded-[10px] ${k === 2 || k === 4 || k === 6 ? "bg-accent" : "bg-white/12"}`} />
+              <span key={k} className={`aspect-square rounded-[10px] ${k === 2 || k === 4 || k === 6 ? "bg-link-night" : "bg-white/12"}`} />
             ))}
           </div>
           <div>
             <h1 className="title text-[32px] text-night-ink">Запомни порядок</h1>
-            <p className="mt-2 text-[17px] text-night-muted">Квадраты загораются по очереди. Повторите тот же порядок. С каждым разом — на один длиннее.</p>
+            <p className="mt-2 text-[17px] text-night-muted">Квадраты загораются по очереди. Повтори тот же порядок. С каждым разом — на один длиннее.</p>
           </div>
         </div>
         <div className="space-y-3">
@@ -116,7 +118,7 @@ export function SpanTest() {
             Начать
           </button>
           <p className="text-center text-[13px] text-night-muted">
-            Похоже на тест Корси на рабочую память. Сравнивайте себя с собой.{" "}
+            Похоже на тест Корси на рабочую память. Сравнивай себя с собой.{" "}
             <a href={cardHref("memory-span")} className="underline">
               Подробнее
             </a>
@@ -135,10 +137,10 @@ export function SpanTest() {
           <p className="stat text-[72px] text-night-ink">{level.best || "—"}</p>
           <p className="max-w-sm text-[15px] text-night-muted">
             {level.best >= 6
-              ? "Отличная серия! Сравните с прошлыми попытками."
+              ? "Отличный ряд! Сравни с прошлыми попытками."
               : level.best >= 4
                 ? "Хороший результат. По данным Коуэна (2001), кратковременная память вмещает около 4 блоков."
-                : "Результат зависит от дня. Попробуйте ещё раз, когда будет спокойно."}
+                : "Результат зависит от дня. Попробуй ещё раз, когда будет спокойно."}
           </p>
           {prev.length >= 2 && <Sparkline values={prev} label="Ваши результаты «Запомни порядок»" />}
           <p className="text-[13px] text-night-muted">Не является медицинской консультацией.</p>
@@ -162,7 +164,7 @@ export function SpanTest() {
         <span className="text-[15px] text-night-muted">Длина {level.length}</span>
       </div>
       <p className="text-center text-[20px] font-semibold text-night-ink" aria-live="polite">
-        {phase === "show" ? (wrong !== null ? "Не тот квадрат — ещё попытка" : "Смотрите…") : `Ваш ход · ${pos}/${seq.length}`}
+        {phase === "show" ? (wrong !== null ? "Не тот квадрат — ещё попытка" : "Смотри…") : `Твой ход · ${pos}/${seq.length}`}
       </p>
       <div className="mx-auto grid w-full max-w-[340px] flex-1 content-center grid-cols-3 gap-3" role="group" aria-label="Поле из 9 квадратов">
         {Array.from({ length: SPAN_TILES }, (_, k) => (
@@ -172,7 +174,7 @@ export function SpanTest() {
             disabled={phase !== "input"}
             onClick={() => press(k)}
             aria-label={`Квадрат ${k + 1}`}
-            className={`aspect-square rounded-[16px] transition-colors duration-150 ${lit === k ? "bg-accent" : wrong === k ? "bg-red/60" : "bg-white/12 active:bg-white/30"}`}
+            className={`aspect-square rounded-[16px] transition-colors duration-150 ${lit === k ? "bg-link-night" : wrong === k ? "bg-red/60" : "bg-white/12 active:bg-white/30"}`}
           />
         ))}
       </div>

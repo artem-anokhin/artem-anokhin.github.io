@@ -84,7 +84,7 @@ describe("computeInsights", () => {
     expect(top!.rho).toBeGreaterThan(0.8);
     expect(top!.days).toBe(21);
     expect(top!.strength).toBe("сильная");
-    expect(top!.text).toBe("В ваших данных Focus Score чаще был выше в дни, когда вы спали дольше.");
+    expect(top!.text).toBe("В твоих данных баллы фокуса чаще были выше в дни, когда сна было больше.");
     expect(top!.text).not.toMatch(/вызыва|из-за|потому/);
   });
 
@@ -112,7 +112,7 @@ describe("computeInsights", () => {
     tests.forEach((t, i) => (t.score = i % 2 === 0 ? 30 : 80));
     const b = computeInsights(pairDays(checkins, tests)).find((x) => x.metric.key === "breakfast");
     expect(b?.rho).toBeLessThan(0);
-    expect(b?.text).toBe("В ваших данных Focus Score чаще был выше в дни без завтрака.");
+    expect(b?.text).toBe("В твоих данных баллы фокуса чаще были выше в дни без завтрака.");
   });
 });
 

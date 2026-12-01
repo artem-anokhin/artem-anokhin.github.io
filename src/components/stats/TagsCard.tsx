@@ -14,7 +14,7 @@ const TABS: { key: TagSphere; label: string }[] = [
 ];
 const TOP = 6;
 
-/** «Чем наполнены ваши дни»: top check-in tags of the last 30 days, one sphere at a time. */
+/** «Чем наполнены твои дни»: top check-in tags of the last 30 days, one sphere at a time. */
 export function TagsCard({ rows }: { rows: CheckIn[] }) {
   const [tab, setTab] = useState<TagSphere>("rest");
   const counts = tagCounts(rows, tab).slice(0, TOP);
@@ -24,18 +24,18 @@ export function TagsCard({ rows }: { rows: CheckIn[] }) {
   return (
     <section
       aria-labelledby="st-tags"
-      className="rounded-card-lg bg-surface p-4"
+      className="rounded-[28px] bg-surface p-5"
     >
-      <h2 id="st-tags" className="text-[17px] font-semibold text-ink">
-        Чем наполнены ваши дни
+      <h2 id="st-tags" className="font-display text-[18px] leading-snug font-bold text-ink">
+        Чем наполнены твои дни
       </h2>
       <p className="text-[13px] text-muted">
-        30 дней · отметки «что было сегодня» в чек-ине
+        30 дней · отметки «что было сегодня» в Минутке
       </p>
       <div
         role="tablist"
         aria-label="Сфера"
-        className="mt-3 grid grid-cols-4 gap-1 rounded-[10px] bg-fill p-0.5"
+        className="mt-3 grid grid-cols-4 gap-1 rounded-full bg-soft p-1"
       >
         {TABS.map((t) => (
           <button
@@ -44,7 +44,7 @@ export function TagsCard({ rows }: { rows: CheckIn[] }) {
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`min-h-11 rounded-[8px] text-[13px] font-semibold ${tab === t.key ? "bg-surface text-ink shadow-sm" : "text-ink/80"}`}
+            className={`min-h-11 rounded-full text-[13px] font-semibold ${tab === t.key ? "bg-surface text-ink" : "text-muted"}`}
           >
             {t.label}
           </button>
@@ -52,8 +52,8 @@ export function TagsCard({ rows }: { rows: CheckIn[] }) {
       </div>
       {counts.length === 0 ? (
         <p className="mt-4 text-[15px] text-muted">
-          Пока пусто. Отмечайте в чек-ине, чем занимались, — здесь появится ваш
-          топ.
+          Пока пусто. Отмечай в Минутке, чем занимался день, — здесь появится
+          твой топ.
         </p>
       ) : (
         <div
@@ -75,7 +75,7 @@ export function TagsCard({ rows }: { rows: CheckIn[] }) {
                 </span>
                 <span
                   aria-hidden
-                  className="col-span-2 h-2 rounded-full bg-fill"
+                  className="col-span-2 h-2 rounded-full bg-steppe"
                 >
                   <span
                     className={`block h-2 rounded-full ${color}`}

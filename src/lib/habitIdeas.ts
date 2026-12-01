@@ -57,7 +57,7 @@ export const HABIT_IDEAS: readonly HabitIdea[] = [
   {
     id: "sleep-dont-cut",
     title: "Не урезать сон ради дел",
-    why: "Недосып связан со спадом внимания, хотя сами вы этого почти не замечаете.",
+    why: "Недосып связан со спадом внимания, хотя сам ты этого почти не замечаешь.",
     sphere: "sleep",
     source: VAN_DONGEN,
     url: VAN_DONGEN_URL,

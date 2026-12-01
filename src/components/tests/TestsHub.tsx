@@ -7,10 +7,11 @@ import { db } from "@/lib/db";
 import { brainHistory } from "@/lib/brainTests";
 import { cardHref } from "@/lib/libraryLinks";
 import { Sparkline } from "./common";
+import { LEAF, TONE, type Tone } from "@/components/library/tones";
 
-type Row = { href: string; title: string; sub: string; icon: React.ReactNode; tint: string; values: number[]; unit: string };
+type Row = { href: string; title: string; sub: string; icon: React.ReactNode; tone: Tone; values: number[]; unit: string };
 
-/** «Тесты»: three short attention/memory tests with your own trend (no norms). */
+/** «Мини-тесты»: three short attention/memory tests with your own trend (no norms). */
 export function TestsHub() {
   const [rows, setRows] = useState<Row[] | null>(null);
 
@@ -25,7 +26,7 @@ export function TestsHub() {
             title: "Тест реакции",
             sub: "Устойчивость внимания · 90 секунд",
             icon: <Zap aria-hidden size={20} />,
-            tint: "bg-orange text-white",
+            tone: "night",
             values: [...focus].sort((a, b) => a.takenAt - b.takenAt).map((t) => t.score),
             unit: "Focus Score",
           },
@@ -34,7 +35,7 @@ export function TestsHub() {
             title: "Цвет и слово",
             sub: "Контроль внимания · 1 минута",
             icon: <Palette aria-hidden size={20} />,
-            tint: "bg-s-mind text-white",
+            tone: "apricot",
             values: stroop.map((t) => t.score),
             unit: "баллов",
           },
@@ -43,7 +44,7 @@ export function TestsHub() {
             title: "Запомни порядок",
             sub: "Рабочая память · 1–2 минуты",
             icon: <Brain aria-hidden size={20} />,
-            tint: "bg-s-sleep text-white",
+            tone: "soft",
             values: span.map((t) => t.score),
             unit: "в ряд",
           },
@@ -55,7 +56,7 @@ export function TestsHub() {
     };
   }, []);
 
-  if (rows === null) return <div aria-busy="true" className="h-64 animate-pulse rounded-card-lg bg-surface" />;
+  if (rows === null) return <div aria-busy="true" className="h-64 animate-pulse rounded-[24px] bg-soft" />;
 
   return (
     <div className="space-y-5">
@@ -63,40 +64,43 @@ export function TestsHub() {
         {rows.map((r) => {
           const last = r.values.at(-1);
           const best = r.values.length ? Math.max(...r.values) : null;
+          const night = r.tone === "night";
+          const tone = TONE[r.tone];
+          const muted = night ? "text-night-muted" : "text-ink/75";
           return (
             <li key={r.href}>
-              <Link href={r.href} className="pressable block rounded-card-lg bg-surface p-4 active:bg-pressed">
+              <Link href={r.href} className={`pressable block rounded-[24px] p-4 ${tone.fill} ${night ? "text-night-ink" : "text-ink"}`}>
                 <div className="flex items-center gap-3">
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-[10px] ${r.tint}`}>{r.icon}</span>
+                  <span className={`grid size-11 shrink-0 place-items-center ${LEAF} ${night ? "bg-night-2 text-night-ink" : `bg-surface ${tone.ink}`}`}>{r.icon}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[17px] font-semibold text-ink">{r.title}</span>
-                    <span className="block text-[13px] text-muted">{r.sub}</span>
+                    <span className="block font-display text-[17px] font-bold">{r.title}</span>
+                    <span className={`block text-[13px] ${muted}`}>{r.sub}</span>
                   </span>
-                  <ChevronRight aria-hidden size={18} className="text-chevron" />
+                  <ChevronRight aria-hidden size={20} className={muted} />
                 </div>
                 {last !== undefined ? (
                   <div className="mt-3 flex items-end justify-between gap-3">
                     <div>
-                      <p className="stat text-[28px] text-ink">
+                      <p className="font-display text-[28px] leading-none font-black tabular-nums">
                         {last}
-                        <span className="ml-1 font-sans text-[13px] font-semibold tracking-normal text-muted">{r.unit}</span>
+                        <span className={`ml-1 font-sans text-[13px] font-semibold ${muted}`}>{r.unit}</span>
                       </p>
-                      <p className="text-[13px] text-muted">
+                      <p className={`mt-1 text-[13px] ${muted}`}>
                         Лучший: {best} · попыток: {r.values.length}
                       </p>
                     </div>
-                    <Sparkline values={r.values} label={`${r.title}, последние результаты`} night={false} width={140} height={44} />
+                    <Sparkline values={r.values} label={`${r.title}, последние результаты`} night={night} width={140} height={44} />
                   </div>
                 ) : (
-                  <p className="mt-3 text-[15px] text-link">Пройти первый раз</p>
+                  <p className={`mt-3 text-[15px] font-semibold ${night ? "text-link-night" : tone.ink}`}>Пройти первый раз</p>
                 )}
               </Link>
             </li>
           );
         })}
       </ul>
-      <p className="px-4 text-[13px] text-muted">
-        Это короткие версии классических тестов. Шкалы наши, а результаты растут от повторов, поэтому сравнивайте себя с собой, лучше в одно и то же время дня.{" "}
+      <p className="px-1 text-[13px] text-muted">
+        Это короткие версии классических тестов. Шкалы наши, а результаты растут от повторов, поэтому сравнивай себя с собой, лучше в одно и то же время дня.{" "}
         <a href={cardHref("focus-test")} className="text-link underline">
           Как это работает
         </a>

@@ -31,7 +31,7 @@ export const BRANCHES: readonly Branch[] = [
   { stage: 0, days: 0, name: "Семя", features: ["minutka", "plan"] },
   { stage: 1, days: 3, name: "Росток", features: ["focus", "breathe", "tests"] },
   { stage: 2, days: 7, name: "Саженец", features: ["insights", "experiment", "stats"] },
-  { stage: 3, days: 14, name: "Дерево", features: ["recipe", "habits", "goals"] },
+  { stage: 3, days: 14, name: "Дерево", features: ["habits", "goals", "recipe"] },
   { stage: 4, days: 30, name: "Цветёт", features: ["chapter"] },
 ];
 
@@ -71,13 +71,13 @@ export const ROUTE_FEATURE: readonly (readonly [string, FeatureId])[] = [
   ["/breathe/", "breathe"],
   ["/tests/", "tests"],
   ["/test/", "tests"],
-  ["/insights/", "insights"],
   ["/stats/", "stats"],
   ["/history/", "stats"],
   ["/habits/", "habits"],
   ["/goals/", "goals"],
   ["/notes/", "goals"],
   ["/week/", "chapter"],
+  ["/recipe/", "recipe"],
 ];
 
 export const SHOW_ALL_KEY = "showAllFeatures";

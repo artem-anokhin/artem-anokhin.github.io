@@ -17,7 +17,7 @@ export const FEATURE_HREF: Record<FeatureId, string> = {
   insights: "/insights/",
   experiment: "/insights/",
   stats: "/stats/",
-  recipe: "/insights/",
+  recipe: "/recipe/",
   habits: "/habits/",
   goals: "/goals/",
   chapter: "/week/",

@@ -58,9 +58,9 @@ export function HistoryScreen() {
     };
   }, [reload]);
 
-  if (state.kind === "loading") return <div aria-busy className="card h-64 animate-pulse" />;
+  if (state.kind === "loading") return <div aria-busy className="h-64 animate-pulse rounded-[28px] bg-surface" />;
   if (state.kind === "error") {
-    return <p className="card p-5 text-ink">Не удалось загрузить данные. Обновите страницу.</p>;
+    return <p className="rounded-[28px] bg-surface p-5 text-ink">Не удалось загрузить данные. Обнови страницу.</p>;
   }
 
   const { days, moods, sessions, tags } = state;
@@ -68,32 +68,32 @@ export function HistoryScreen() {
   const chartData = days.map((d) => ({ label: shortFmt.format(parseDay(d.date)), score: d.score }));
   const chartLabel =
     scores.length > 0
-      ? `График Focus Score за 30 дней: ${scores.length} измерений, от ${Math.min(...scores)} до ${Math.max(...scores)}.`
+      ? `График баллов фокуса за 30 дней: ${scores.length} измерений, от ${Math.min(...scores)} до ${Math.max(...scores)}.`
       : "";
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       {scores.length < 2 ? (
-        <section className="rounded-card-lg bg-surface p-4">
-          <p className="text-ink">Пока мало данных. Пройдите тест в разные дни, и здесь появится график.</p>
+        <section className="rounded-[28px] bg-steppe p-5">
+          <p className="text-ink">Пока мало данных. Пройди тест в разные дни — и здесь появится график.</p>
           <Link href="/test/" className={`${btnPrimary} mt-4 w-full`}>
             Пройти тест
           </Link>
         </section>
       ) : (
-        <section className="rounded-card-lg bg-surface p-4" aria-labelledby="chart-title">
-          <h2 id="chart-title" className="text-[17px] font-semibold text-ink">
-            Focus Score по дням
+        <section className="rounded-[28px] bg-soft p-5" aria-labelledby="chart-title">
+          <h2 id="chart-title" className="font-display text-[18px] font-bold text-ink">
+            Баллы фокуса по дням
           </h2>
           <p className="mb-3 text-[13px] text-muted">Последний тест каждого дня</p>
           <div role="img" aria-label={`${chartLabel} Значения по дням — в списке ниже.`} className="h-[200px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart accessibilityLayer={false} data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
                 <CartesianGrid stroke="var(--color-line)" vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: "var(--color-muted)", fontSize: 12 }} interval="preserveStartEnd" minTickGap={24} />
-                <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fill: "var(--color-muted)", fontSize: 12 }} />
-                <Tooltip formatter={(v) => [v, "Focus Score"]} />
-                <Line type="monotone" dataKey="score" stroke="#1E5BFF" strokeWidth={2.5} dot={{ r: 3 }} connectNulls={false} isAnimationActive={false} />
+                <XAxis dataKey="label" tick={{ fill: "var(--color-muted)", fontSize: 12, style: { fontVariantNumeric: "tabular-nums" } }} interval="preserveStartEnd" minTickGap={24} />
+                <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fill: "var(--color-muted)", fontSize: 12, style: { fontVariantNumeric: "tabular-nums" } }} />
+                <Tooltip formatter={(v) => [v, "баллы фокуса"]} contentStyle={{ borderRadius: 14, border: "1px solid var(--color-line)", background: "var(--color-surface)", color: "var(--color-ink)" }} />
+                <Line type="monotone" dataKey="score" stroke="var(--color-leaf-deep)" strokeWidth={2.5} dot={{ r: 3.5, fill: "var(--color-leaf-deep)", stroke: "var(--color-surface)", strokeWidth: 1.5 }} connectNulls={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -105,10 +105,10 @@ export function HistoryScreen() {
       <TaskTotals sessions={sessions} />
 
       <section aria-labelledby="days-title">
-        <h2 id="days-title" className="px-4 pb-1.5 text-[13px] text-muted uppercase">
+        <h2 id="days-title" className="px-1 pb-2 font-display text-[18px] font-bold text-ink">
           Дни
         </h2>
-        <ul className="group-list">
+        <ul className="divide-y divide-line overflow-hidden rounded-[24px] bg-surface">
           {[...days].reverse().slice(0, allDays ? days.length : 7).map((d) => (
             <li key={d.date} className="flex min-h-11 items-center gap-3 px-4 py-2.5">
               <span className="min-w-0 flex-1">
@@ -122,16 +122,16 @@ export function HistoryScreen() {
               </span>
               <span className="text-[13px] text-muted">
                 {d.checkedIn ? (
-                  <span className="inline-flex items-center gap-1 text-s-activity-ink">
-                    <Check aria-hidden size={15} strokeWidth={3} /> Чек-ин: да
+                  <span className="inline-flex items-center gap-1 text-leaf-deep dark:text-leaf">
+                    <Check aria-hidden size={15} strokeWidth={3} /> Минутка
                   </span>
                 ) : (
-                  "Чек-ин: нет"
+                  "без Минутки"
                 )}
               </span>
               <span
-                className={`w-9 text-right text-[17px] font-semibold tabular-nums ${d.score === null ? "text-chevron" : "text-ink"}`}
-                aria-label={d.score === null ? "нет теста" : `Focus Score ${d.score}`}
+                className={`w-10 text-right font-display text-[17px] font-black tabular-nums ${d.score === null ? "text-chevron" : "text-ink"}`}
+                aria-label={d.score === null ? "нет теста" : `${d.score} ${plural(d.score, ["балл", "балла", "баллов"])} фокуса`}
               >
                 {d.score ?? "—"}
               </span>
@@ -139,7 +139,7 @@ export function HistoryScreen() {
           ))}
         </ul>
         {!allDays && days.length > 7 && (
-          <button type="button" onClick={() => setAllDays(true)} className="mt-1 flex min-h-11 items-center px-4 text-[15px] text-link">
+          <button type="button" onClick={() => setAllDays(true)} className="mt-1 flex min-h-11 items-center px-4 text-[15px] font-semibold text-accent dark:text-link">
             Показать все {days.length} дней
           </button>
         )}
@@ -165,8 +165,8 @@ function MoodPixels({ days, moods }: { days: HistoryDay[]; moods: Map<string, nu
   const lead = (parseDay(days[0]!.date).getDay() + 6) % 7; // Monday-first offset
   const avg = known.reduce((a, d) => a + moods.get(d.date)!, 0) / known.length;
   return (
-    <section className="rounded-card-lg bg-surface p-4" aria-labelledby="mood-title">
-      <h2 id="mood-title" className="text-[17px] font-semibold text-ink">
+    <section className="rounded-[28px] bg-surface p-5" aria-labelledby="mood-title">
+      <h2 id="mood-title" className="font-display text-[18px] font-bold text-ink">
         Настроение за 30 дней
       </h2>
       <p className="mb-3 text-[13px] text-muted">
@@ -216,7 +216,7 @@ function MoodPixels({ days, moods }: { days: HistoryDay[]; moods: Map<string, nu
   );
 }
 
-/** Focus-session minutes per task label over the last 30 days. */
+/** Тихий заход minutes per task label over the last 30 days. */
 function TaskTotals({ sessions }: { sessions: FocusSession[] }) {
   if (sessions.length === 0) return null;
   const rows = minutesByTask(sessions).slice(0, 6);
@@ -224,10 +224,10 @@ function TaskTotals({ sessions }: { sessions: FocusSession[] }) {
   const total = sessions.reduce((a, s) => a + s.minutes, 0);
   return (
     <section aria-labelledby="tasks-title">
-      <h2 id="tasks-title" className="px-4 pb-1.5 text-[13px] text-muted uppercase">
+      <h2 id="tasks-title" className="px-1 pb-2 font-display text-[18px] font-bold text-ink">
         Фокус по задачам · {Math.round((total / 60) * 10) / 10} ч
       </h2>
-      <ul className="group-list">
+      <ul className="divide-y divide-line overflow-hidden rounded-[24px] bg-steppe">
         {rows.map((r) => (
           <li key={r.task} className="px-4 py-2.5">
             <div className="flex items-baseline gap-3">
@@ -236,8 +236,8 @@ function TaskTotals({ sessions }: { sessions: FocusSession[] }) {
                 {r.minutes} мин · {r.count} {plural(r.count, ["сессия", "сессии", "сессий"])}
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-fill" aria-hidden>
-              <div className="h-full rounded-full bg-s-work" style={{ width: `${Math.max(4, (r.minutes / max) * 100)}%` }} />
+            <div className="mt-1.5 h-2 rounded-full bg-surface" aria-hidden>
+              <div className="h-full rounded-full bg-leaf-deep" style={{ width: `${Math.max(4, (r.minutes / max) * 100)}%` }} />
             </div>
           </li>
         ))}

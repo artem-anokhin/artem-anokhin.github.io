@@ -7,7 +7,7 @@ export const metadata = { title: "Статистика · FocusAI" };
 export default function Page() {
   return (
     <>
-      <PageHeader title="Статистика" />
+      <PageHeader accent="Открытия" title="Статистика" />
       <div className="mb-5">
         <InsightsTabs current="stats" />
       </div>

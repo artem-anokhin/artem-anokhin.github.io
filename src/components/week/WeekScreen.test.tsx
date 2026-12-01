@@ -15,9 +15,9 @@ describe("WeekScreen", () => {
     await db.focusTests.add({ date: key, takenAt: 1, score: 70 });
     await db.sessions.add({ date: key, startedAt: 1, minutes: 25 });
     render(<WeekScreen />);
-    expect(await screen.findByText("Средний Focus Score")).toBeInTheDocument();
+    expect(await screen.findByText("Средние баллы фокуса")).toBeInTheDocument();
     expect(screen.getByText("70", { selector: ".stat" })).toBeInTheDocument();
     expect(screen.getByText("фокуса").previousSibling).toHaveTextContent("25мин");
-    expect(screen.getByText(/Инсайты откроются через 6 дней/)).toBeInTheDocument();
+    expect(screen.getByText(/Открытия появятся через 6 дней/)).toBeInTheDocument();
   });
 });

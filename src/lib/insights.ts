@@ -50,16 +50,16 @@ export const METRICS: readonly Metric[] = [
   {
     key: "sleepHours",
     sphere: "sleep",
-    higher: "когда вы спали дольше",
-    lower: "когда вы спали меньше",
+    higher: "когда сна было больше",
+    lower: "когда сна было меньше",
     value: (d) => sleepHours(d.sleep.bedtime, d.sleep.wake),
     experiment: { tip: "sleepShort", direction: 1 },
   },
   {
     key: "sleepQuality",
     sphere: "sleep",
-    higher: "когда вы оценивали сон выше",
-    lower: "когда вы оценивали сон ниже",
+    higher: "когда сон ощущался лучше",
+    lower: "когда сон ощущался хуже",
     value: (d) => d.sleep.quality,
   },
   {
@@ -73,8 +73,8 @@ export const METRICS: readonly Metric[] = [
   {
     key: "cups",
     sphere: "caffeine",
-    higher: "когда вы пили больше кофеина",
-    lower: "когда вы пили меньше кофеина",
+    higher: "когда кофеина было больше",
+    lower: "когда кофеина было меньше",
     value: (d) => d.caffeine.cups,
     experiment: { tip: "caffeineMuch", direction: -1 },
   },
@@ -89,8 +89,8 @@ export const METRICS: readonly Metric[] = [
   {
     key: "water",
     sphere: "caffeine",
-    higher: "когда вы пили больше воды",
-    lower: "когда вы пили меньше воды",
+    higher: "когда воды было больше",
+    lower: "когда воды было меньше",
     value: (d) => d.caffeine.water,
   },
   {
@@ -111,16 +111,16 @@ export const METRICS: readonly Metric[] = [
   {
     key: "activity",
     sphere: "activity",
-    higher: "когда вы больше двигались",
-    lower: "когда вы меньше двигались",
+    higher: "когда движения было больше",
+    lower: "когда движения было меньше",
     value: (d) => ACTIVITY_RANK[d.activity.level],
     experiment: { tip: "lowActivity", direction: 1 },
   },
   {
     key: "workHours",
     sphere: "work",
-    higher: "когда вы дольше занимались",
-    lower: "когда вы меньше занимались",
+    higher: "когда учёбы было больше",
+    lower: "когда учёбы было меньше",
     value: (d) => d.work.hours,
   },
   {
@@ -133,7 +133,7 @@ export const METRICS: readonly Metric[] = [
   {
     key: "rest",
     sphere: "rest",
-    higher: "когда вы находили время на отдых",
+    higher: "когда находилось время на отдых",
     lower: "без отдыха",
     value: (d) => (d.rest.type === "none" ? 0 : 1),
     experiment: { tip: "noRest", direction: 1 },
@@ -221,8 +221,8 @@ function sentence(m: Metric, rho: number): string {
   const clause = rho > 0 ? m.higher : m.lower;
   // «… в дни, когда …» vs «… в дни с завтраком»
   return clause.startsWith("когда")
-    ? `В ваших данных Focus Score чаще был выше в дни, ${clause}.`
-    : `В ваших данных Focus Score чаще был выше в дни ${clause}.`;
+    ? `В твоих данных баллы фокуса чаще были выше в дни, ${clause}.`
+    : `В твоих данных баллы фокуса чаще были выше в дни ${clause}.`;
 }
 
 /** All shown associations, strongest first. Needs ≥ MIN_DAYS answered days per metric. */
