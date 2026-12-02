@@ -70,7 +70,7 @@ export function awards({ checkins, tests, sessions, habitLogs, stage, goalsDone 
     { id: "calm-five", title: "Без отвлечений", hint: "5 сессий, не выходя из приложения", have: calm, need: 5 },
     { id: "ten-tests", title: "10 замеров", hint: "10 тестов реакции", have: tests.length, need: 10 },
     { id: "habit-ten", title: "Маленькие шаги", hint: "10 дней с привычкой", have: habitDays, need: 10 },
-    { id: "bloom", title: "Цветущий Өскін", hint: "Вырастить Өскін до цветения", have: stage, need: 4 },
+    { id: "bloom", title: "Цветущий росток", hint: "Вырастить росток до цветения", have: stage, need: 4 },
     { id: "first-goal", title: "Цель достигнута", hint: "Отметить первую цель выполненной", have: goalsDone, need: 1 },
     // Secret ones: described only after they are earned.
     { id: "night-owl", secret: true, title: "Сова", hint: "Фокус-сессия после полуночи. Сон тоже важен 😉", have: yes(sessions.some((s) => hour(s.startedAt) < 4)), need: 1 },

@@ -12,7 +12,7 @@ afterEach(async () => {
 describe("TreeScreen", () => {
   it("shows a seed, the first-step message and the growth map with no data", async () => {
     render(<TreeScreen />);
-    expect(await screen.findByRole("img", { name: /Өскін: семя/ })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: /Фоку: семя/ })).toBeInTheDocument();
     expect(screen.getByText(/первое семечко/)).toBeInTheDocument();
     expect(screen.getByText(/Глава 1 · начало/)).toBeInTheDocument();
     expect(screen.getByText(/0 листьев · ни один не потерян/)).toBeInTheDocument();

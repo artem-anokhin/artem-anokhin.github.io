@@ -139,7 +139,7 @@ export function treeMessages(s: TreeState): TreeMessage[] {
   }
   if (s.wilting) {
     out.push({
-      text: "Өскін ждёт тебя. Загляни, когда будет удобно — все листья на месте.",
+      text: "Фоку ждёт тебя. Загляни, когда будет удобно — все листья на месте.",
     });
     out.push({ text: "Один пропуск привычку не ломает, вернуться можно в любой день.", source: LALLY });
     return out;

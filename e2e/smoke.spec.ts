@@ -11,19 +11,17 @@ const DEMO = (page: Page) => page.getByText("Демо-данные.", { exact: t
 test("onboarding → demo → every screen fits 375px → check-in → focus → share", async ({ page }) => {
   // Privacy policy is public (Google Play needs a URL) and fits 375px.
   await page.goto("/privacy/");
-  await expect(page.getByRole("heading", { name: /Политика/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Приватность|Политика/ })).toBeVisible();
   await fitsWidth(page);
 
   await page.goto("/");
   await expect(page).toHaveURL(/\/welcome\/$/);
   await fitsWidth(page);
-  await page.getByRole("button", { name: "Начнём" }).click();
   await page.getByRole("button", { name: "Пропустить" }).click();
-  await page.getByRole("button", { name: /^Фокус/ }).click();
-  await page.getByRole("button", { name: "Показать мой план" }).click();
-  await page.getByRole("button", { name: "Далее" }).click();
+  await page.getByRole("radio", { name: /^Фокус/ }).click();
+  await page.getByRole("button", { name: "Дальше" }).click();
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Начать" }).click();
+  await page.getByRole("button", { name: "Посадить росток" }).click();
   await expect(page.getByRole("link", { name: /Минутка · 1 мин/ })).toBeVisible();
 
   await page.goto("/settings/");
@@ -45,7 +43,7 @@ test("onboarding → demo → every screen fits 375px → check-in → focus →
     await fitsWidth(page);
   }
   await page.goto("/insights/");
-  await expect(page.getByText(/выше в дни/).first()).toBeVisible();
+  await expect(page.getByRole("list", { name: "Открытия" })).toBeVisible();
 
   // «Карточка недели» is hidden in demo mode; clear the demo, add one real check-in.
   await page.goto("/tree/");
@@ -55,20 +53,19 @@ test("onboarding → demo → every screen fits 375px → check-in → focus →
   await page.getByRole("button", { name: "Убрать демо-данные" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.getByRole("link", { name: /Минутка · 1 мин/ }).click();
-  for (let i = 0; i < 7; i++) await page.getByRole("button", { name: "Дальше" }).click();
-  await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Минутка засчитана" })).toBeVisible();
-  await page.getByRole("link", { name: "На сегодня" }).click();
-  await expect(page.getByText("Минутка готова")).toBeVisible();
+  await page.getByRole("button", { name: "Готово, хватит на сегодня" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Готово. Лист есть" })).toBeVisible();
+  await page.getByRole("link", { name: "На главную" }).click();
+  await expect(page.getByText("Сегодня отмечено")).toBeVisible();
 
   // Focus session starts and hides navigation; stopping early saves nothing.
   await page.goto("/focus/");
-  await page.getByRole("button", { name: "Начать 25 минут" }).click();
+  await page.getByRole("button", { name: "Начать · 25 минут" }).click();
   await expect(page.getByRole("img", { name: /Осталось/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Основная навигация" })).toBeHidden();
   await page.getByRole("button", { name: "Завершить раньше" }).click();
   await page.getByRole("button", { name: "Завершить", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Начать 25 минут" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Начать · 25 минут" })).toBeVisible();
 
   // Headless Chromium has no share sheet, so the PNG downloads.
   await page.goto("/tree/");

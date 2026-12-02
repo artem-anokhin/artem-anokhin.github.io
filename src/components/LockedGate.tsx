@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronLeft } from "lucide-react";
-import { Bud, LeafProgress, buttonClass } from "@/components/ui/kit";
+import { LeafProgress, buttonClass } from "@/components/ui/kit";
+import { Orb } from "@/components/brand/Orb";
 import { db, PROFILE_KEY } from "@/lib/db";
 import { BRANCHES, FEATURE_HINT, FEATURE_LABEL, branchOf, featureForRoute, loadUnlocks, type FeatureId, type UnlockState } from "@/lib/unlocks";
 import { isActive } from "@/lib/nav";
@@ -18,7 +19,7 @@ function gatedFeature(pathname: string): FeatureId | null {
 }
 
 /**
- * Shows the page only when its feature has opened on Өскін's branch; otherwise a calm «bud» screen.
+ * Shows the page only when its feature has opened on Фоку's branch; otherwise a calm «bud» screen.
  * Renders nothing until the state loads, so locked content never flashes.
  */
 export function LockedGate({ pathname, children }: { pathname: string; children: React.ReactNode }) {
@@ -60,16 +61,16 @@ function BudScreen({ feature, unlocks }: { feature: FeatureId; unlocks: UnlockSt
   const total = b.days - prev;
   const done = Math.min(total, Math.max(0, days - prev));
   return (
-    <section aria-labelledby="bud-title" className="mx-auto flex max-w-md flex-col">
+    <section aria-labelledby="bud-title" className="mx-auto flex max-w-md flex-col px-5 md:px-0">
       <div className="flex h-14 items-center">
-        <button type="button" onClick={() => window.history.back()} className={`${buttonClass("ghost")} -ml-3 gap-1 pl-2`}>
-          <ChevronLeft aria-hidden /> Назад
+        <button type="button" aria-label="Назад" onClick={() => window.history.back()} className="grid size-10 place-items-center rounded-full bg-chip text-ink">
+          <ChevronLeft aria-hidden size={22} />
         </button>
       </div>
       <div className="flex flex-col items-center pt-8 text-center">
-        <Bud size={48} />
-        <p className="mt-6 type-label text-leaf-deep">Ветка «{b.name}»</p>
-        <h1 id="bud-title" className="mt-2 type-title text-balance text-ink">
+        <Orb size={96} glow />
+        <p className="eyebrow mt-6">Ветка «{b.name}»</p>
+        <h1 id="bud-title" className="mt-2 type-display text-balance text-ink">
           {FEATURE_LABEL[feature]} {PLURAL.has(feature) ? "распустятся" : "распустится"} через {left} {plural(left, ["день", "дня", "дней"])}
         </h1>
         <p className="mt-2 max-w-[20rem] type-body text-ink-2">{FEATURE_HINT[feature]}</p>

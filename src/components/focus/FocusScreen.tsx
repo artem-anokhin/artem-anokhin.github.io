@@ -491,10 +491,10 @@ export function FocusScreen() {
         {view.kind === "done" && (
           <div id="session-done" className="flex flex-1 flex-col text-center" role="status">
             <div className="mt-9">
-              <DawnScene night stage={stage} mood="happy" prop="arms-up" height={240} heroScale={stage === 0 ? 1.6 : 1} title="Өскін радуется" />
+              <DawnScene night stage={stage} mood="happy" prop="arms-up" height={240} heroScale={stage === 0 ? 1.6 : 1} title="Фоку радуется" />
             </div>
             <div className="px-5">
-              <p className="mt-6 type-label-caps text-[#8FD3A0]">+1 лист Өскіну</p>
+              <p className="mt-6 type-label-caps text-[#8FD3A0]">+1 лист ростку</p>
               <h1 className="mt-2 flex items-baseline justify-center gap-2 text-night-ink">
                 <span className="type-stat">{view.minutes}</span>{" "}
                 <span className="type-body-strong text-night-muted">

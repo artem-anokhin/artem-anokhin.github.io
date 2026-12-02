@@ -7,7 +7,7 @@ import { treeMessages, type TreeState } from "@/lib/tree";
 import { loadTree } from "@/lib/garden";
 import { getStart } from "@/lib/start";
 import { loadUnlocks, type UnlockState } from "@/lib/unlocks";
-import { Oskin, STAGE_NAMES, type OskinStage } from "@/components/brand/Oskin";
+import { DawnScene, STAGE_NAMES, type OskinStage } from "@/components/brand/Oskin";
 import { Button, Card, LEAF_PATH, List, Row, SectionHeader, Sheet, Stat, buttonClass } from "@/components/ui/kit";
 import { plural } from "@/lib/plural";
 import { GrowthMap } from "./GrowthMap";
@@ -81,11 +81,10 @@ export function TreeScreen() {
   // Growth on this screen follows days with a Минутка (the same count that opens branches).
   const stage = unlocks.branch as OskinStage;
   const stageName = STAGE_NAMES[stage];
-  const mood = tree.wilting ? "sleepy" : stage >= 4 ? "happy" : "calm";
   const days = unlocks.daysWithData;
   // Week facts are shown as numbers below; keep only the friendly line.
   const line = treeMessages(tree).find((m) => !/^(За 7 дней|Лучший Focus Score недели)/.test(m.text));
-  const title = `Өскін${name ? ` «${name}»` : ""}: ${stageName.toLowerCase()}${tree.wilting ? ", отдыхает" : ""}`;
+  const title = `Фоку${name ? ` «${name}»` : ""}: ${stageName.toLowerCase()}${tree.wilting ? ", отдыхает" : ""}`;
 
   return (
     <div>
@@ -103,16 +102,16 @@ export function TreeScreen() {
       </header>
 
       <section id="tree-card" aria-labelledby="garden-title">
-        {/* Clean Өскін for the share card (story image), not shown on screen. */}
+        {/* Clean Фоку for the share card (story image), not shown on screen. */}
         <div id="share-oskin" hidden>
-          <Oskin stage={stage} mood={mood} title={title} size={200} grain />
+          <DawnScene title={title} height={220} />
         </div>
       </section>
 
       {line && (
         <section aria-label="Сообщение" className="glass relative mt-4 p-5">
           <p className="type-body text-ink">
-            <span className="font-semibold">{name ? `«${name}»` : "Өскін"}: </span>
+            <span className="font-semibold">{name ? `«${name}»` : "Фоку"}: </span>
             {line.text}
           </p>
           {line.source && (

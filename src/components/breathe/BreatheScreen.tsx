@@ -7,7 +7,7 @@ import { tap } from "@/lib/haptics";
 import { plural } from "@/lib/plural";
 import { Button, buttonClass } from "@/components/ui/kit";
 import { Orb } from "@/components/brand/Orb";
-import { EXHALE_MS, INHALE_MS, breathPhase } from "@/components/focus/BreatheScreen";
+import { EXHALE_MS, INHALE_MS, breathPhase } from "@/lib/breath";
 
 const LENGTHS = [1, 3, 5] as const;
 

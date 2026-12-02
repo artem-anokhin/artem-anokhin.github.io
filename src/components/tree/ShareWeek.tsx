@@ -43,7 +43,7 @@ export function ShareWeek({ stageName, activeDays }: { stageName: string; active
       <p role="status" className="mt-2 text-sm text-muted">
         {status === "downloaded" && "Картинка сохранена — можно выложить в сторис."}
         {status === "error" && "Не получилось создать картинку. Попробуй ещё раз."}
-        {(status === "idle" || status === "busy") && "На картинке только Өскін и число дней с Минуткой. Без заметок и оценок."}
+        {(status === "idle" || status === "busy") && "На картинке только Фоку и число дней с Минуткой. Без заметок и оценок."}
       </p>
     </div>
   );

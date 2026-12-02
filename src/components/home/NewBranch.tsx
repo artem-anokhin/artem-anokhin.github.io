@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { BookHeart, CalendarRange, ChartLine, Flag, Flower2, Sparkles, Timer, Wind, Zap, type LucideIcon } from "lucide-react";
 import { DawnScene, type OskinStage } from "@/components/brand/Oskin";
 import { BRANCHES, FEATURE_HINT, FEATURE_LABEL, type FeatureId } from "@/lib/unlocks";
-import { LEAF_PATH, buttonClass } from "@/components/ui/kit";
+import { buttonClass } from "@/components/ui/kit";
 
 /** Where «Попробовать» leads for each feature. */
 export const FEATURE_HREF: Record<FeatureId, string> = {
@@ -56,7 +56,7 @@ const OPENED: Record<FeatureId, string> = {
 };
 
 /**
- * «Новая ветка» (APP-DESIGN §7.12): a full-screen moment when Өскін grows a branch the user has not
+ * «Новая ветка» (APP-DESIGN §7.12): a full-screen moment when Фоку grows a branch the user has not
  * celebrated yet. Shown only on «Сегодня». Calm, no confetti; CSS-only motion, off with reduced motion.
  */
 export function NewBranch({ branch, onDone }: { branch: number; onDone: () => void }) {
@@ -101,18 +101,15 @@ export function NewBranch({ branch, onDone }: { branch: number; onDone: () => vo
       aria-modal="true"
       aria-labelledby="nb-title"
       aria-describedby="nb-hint"
-      className="fixed inset-0 z-[100] h-[100dvh] w-full animate-[scrim-in_200ms_linear] overflow-y-auto overscroll-contain bg-bg text-ink"
+      className="fixed inset-0 z-[100] h-[100dvh] w-full animate-[scrim-in_200ms_linear] overflow-y-auto overscroll-contain bg-bg [background-image:var(--bg-gradient)] text-ink"
     >
       <div className="mx-auto flex min-h-full max-w-[480px] flex-col pt-[calc(env(safe-area-inset-top)+48px)] pb-[calc(env(safe-area-inset-bottom)+16px)] text-center">
-        <p className="px-5 type-label-caps text-leaf-deep">Новая ветка · {b.name}</p>
+        <p className="eyebrow px-5">Новая ветка · {b.name}</p>
 
         <div className="relative mt-4 animate-rise">
-          <DawnScene stage={branch as OskinStage} mood="happy" prop="arms-up" height={280} heroScale={branch <= 1 ? 1.6 : 1.15} animated title={`Өскін: ${b.name}`} />
-          <span aria-hidden className="absolute top-3 left-[calc(50%+64px)] animate-[pop_400ms_var(--ease-spring)_450ms_both]">
-            <svg viewBox="7 1 10 14" width={40} height={56} className="overflow-visible">
-              <path d={LEAF_PATH} style={{ fill: "var(--color-leaf-strong)" }} />
-            </svg>
-            <Icon size={20} strokeWidth={2.2} className="absolute top-[22px] left-[10px] text-white" />
+          <DawnScene stage={branch as OskinStage} mood="happy" prop="arms-up" height={280} heroScale={branch <= 1 ? 1.6 : 1.15} animated title={`Фоку: ${b.name}`} />
+          <span aria-hidden className="glass absolute top-4 left-[calc(50%+56px)] grid size-12 animate-[pop_400ms_var(--ease-spring)_450ms_both] place-items-center !rounded-full">
+            <Icon size={22} strokeWidth={2.2} className="text-accent-text" />
           </span>
         </div>
 

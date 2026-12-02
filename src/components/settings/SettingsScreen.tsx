@@ -197,7 +197,7 @@ export function SettingsScreen() {
               icon={Sprout}
               iconClass="bg-steppe text-leaf-deep"
               title="Имя ростка"
-              value={start.treeName ?? "Өскін"}
+              value={start.treeName ?? "Фоку"}
               chevron
               onClick={() => setNaming(start.treeName ?? "")}
             />
@@ -335,7 +335,7 @@ export function SettingsScreen() {
       >
         <TextField
           label="Имя ростка (необязательно)"
-          placeholder="Өскін"
+          placeholder="Фоку"
           maxLength={TREE_NAME_MAX}
           value={naming ?? ""}
           onChange={(e) => setNaming(e.target.value)}

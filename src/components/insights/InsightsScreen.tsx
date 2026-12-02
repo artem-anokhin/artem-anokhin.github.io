@@ -28,7 +28,7 @@ import { latestTestByDay } from "@/lib/today";
 import { SPHERE_STYLE } from "@/lib/spheres";
 import { aiEnabled, explainInsight } from "@/lib/ai/client";
 import { SPHERES, type SphereKey } from "@/lib/checkin";
-import { Clock, ExternalLink, Timer } from "lucide-react";
+import { ChevronLeft, Clock, ExternalLink, Timer } from "lucide-react";
 import { MIN_GAP, timeOfDay, type TimeOfDay } from "@/lib/timeOfDay";
 import { FEELS, feelByLength, isFeel } from "@/lib/focusSession";
 
@@ -161,7 +161,8 @@ export function InsightsScreen() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [main, setMain] = useState(0);
+  /** null = the list (screen 15); a number = one Открытие in detail (screen 16). */
+  const [open, setOpen] = useState<number | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -234,31 +235,33 @@ export function InsightsScreen() {
 
   const { days, insights, candidate, experiment, splits, week, tod, fit, fitDays, tagFx } = state;
   const locked = days < MIN_DAYS;
-  const mainIdx = main < insights.length ? main : 0;
-  const top = insights[mainIdx];
-  const rest = insights.filter((_, n) => n !== mainIdx);
+  const top = open !== null ? insights[open] : undefined;
 
   const start = (i: Insight) =>
-    i.metric.experiment && act(() => startExperiment({ metric: i.metric.key, tip: i.metric.experiment!.tip, start: state.today }));
+    i.metric.experiment &&
+    act(async () => {
+      await startExperiment({ metric: i.metric.key, tip: i.metric.experiment!.tip, start: state.today });
+      setOpen(null); // back to the list, where the running experiment lives
+    });
 
   return (
     <div className="space-y-8">
       {locked ? (
         <LockedState days={days} />
-      ) : !top ? (
+      ) : insights.length === 0 ? (
         <EmptyState
           mood="calm"
           title="Явных связей пока нет"
           text={`Это нормально. Продолжай Минутку и тест — страницы появятся сами. Сейчас ${days} ${plural(days, DAYS)} данных.`}
         />
-      ) : (
+      ) : top ? (
         <section aria-labelledby="links-h">
           <h2 id="links-h" className="sr-only">
-            Что связано с фокусом
+            Открытие
           </h2>
-          <p className="-mt-5 mb-4 text-[14px] font-semibold text-muted">
-            {insights.length} {plural(insights.length, ["открытие", "открытия", "открытий"])} по {days} {plural(days, DAYS_GEN)} отметок
-          </p>
+          <button type="button" onClick={() => setOpen(null)} className="-mt-3 mb-3 inline-flex min-h-10 items-center gap-1 rounded-full bg-chip px-3.5 text-[13px] font-bold text-ink">
+            <ChevronLeft aria-hidden size={16} /> Все открытия
+          </button>
           <InsightCard
             key={top.metric.key}
             insight={top}
@@ -268,41 +271,48 @@ export function InsightsScreen() {
             onTest={() => start(top)}
             explain={<AiExplain insight={top} />}
           />
-          {rest.length > 0 && (
-            <ul className="mt-6 space-y-3" aria-label="Другие открытия">
-              {rest.map((i, n) => (
-                <li key={i.metric.key}>
-                  <button
-                    type="button"
-                    className={`pressable block w-full rounded-card p-4 text-left text-ink ${n % 2 ? "bg-t2" : "bg-t3"}`}
-                    onClick={() => {
-                      setMain(insights.indexOf(i));
-                      document.getElementById("links-h")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                  >
-                    <span className="flex items-center justify-between">
-                      <span className="eyebrow !text-ink-2">Новое</span>
-                      <span className="text-[13px] font-bold text-muted">{i.days} дн.</span>
-                    </span>
-                    <span className="mt-2 block type-body-strong">{rowTitle(i.text)}</span>
-                    <span className="block text-[13px] text-muted">Связано, не «вызывает» · {i.strength}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+        </section>
+      ) : (
+        <section aria-labelledby="links-h">
+          <h2 id="links-h" className="sr-only">
+            Что связано с фокусом
+          </h2>
+          <p className="-mt-5 mb-4 text-[14px] font-semibold text-muted">
+            {insights.length} {plural(insights.length, ["открытие", "открытия", "открытий"])} по {days} {plural(days, DAYS_GEN)} отметок
+          </p>
+          <ul className="space-y-3" aria-label="Открытия">
+            {insights.map((i, n) => (
+              <li key={i.metric.key}>
+                <button
+                  type="button"
+                  className={`pressable block w-full rounded-card p-4 text-left ${n === 0 ? "card-dark" : `text-ink ${n % 2 ? "bg-t3" : "bg-t2"}`}`}
+                  onClick={() => {
+                    setOpen(n);
+                    window.scrollTo?.(0, 0);
+                  }}
+                >
+                  <span className="flex items-center justify-between">
+                    <span className={`eyebrow ${n === 0 ? "!text-dark-accent" : "!text-ink-2"}`}>{n === 0 ? "Самое заметное" : "Новое"}</span>
+                    <span className={`text-[13px] font-bold ${n === 0 ? "text-dark-muted" : "text-muted"}`}>{i.days} дн.</span>
+                  </span>
+                  <span className="mt-2 block type-body-strong">{rowTitle(i.text)}</span>
+                  <span className={`block text-[13px] ${n === 0 ? "text-dark-muted" : "text-muted"}`}>Связано, не «вызывает» · {i.strength}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      {(experiment || (candidate && !insights.some((i) => pickExperiment([i]) !== null))) && (
+      {!top && (experiment || (candidate && !insights.some((i) => pickExperiment([i]) !== null))) && (
         <ExperimentCard state={state} busy={busy} onStart={() => candidate && start(candidate)} onEnd={() => act(() => endExperiment())} />
       )}
 
-      {week.some((v) => v !== null) && <WeekCard week={week} />}
+      {!top && week.some((v) => v !== null) && <WeekCard week={week} />}
 
-      {tagFx.length > 0 && <TagEffectsCard fx={tagFx} days={days} />}
-      {tod && <TimeOfDayCard tod={tod} />}
-      {fitDays >= MIN_DAYS && <SessionFitCard fit={fit} days={fitDays} />}
+      {!top && tagFx.length > 0 && <TagEffectsCard fx={tagFx} days={days} />}
+      {!top && tod && <TimeOfDayCard tod={tod} />}
+      {!top && fitDays >= MIN_DAYS && <SessionFitCard fit={fit} days={fitDays} />}
 
       <div>
         <p className="type-caption text-muted">
@@ -454,7 +464,7 @@ function InsightCard({
   );
 }
 
-/** Before day 7 (§5.9, §7.9 p.3): Өскін with a book, leaf progress, «осталось N дней». */
+/** Before day 7 (§5.9, §7.9 p.3): Фоку with a book, leaf progress, «осталось N дней». */
 function LockedState({ days }: { days: number }) {
   const left = MIN_DAYS - days;
   return (

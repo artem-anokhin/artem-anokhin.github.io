@@ -1,7 +1,7 @@
 import { db as defaultDb, type FocusDB } from "./db";
 
 /**
- * Features open as Өскін grows. Growth is counted in DAYS WITH A CHECK-IN (not calendar days),
+ * Features open as Фоку grows. Growth is counted in DAYS WITH A CHECK-IN (not calendar days),
  * so skipping days never takes anything away. Safety and privacy are never locked.
  */
 export type FeatureId =

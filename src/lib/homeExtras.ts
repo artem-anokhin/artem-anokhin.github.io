@@ -60,7 +60,7 @@ export function greeting(h: number): string {
   return "Доброй ночи";
 }
 
-/** Өскін's face on «Сегодня»: happy after today's Минутка, sleepy after a silence, calm otherwise. Never sad. */
+/** Фоку's face on «Сегодня»: happy after today's Минутка, sleepy after a silence, calm otherwise. Never sad. */
 export function heroMood(minutkaToday: boolean, away: number | null): "calm" | "happy" | "sleepy" {
   if (minutkaToday) return "happy";
   if (away) return "sleepy";

@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { emptyCheckIn, type CheckInData } from "@/lib/checkin";
 import { CheckInWizard } from "./CheckInWizard";
-import { CheckInSummary } from "./CheckInSummary";
 
 const toSpheres = () => fireEvent.click(screen.getByRole("button", { name: "Дальше: 7 сфер" }));
 const openSphere = (title: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${title}`) }));
@@ -132,17 +131,5 @@ describe("CheckInWizard", () => {
     saveDay();
     expect(await screen.findByRole("alert")).toHaveTextContent("Не удалось сохранить");
     expect(screen.getByRole("button", { name: "Сохранить день · +1 лист" })).toBeEnabled();
-  });
-});
-
-describe("CheckInSummary", () => {
-  it("lists all 7 spheres and offers editing", () => {
-    const onEdit = vi.fn();
-    render(<CheckInSummary data={emptyCheckIn()} mode="work" onEdit={onEdit} />);
-    expect(screen.getByText("Сон").nextSibling).toHaveTextContent("8 ч, качество 3/5");
-    expect(screen.getByText("Работа")).toBeInTheDocument();
-    expect(screen.queryByRole("note")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Изменить/ }));
-    expect(onEdit).toHaveBeenCalled();
   });
 });

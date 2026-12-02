@@ -7,7 +7,7 @@ describe("shareCardSvg", () => {
     const svg = shareCardSvg({ treeSvg: tree, stageName: "росток", activeDays: 5, url: "focusai.app" });
     expect(svg).toContain("5 из 7");
     expect(svg).toContain("дней с Минуткой");
-    expect(svg).toContain("Өскін: росток");
+    expect(svg).toContain("Фоку: росток");
     expect(svg).toContain("focusai.app");
     expect(svg).toContain("<ellipse");
     expect(svg).not.toContain("<title");

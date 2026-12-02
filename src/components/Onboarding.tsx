@@ -10,6 +10,7 @@ import { cardHref } from "@/lib/libraryLinks";
 import { useSpeech } from "@/lib/speech";
 import { STRUGGLES, TREE_NAME_MAX, blockerFor, completeOnboarding, startPlan, type StartGoal, type Struggle } from "@/lib/start";
 import {
+  NEED_OF,
   NEED_STRUGGLE,
   NEED_TEXT,
   PSS4_ITEMS,
@@ -60,6 +61,7 @@ const STRUGGLE_SUB: Record<Struggle, string> = {
   routine: "Всё сбито: еда, сон, пары",
   procrastination: "Знаю, что надо, но не начинаю",
 };
+const STRUGGLE_TINT: Record<Struggle, string> = { sleep: "bg-t1", focus: "bg-t5", stress: "bg-t4", routine: "bg-t2", procrastination: "bg-t3" };
 const HINTS = ["Чем занят", "Как спишь", "Что откладываешь", "Что тревожит", "Чего хочется"];
 const SURVEY_PARTS = ["who5", "pss4", "ready"] as const;
 type Part = (typeof SURVEY_PARTS)[number];
@@ -193,9 +195,9 @@ export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => vo
   if (step === "hello") {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <div className="relative grid size-[200px] place-items-center">
-          <span aria-hidden className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(201,185,250,.55),transparent_70%)]" />
-          <Orb size={128} animated glow />
+        <div className="relative grid size-[236px] place-items-center rounded-full border border-white/95 bg-white/35">
+          <span aria-hidden className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(201,185,250,.5),transparent_70%)]" />
+          <Orb size={180} animated glow />
         </div>
         <h1 className="type-display text-ink">Привет! Давай вырастим твой росток</h1>
         <p className="max-w-[20rem] text-[15px] font-semibold text-muted">Минута в день — и ты начнёшь понимать, что помогает именно тебе.</p>
@@ -399,7 +401,7 @@ export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => vo
                   step={1}
                   value={e?.value ?? 5}
                   onChange={(ev) => setWheel((wh) => setByUser(wh, w.key, Number(ev.target.value)))}
-                  className={`mt-1.5 w-full accent-[var(--color-ink)] ${e ? "" : "opacity-40"}`}
+                  className={`mt-1.5 w-full ${e && e.value <= LOW_SPHERE ? "accent-[#e8679a]" : "accent-[#9d8cf0]"} ${e ? "" : "opacity-40"}`}
                 />
                 {mm?.key === w.key && (
                   <div role="group" aria-label="Уточнение" className="mt-2 rounded-2xl bg-t1 p-3">
@@ -612,6 +614,31 @@ export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => vo
           )}
           <p className="mt-3 text-[13px] leading-[1.45] text-dark-muted">{t.why} Это гипотеза, а не диагноз — поправь, если не так.</p>
         </div>
+        {(() => {
+          const next = auto.low.map((l) => NEED_OF[l.key]).find((n) => n !== need);
+          return (
+            <div className="mt-3 space-y-2">
+              {next && (
+                <div className="flex items-center gap-3 rounded-card bg-t2 p-4">
+                  <span aria-hidden className="size-9 shrink-0 rounded-[12px] bg-leaf" />
+                  <p className="text-[13px] text-ink-2">
+                    <b className="block text-[15px] text-ink">Следом: {NEED_TEXT[next].title}</b>
+                    Вернёмся к этому через неделю.
+                  </p>
+                </div>
+              )}
+              {ready !== null && (
+                <div className="glass flex items-center gap-3 p-4">
+                  <span aria-hidden className="size-9 shrink-0 rounded-[12px] bg-t1" />
+                  <p className="text-[13px] text-ink-2">
+                    <b className="block text-[15px] text-ink">Готовность {ready} из 10</b>
+                    {ready >= 7 ? "Ты настроен(а) менять — начнём с малого, чтобы не перегореть." : ready >= 4 ? "Начнём с одного маленького шага." : "Начнём совсем мягко: только замечать."}
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+        })()}
         {needOther && (
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Что нужно на самом деле">
             {(Object.keys(NEED_TEXT) as Need[]).map((n) => (
@@ -641,8 +668,13 @@ export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => vo
         <div className="mt-4 grid gap-2" role="radiogroup" aria-label="Что сейчас мешает больше всего?">
           {STRUGGLES.map((o) => (
             <button key={o.value} type="button" role="radio" aria-checked={struggle === o.value} onClick={() => setStruggle(o.value)} className="choice rounded-[20px] px-4 py-3 text-left">
-              <span className="block text-[16px] font-extrabold">{o.label}</span>
-              <span className="block text-[13px] font-medium opacity-80">{STRUGGLE_SUB[o.value]}</span>
+              <span className="flex items-center gap-3">
+                <span aria-hidden className={`size-10 shrink-0 rounded-[12px] ${STRUGGLE_TINT[o.value]}`} />
+                <span>
+                  <span className="block text-[16px] font-extrabold">{o.label}</span>
+                  <span className="block text-[13px] font-medium opacity-80">{STRUGGLE_SUB[o.value]}</span>
+                </span>
+              </span>
             </button>
           ))}
         </div>
@@ -696,8 +728,8 @@ export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => vo
         <p className="mt-2 text-center text-[11px] text-muted">Общий совет · у каждого шага есть источник в базе знаний · не ответ AI</p>
         <div className="mt-3 rounded-card bg-t1 p-4">
           <p className="text-[13px] text-ink">Только на устройстве, без аккаунта. Можно выгрузить или удалить в любой момент. До согласия ничего не сохраняется.</p>
-          <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="peer sr-only" />
+          <label className="relative mt-3 flex min-h-12 cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="peer absolute top-1/2 left-0 m-0 size-6 -translate-y-1/2 cursor-pointer opacity-0" />
             <span
               aria-hidden
               className="grid size-6 shrink-0 place-items-center rounded-[7px] bg-surface-solid text-on-ink shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] transition-colors peer-checked:bg-ink peer-checked:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring"

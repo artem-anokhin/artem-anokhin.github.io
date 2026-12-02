@@ -35,6 +35,8 @@ describe("InsightsScreen", () => {
       await db.focusTests.add({ date, takenAt: i, score: 40 + sleepH * 5 });
     }
     render(<InsightsScreen />);
+    const list = await screen.findByRole("list", { name: "Открытия" });
+    fireEvent.click(list.querySelector("button")!);
     expect(await screen.findByText("В твоих данных баллы фокуса чаще были выше в дни, когда сна было больше.")).toBeInTheDocument();
     expect(screen.getAllByText("сильная связь")[0]!).toBeInTheDocument();
     expect(screen.getAllByText("связано · 14 дней")[0]!).toBeInTheDocument();

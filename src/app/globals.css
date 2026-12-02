@@ -340,14 +340,14 @@
     border-radius: 9999px;
     background: var(--orb);
   }
-  /* Legacy Unbounded heading; new screens use `type-display`. */
+  /* Heading on older screens; new screens use `type-display`. */
   .title {
     @apply font-display font-extrabold leading-[1.05] tracking-[-0.04em] text-ink;
   }
   .eyebrow {
     @apply text-[11px] leading-[14px] font-extrabold tracking-[0.08em] uppercase text-accent-text;
   }
-  /* Big numbers: Unbounded 800, tabular. */
+  /* Big numbers: Manrope 800, tabular. */
   .stat {
     @apply font-display font-extrabold tabular-nums leading-none tracking-[-0.02em];
   }
@@ -689,15 +689,8 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
   --scene-stars: 0.7;
 }
 
-/* Өскін motion: breathe, blink, slow shanyrak spin. Still frame is the finished look. */
+/* Orb motion in scenes: gentle breathe. Still frame is the finished look. */
 @media (prefers-reduced-motion: no-preference) {
   .oskin-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: oskin-breathe 4s ease-in-out infinite alternate; }
-  .oskin-blink { transform-box: fill-box; transform-origin: 50% 50%; animation: oskin-blink 5.2s infinite; }
-  .oskin-spin { transform-box: fill-box; transform-origin: 50% 50%; animation: oskin-spin 90s linear infinite; }
 }
 @keyframes oskin-breathe { from { transform: scale(1); } to { transform: scale(1.03); } }
-@keyframes oskin-blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
-@keyframes oskin-spin { to { transform: rotate(360deg); } }
-/* Legacy lip for primary actions; new code uses .btn.btn-primary. */
-.btn-lip { box-shadow: 0 4px 0 var(--color-accent-deep); }
-.btn-lip:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--color-accent-deep); }

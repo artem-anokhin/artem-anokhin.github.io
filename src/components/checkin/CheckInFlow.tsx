@@ -158,7 +158,7 @@ function Done({
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <div className="mx-auto w-full max-w-[480px] flex-1 pt-12">
         <div className="relative">
-          <DawnScene stage={oskinStage} mood="happy" prop="arms-up" height={240} heroScale={oskinStage === 0 ? 1.6 : 1} title={`Өскін: ${STAGES[oskinStage]}`} />
+          <DawnScene stage={oskinStage} mood="happy" prop="arms-up" height={240} heroScale={oskinStage === 0 ? 1.6 : 1} title={`Фоку: ${STAGES[oskinStage]}`} />
           {!isEdit && <FlyingLeaf crownTop={oskinStage <= 1 ? "58%" : "30%"} />}
         </div>
         <div className="px-5">
@@ -231,7 +231,7 @@ const LEAF_FLY_CSS = `
   100% { opacity: 0; transform: translate(0, 0) rotate(20deg) scale(0.3); }
 }`;
 
-/** Check-in finish: one small leaf drifts into Өскін's crown (hidden with reduced motion). */
+/** Check-in finish: one small leaf drifts into Фоку's crown (hidden with reduced motion). */
 function FlyingLeaf({ crownTop }: { crownTop: string }) {
   return (
     <>

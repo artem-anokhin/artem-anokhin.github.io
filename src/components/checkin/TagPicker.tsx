@@ -69,7 +69,7 @@ export function TagPicker({
   };
 
   // AnswerChip look (§5.4): selected = steppe + leaf-strong outline («я выбрал»).
-  const chip = (on: boolean) => `choice answer inline-flex h-11 items-center gap-1.5 rounded-full px-4 type-body ${on ? "font-semibold" : "font-medium"}`;
+  const CHIP = "choice inline-flex h-10 items-center rounded-full px-3.5 text-[13px] font-bold";
 
   return (
     <fieldset>
@@ -80,18 +80,17 @@ export function TagPicker({
         {shown.map((t) => {
           const on = kinds.includes(t.id);
           return (
-            <button key={t.id} type="button" aria-pressed={on} onClick={() => toggle(t.id)} className={chip(on)}>
-              <span aria-hidden>{t.emoji}</span>
-              {t.label}
+            <button key={t.id} type="button" aria-pressed={on} aria-label={t.label} onClick={() => toggle(t.id)} className={CHIP}>
+              #{t.label.toLowerCase()}
             </button>
           );
         })}
         {customChips.map((c) => {
           const on = custom.some((x) => x.toLowerCase() === c.toLowerCase());
           return (
-            <button key={`c-${c}`} type="button" aria-pressed={on} onClick={() => toggleCustom(c)} className={chip(on)}>
+            <button key={`c-${c}`} type="button" aria-pressed={on} onClick={() => toggleCustom(c)} className={CHIP}>
               <span aria-hidden>✎</span>
-              {c}
+              #{c}
             </button>
           );
         })}

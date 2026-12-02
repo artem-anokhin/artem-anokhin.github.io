@@ -62,7 +62,7 @@ describe("today hero helpers", () => {
     expect(greeting(2)).toBe("Доброй ночи");
   });
 
-  it("Өскін is happy after Минутка, sleepy after silence, never sad", () => {
+  it("Фоку is happy after Минутка, sleepy after silence, never sad", () => {
     expect(heroMood(true, 5)).toBe("happy");
     expect(heroMood(false, 4)).toBe("sleepy");
     expect(heroMood(false, null)).toBe("calm");

@@ -4,13 +4,11 @@ import { expect, test, type Page } from "@playwright/test";
 /** Onboard and load demo data so every screen has content. */
 async function setup(page: Page) {
   await page.goto("/welcome/");
-  await page.getByRole("button", { name: "Начнём" }).click();
   await page.getByRole("button", { name: "Пропустить" }).click();
-  await page.getByRole("button", { name: /^Фокус/ }).click();
-  await page.getByRole("button", { name: "Показать мой план" }).click();
-  await page.getByRole("button", { name: "Далее" }).click();
+  await page.getByRole("radio", { name: /^Фокус/ }).click();
+  await page.getByRole("button", { name: "Дальше" }).click();
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Начать" }).click();
+  await page.getByRole("button", { name: "Посадить росток" }).click();
   await page.getByRole("link", { name: /Минутка · 1 мин/ }).waitFor();
   await page.goto("/settings/");
   await page.getByRole("button", { name: /Показать демо-данные/ }).click();

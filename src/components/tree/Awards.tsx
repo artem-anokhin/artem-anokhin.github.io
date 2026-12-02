@@ -70,7 +70,7 @@ export function Awards({ stage }: { stage: number }) {
   return (
     <section aria-labelledby="awards-title">
       <SectionHeader id="awards-title" title="Награды" meta={`${got} из ${list.length}`} action={{ label: "Все", onClick: () => setAll(true) }} />
-      <ul className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pt-1 pb-2 [scroll-padding-inline:20px] [scrollbar-width:none]">
+      <ul tabIndex={0} aria-label="Награды" className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pt-1 pb-2 [scroll-padding-inline:20px] [scrollbar-width:none]">
         {strip.map((a) => {
           const masked = !!a.secret && !a.done;
           const isNew = fresh.has(a.id);

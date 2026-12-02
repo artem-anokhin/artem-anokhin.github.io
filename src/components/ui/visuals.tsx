@@ -2,7 +2,6 @@
 
 import { Check } from "lucide-react";
 import { useId } from "react";
-import { TreeSvg } from "@/components/tree/TreeSvg";
 
 /** SVG progress ring (docs/DESIGN.md §3). `value` 0–1. */
 export function ProgressRing({
@@ -121,33 +120,5 @@ export function DropIcon({ size = 16 }: { size?: number }) {
       <path d="M8 1.5 C 8 1.5 3 7 3 10.2 A 5 5 0 0 0 13 10.2 C 13 7 8 1.5 8 1.5 Z" fill="#3AA8F0" />
       <ellipse cx="6.3" cy="10" rx="1.2" ry="1.8" fill="#fff" opacity=".55" />
     </svg>
-  );
-}
-
-/** Calm backdrop + the tree (Apple-clean: no sky, sun or hills). */
-export function TreeScene({
-  stage,
-  wilting,
-  title,
-  className = "",
-  night = false,
-  lift = 0,
-}: {
-  stage: number;
-  wilting: boolean;
-  title: string;
-  className?: string;
-  night?: boolean;
-  /** Extra space under the tree in px (e.g. when something overlaps the bottom). */
-  lift?: number;
-}) {
-  return (
-    <div className={`relative overflow-hidden ${night ? "bg-night-2" : "bg-gradient-to-b from-surface to-garden"} ${className}`}>
-      <div className="relative flex h-full items-end justify-center" style={{ paddingBottom: lift + 8 }}>
-        <div className="w-[52%] max-w-[220px]">
-          <TreeSvg stage={stage} wilting={wilting} title={title} />
-        </div>
-      </div>
-    </div>
   );
 }

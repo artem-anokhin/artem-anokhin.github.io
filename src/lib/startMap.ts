@@ -154,7 +154,7 @@ export const NEED_TEXT: Record<Need, { title: string; why: string }> = {
   structure: { title: "ритм в делах", why: "Дела наваливаются. Начнём с коротких заходов и плана «если — то»." },
 };
 
-const NEED_OF: Record<SphereKey, Need> = {
+export const NEED_OF: Record<SphereKey, Need> = {
   sleep: "recovery",
   rest: "recovery",
   mind: "calm",
