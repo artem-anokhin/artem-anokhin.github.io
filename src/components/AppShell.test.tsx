@@ -18,13 +18,13 @@ afterEach(async () => {
 });
 
 describe("AppShell", () => {
-  it("renders the 4 tabs and marks the current one", () => {
+  it("renders the tabs and marks the current one", () => {
     render(<AppShell><p>content</p></AppShell>);
-    for (const label of ["Сегодня", "Открытия", "Фокус", "Сад"]) {
+    for (const label of ["Сегодня", "Инструкция", "Скажи Фоку", "Рост", "Я"]) {
       expect(screen.getAllByRole("link", { name: label }).length).toBeGreaterThan(0);
     }
     const current = screen.getAllByRole("link", { current: "page" });
-    expect(current.every((a) => a.textContent === "Открытия")).toBe(true);
+    expect(current.every((a) => a.textContent === "Инструкция")).toBe(true);
     expect(screen.getAllByText("Не является медицинской консультацией").length).toBeGreaterThan(0);
   });
 

@@ -17,7 +17,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /* ------------------------------------------------------------------ Buttons */
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "night";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "night" | "light";
 export type ButtonSize = "lg" | "compact";
 
 /** Class string for a button look — use on <Link> / <a> that act as buttons. */
@@ -47,20 +47,25 @@ export function Button({ variant = "primary", size = "lg", full, icon: Icon, cla
 
 type BoxProps = { children?: ReactNode; className?: string; as?: "div" | "section" | "article" | "aside"; id?: string; "aria-labelledby"?: string };
 
-/** Ordinary card: surface-1, radius 24, padding 20, e1. */
-export function Card({ as: Tag = "div", className, children, ...rest }: BoxProps) {
+/** Glass card: white 72 %, white hairline, radius 24, padding 20. `dark` = ink card. */
+export function Card({ as: Tag = "div", className, children, dark = false, ...rest }: BoxProps & { dark?: boolean }) {
   return (
-    <Tag className={cx("rounded-card bg-surface p-5 e1", className)} {...rest}>
+    <Tag className={cx(dark ? "card-dark" : "glass", "p-5", className)} {...rest}>
       {children}
     </Tag>
   );
 }
 
-export type FeatureTone = "steppe" | "soft" | "apricot";
+export type FeatureTone = "steppe" | "soft" | "apricot" | "t1" | "t2" | "t3" | "t4" | "t5";
 const TONE: Record<FeatureTone, string> = {
-  steppe: "bg-steppe",
-  soft: "bg-soft",
-  apricot: "bg-apricot-soft",
+  steppe: "bg-t2",
+  soft: "bg-t1",
+  apricot: "bg-t3",
+  t1: "bg-t1",
+  t2: "bg-t2",
+  t3: "bg-t3",
+  t4: "bg-t4",
+  t5: "bg-t5",
 };
 
 /** Tinted feature card (max one per screen). `art` stands on the bottom edge, right. */
@@ -156,8 +161,8 @@ export function Chip({ selected = false, icon: Icon, className, children, onClic
       aria-pressed={selected}
       onClick={onClick}
       className={cx(
-        "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] leading-[18px] font-semibold transition-colors after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']",
-        selected ? "bg-ink text-bg" : "bg-surface-2 text-ink-2",
+        "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] leading-[18px] font-bold transition-colors after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']",
+        selected ? "bg-ink text-on-ink" : "bg-chip text-ink",
         className,
       )}
       {...rest}
@@ -199,7 +204,7 @@ export function ChoiceTile({ selected = false, value, caption, className, onClic
       className={cx("choice flex min-h-16 flex-col items-center justify-center rounded-field px-2", className)}
       {...rest}
     >
-      <span className="font-display text-[22px] leading-6 font-extrabold tracking-[-0.02em] tabular-nums">{value}</span>
+      <span className="font-display text-[22px] leading-6 font-extrabold tracking-[-0.04em] tabular-nums">{value}</span>
       {caption && " "}
       {caption && <span className="type-caption">{caption}</span>}
     </button>
@@ -421,7 +426,7 @@ export function Sheet({ open, onClose, title, children, actions }: { open: boole
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative flex max-h-[88vh] w-full max-w-[480px] flex-col rounded-t-sheet bg-surface px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+24px)] text-ink shadow-[0_-1px_0_var(--color-line)] animate-[sheet-in_320ms_var(--ease-out)] focus:outline-none"
+        className="relative flex max-h-[88vh] w-full max-w-[480px] flex-col rounded-t-sheet bg-surface-solid px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+24px)] text-ink shadow-[0_-1px_0_var(--color-line)] animate-[sheet-in_320ms_var(--ease-out)] focus:outline-none"
         style={drag ? { transform: `translateY(${drag}px)` } : undefined}
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest(FOCUSABLE)) return;
@@ -573,7 +578,7 @@ export function TextField({ label, hint, error, id, className, ...rest }: TextFi
 
 export function Stat({ value, unit, caption, size = "l", tile = false, className }: { value: ReactNode; unit?: ReactNode; caption?: ReactNode; size?: "l" | "s"; tile?: boolean; className?: string }) {
   return (
-    <div className={cx(tile && "rounded-card bg-surface p-4 e1", className)}>
+    <div className={cx(tile && "glass p-4", className)}>
       <p className="flex items-baseline gap-1 text-ink">
         <span className={size === "l" ? "type-stat" : "type-stat-s"}>{value}</span>
         {unit && <span className="type-caption font-semibold text-muted">{unit}</span>}

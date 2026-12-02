@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { Orb } from "./Orb";
 
 /**
  * Өскін — the brand hero («росток»). Flat drop-shaped crown, big dot eyes, no mouth.
@@ -316,7 +317,14 @@ export type OskinProps = {
   noGround?: boolean;
 };
 
-export function Oskin({ stage = 3, mood = "calm", prop = "none", title, size = 160, grain = false, animated = false, className, noGround = false }: OskinProps) {
+/** The character is not chosen yet: every Oskin renders the <Orb/> placeholder. */
+export function Oskin({ title, size = 160, animated = false, className }: OskinProps) {
+  const px = typeof size === "number" ? Math.round(size * 0.7) : size;
+  return <Orb size={px} title={title} animated={animated} className={className} />;
+}
+
+/** Previous hero artwork, kept for reference until the new character lands. */
+export function OskinArt({ stage = 3, mood = "calm", prop = "none", title, size = 160, grain = false, animated = false, className, noGround = false }: OskinProps) {
   const uid = useId().replace(/:/g, "");
   const fid = `rizo-${uid}`;
   const art = <StageArt stage={stage} mood={mood} prop={prop} animated={animated} />;
@@ -349,7 +357,12 @@ export function Oskin({ stage = 3, mood = "calm", prop = "none", title, size = 1
 }
 
 /** Just the crown with a face — for stickers, avatars, small badges. */
-export function OskinHead({ mood = "calm", size = 48, title, className }: { mood?: OskinMood; size?: number; title?: string; className?: string }) {
+export function OskinHead({ size = 48, title, className }: { mood?: OskinMood; size?: number; title?: string; className?: string }) {
+  return <Orb size={size} title={title} className={className} />;
+}
+
+/** Previous crown avatar, kept with OskinArt. */
+export function OskinHeadArt({ mood = "calm", size = 48, title, className }: { mood?: OskinMood; size?: number; title?: string; className?: string }) {
   return (
     <svg viewBox="24 2 152 168" width={size} height={(size * 168) / 152} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true} className={className}>
       <Crown />

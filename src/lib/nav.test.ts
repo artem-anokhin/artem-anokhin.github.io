@@ -26,9 +26,10 @@ describe("nav edge cases", () => {
 describe("isTabActive", () => {
   it("lights the hub tab for nested sections", async () => {
     const { isTabActive } = await import("./nav");
-    const focus = NAV_ITEMS.find((i) => i.href === "/focus/")!;
+    const today = NAV_ITEMS.find((i) => i.href === "/")!;
     const insights = NAV_ITEMS.find((i) => i.href === "/insights/")!;
-    expect(isTabActive("/test/", focus)).toBe(true);
+    expect(isTabActive("/focus/", today)).toBe(true);
+    expect(isTabActive("/test/", today)).toBe(true);
     expect(isTabActive("/library/", insights)).toBe(true);
     expect(isTabActive("/tree/", insights)).toBe(false);
   });

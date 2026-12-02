@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Onest, Unbounded } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { THEME_BOOT } from "@/lib/theme";
 import "./globals.css";
 
-const onest = Onest({ subsets: ["latin", "cyrillic", "cyrillic-ext"], variable: "--font-onest" });
-const unbounded = Unbounded({ subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["500", "700", "800", "900"], variable: "--font-unbounded" });
+const manrope = Manrope({ subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["500", "600", "700", "800"], variable: "--font-manrope" });
 
 export const metadata: Metadata = {
   title: "FocusAI",
@@ -17,8 +16,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3F6FB" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1626" },
+    { media: "(prefers-color-scheme: light)", color: "#ECE6FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#1A1530" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -47,7 +46,7 @@ const CSP = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${onest.variable} ${unbounded.variable}`} suppressHydrationWarning>
+    <html lang="ru" className={manrope.variable} suppressHydrationWarning>
       <head>
         {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
         {/* Invite links carry a start time: never send page URLs to other sites. */}

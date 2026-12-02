@@ -1,13 +1,14 @@
-import { BookOpen, Lightbulb, Settings, Sprout, Sun, Timer, type LucideIcon } from "lucide-react";
+import { BookOpen, House, Lightbulb, Mic, Settings, Sprout, User, type LucideIcon } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon; also?: readonly string[] };
+export type NavItem = { href: string; label: string; icon: LucideIcon; also?: readonly string[]; center?: boolean };
 
-/** 4 tabs: Сегодня · Открытия · Фокус · Сад. `also` = other sections that light up the same tab. */
+/** Сегодня · Инструкция · [Скажи] · Рост · Я. `also` = other sections that light up the same tab. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Сегодня", icon: Sun, also: ["/settings/", "/checkin/", "/habits/", "/goals/", "/notes/"] },
-  { href: "/insights/", label: "Открытия", icon: Lightbulb, also: ["/library/", "/week/", "/history/", "/stats/"] },
-  { href: "/focus/", label: "Фокус", icon: Timer, also: ["/test/", "/breathe/", "/tests/"] },
-  { href: "/tree/", label: "Сад", icon: Sprout },
+  { href: "/", label: "Сегодня", icon: House, also: ["/checkin/", "/focus/", "/test/", "/breathe/", "/tests/"] },
+  { href: "/insights/", label: "Инструкция", icon: Lightbulb, also: ["/library/", "/week/", "/history/", "/stats/"] },
+  { href: "/say/", label: "Скажи Фоку", icon: Mic, center: true },
+  { href: "/tree/", label: "Рост", icon: Sprout, also: ["/recipe/"] },
+  { href: "/settings/", label: "Я", icon: User, also: ["/habits/", "/goals/", "/notes/", "/privacy/"] },
 ];
 
 /** Extra desktop-sidebar items (mobile reaches them from screens). */

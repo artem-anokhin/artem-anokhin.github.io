@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh md:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:gap-8 md:border-r md:border-line md:bg-surface md:p-6">
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:gap-8 md:border-r md:border-glass-border md:bg-surface md:p-6">
         <Link href="/" className="font-display text-[19px] font-bold tracking-[-0.01em] text-ink">
           Focus<span className="text-leaf-deep">AI</span>
         </Link>
@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <p className="mt-auto type-label font-normal text-muted">Не является медицинской консультацией</p>
       </aside>
 
-      <main className="mx-auto w-full max-w-[480px] px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(64px+env(safe-area-inset-bottom)+24px)] md:pt-10 md:pb-12">
+      <main className="mx-auto w-full max-w-[480px] px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(96px+env(safe-area-inset-bottom)+12px)] md:pt-10 md:pb-12">
         {demo && (
           <p role="note" className="mb-4 inline-flex items-center gap-1.5 type-caption text-muted">
             <Info aria-hidden size={16} />
@@ -127,37 +127,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <p className="mt-10 text-center type-caption text-muted md:hidden">Не является медицинской консультацией</p>
       </main>
 
-      {/* Mobile tab bar (APP-DESIGN §5.7): 4 equal tabs, one leaf flies to the active one. */}
-      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
-        <div className="relative mx-auto max-w-[480px]">
-          {tab >= 0 && (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute top-1.5 h-2.5 w-4 transition-[left] duration-[240ms] ease-[var(--ease-out)]"
-              style={{ left: `calc(${(tab + 0.5) * 25}% - 8px)` }}
-            >
-              <LeafMark key={tab} className="block animate-[leaf-settle_120ms_var(--ease-out)_240ms_both]" />
-            </span>
-          )}
-          <ul className="grid grid-cols-4">
-            {NAV_ITEMS.map((item, i) => {
-              const { href, label, icon: Icon } = item;
-              const active = i === tab;
+      {/* Mobile tab bar: dark floating pill, «Скажи» in the centre (DESIGN-HANDOFF, 00-TabBar). */}
+      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] md:hidden">
+        <ul className="mx-auto flex h-[68px] max-w-[448px] items-center justify-between rounded-full bg-dark px-2.5 shadow-[0_10px_30px_rgba(26,21,48,0.25)]">
+          {NAV_ITEMS.map((item, i) => {
+            const { href, label, icon: Icon, center } = item;
+            const active = i === tab;
+            if (center)
               return (
                 <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex h-16 flex-col items-center justify-end gap-1 pb-0.5 type-label ${active ? "text-accent dark:text-accent-text" : "text-muted"}`}
-                  >
-                    <Icon aria-hidden size={24} strokeWidth={2} />
-                    {label}
+                  <Link href={href} aria-label={label} aria-current={active ? "page" : undefined} className="orb flex size-[54px] items-center justify-center shadow-[0_0_24px_rgba(201,185,250,0.7)]">
+                    <Icon aria-hidden size={22} strokeWidth={2.2} className="text-[#1a1530]" />
                   </Link>
                 </li>
               );
-            })}
-          </ul>
-        </div>
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-14 w-[62px] flex-col items-center justify-center gap-[3px] text-[10px] leading-3 font-bold ${active ? "text-white" : "text-[#9c94bf]"}`}
+                >
+                  <Icon aria-hidden size={22} strokeWidth={2} />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
     </div>
   );

@@ -18,9 +18,12 @@
  */
 :root {
   color-scheme: light;
-  --e1: 0 2px 0 var(--color-line);
-  --e2-lip: var(--color-line-strong);
-  --e2: 0 3px 0 var(--e2-lip);
+  --e1: 0 1px 2px rgba(26, 21, 48, 0.04);
+  --e2-lip: transparent;
+  --e2: 0 6px 20px rgba(26, 21, 48, 0.08);
+  --bg-gradient: linear-gradient(170deg, #ece6ff 0%, #fbeaf2 40%, #fff1e6 75%, #f1eeff 100%);
+  --night-gradient: radial-gradient(circle at 50% 38%, #2e2560 0%, #1a1530 55%, #120e24 100%);
+  --orb: radial-gradient(circle at 35% 30%, #fff, #c9b9fa 45%, #8fe0a8 100%);
   /* Illustration palette (APP-DESIGN §4.3): day. */
   --scene-sky: transparent;
   --scene-disc: #fce3d0;
@@ -35,40 +38,53 @@
  * `static`: every token is emitted, so aliases below always resolve.
  */
 @theme static {
-  /* Surfaces & text */
-  --color-bg: #f3f6fb;
-  --color-surface: #ffffff;
-  --color-surface-2: #e9eef7;
-  --color-surface-3: #dce3ef;
-  --color-ink: #1b2540;
-  --color-ink-2: #3a4560;
-  --color-muted: #566079;
-  --color-line: #dce3ef;
-  --color-line-strong: #c5cfe0;
-  /* Action (blue = «act») */
-  --color-accent: #2f4fb0;
-  --color-accent-deep: #22397f;
+  /* Surfaces & text — variant A «Мягкий» (DESIGN-HANDOFF.md). */
+  --color-bg: #f7eef5;
+  --color-surface: rgba(255, 255, 255, 0.72);
+  --color-surface-solid: #ffffff;
+  --color-surface-2: #efeaf8;
+  --color-surface-3: #e3dcf3;
+  --color-glass-border: rgba(255, 255, 255, 0.95);
+  --color-chip: rgba(255, 255, 255, 0.82);
+  --color-btn-2: rgba(255, 255, 255, 0.78);
+  --color-ink: #1a1530;
+  --color-ink-2: #3a3456;
+  --color-muted: #5e5878;
+  --color-on-ink: #ffffff;
+  --color-line: #ece8f6;
+  --color-line-strong: #dcd4ee;
+  /* Action: ink pill; accent text is violet */
+  --color-accent: #1a1530;
+  --color-accent-deep: #120e24;
   --color-on-accent: #ffffff;
-  --color-accent-text: #2f4fb0;
-  --color-soft: #e4eaf8;
-  /* Growth (green = «mine / chosen») */
-  --color-leaf: #4fa36a;
-  --color-leaf-strong: #3a8a55;
-  --color-leaf-deep: #2a6e45;
-  --color-steppe: #e2f0df;
-  /* Apricot: sun, flowers, «help» fills — never a state */
-  --color-apricot: #ee8a4d;
-  --color-apricot-soft: #fce3d0;
+  --color-accent-text: #5b4bc4;
+  --color-soft: #e9e2ff;
+  /* Growth */
+  --color-leaf: #7fd99a;
+  --color-leaf-strong: #2f9e5b;
+  --color-leaf-deep: #1e6b3d;
+  --color-steppe: #ddf5e5;
+  /* Warm */
+  --color-apricot: #f59e6b;
+  --color-apricot-soft: #ffe3d3;
   --color-apricot-ink: #9a4614;
+  /* Tints t1…t5 */
+  --color-t1: #e9e2ff;
+  --color-t2: #ddf5e5;
+  --color-t3: #ffe3d3;
+  --color-t4: #ffe3ec;
+  --color-t5: #e1eeff;
+  /* Dark card on light screens (and night screens) */
+  --color-dark: #1a1530;
+  --color-dark-muted: #cfc7ee;
+  --color-dark-accent: #b9a8f5;
   /* Feedback */
   --color-danger: #b42318;
   --color-danger-soft: #fdecec;
-  --color-focus-ring: #2f4fb0;
-  --color-scrim: rgba(27, 37, 64, 0.32);
-  /* Segmented selected pill (surface-1 in light, surface-3 in dark) */
+  --color-focus-ring: #5b4bc4;
+  --color-scrim: rgba(26, 21, 48, 0.36);
   --color-seg-on: #ffffff;
-  /* Illustration disc behind Өскін in cards (peach by day, apricot moon at night) */
-  --color-disc: var(--scene-disc);
+  --color-disc: var(--color-t1);
 
   /* Legacy names kept for existing screens → mapped onto the palette above. */
   --color-surface-1: var(--color-surface);
@@ -102,13 +118,13 @@
   --color-water: #3aa8f0;
 
   /* «Night» screens (.night): always dark, independent of the theme. */
-  --color-night: #1b2540;
-  --color-night-2: #2a3557;
-  --color-night-lip: #111a2e;
-  --color-night-ink: #f3f6fb;
-  --color-night-muted: #b9c3da;
-  --color-link-night: #9db2ff;
-  --color-glow: #4d7dff;
+  --color-night: #1a1530;
+  --color-night-2: #2e2560;
+  --color-night-lip: #120e24;
+  --color-night-ink: #ffffff;
+  --color-night-muted: #cfc7ee;
+  --color-link-night: #c9b9fa;
+  --color-glow: #c9b9fa;
 
   /* Sphere colors: base / tint / ink — only in icon squares, rings and charts. */
   --color-s-sleep: #6366f1;
@@ -133,16 +149,16 @@
   --color-s-rest-tint: #fff6dc;
   --color-s-rest-ink: #7a5200;
 
-  --font-sans: var(--font-onest), system-ui, sans-serif;
-  --font-display: var(--font-unbounded), var(--font-onest), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-display: var(--font-manrope), system-ui, sans-serif;
 
   /* Radii (§2.2). Tailwind's own rounded-sm/md stay untouched. */
   --radius-tag: 10px;
   --radius-field: 14px;
-  --radius-btn: 18px;
+  --radius-btn: 999px;
   --radius-card: 24px;
   --radius-card-lg: 24px;
-  --radius-feature: 28px;
+  --radius-feature: 24px;
   --radius-sheet: 32px;
 
   /* No soft blurry shadows: depth is a hard lip (see .e1 / .e2 / .lip). */
@@ -196,13 +212,13 @@
   }
 }
 
-/* Type scale (§3): six styles. Unbounded only for `display` and `stat`. */
+/* Type scale: Manrope; headings 800 with −0.04em (DESIGN-HANDOFF). */
 @utility type-display {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 30px;
   line-height: 32px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   text-wrap: balance;
   hyphens: manual;
 }
@@ -211,7 +227,7 @@
   font-size: 44px;
   line-height: 44px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 @utility type-stat-s {
@@ -219,14 +235,14 @@
   font-size: 28px;
   line-height: 32px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 @utility type-title {
   font-family: var(--font-sans);
   font-size: 20px;
   line-height: 26px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.01em;
   text-wrap: balance;
   hyphens: manual;
@@ -243,8 +259,8 @@
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 22px;
-  font-weight: 600;
-  letter-spacing: 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 @utility type-caption {
   font-family: var(--font-sans);
@@ -263,17 +279,17 @@
 /* At most one per screen: the date on «Сегодня», the line above a moment title. */
 @utility type-label-caps {
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 @utility type-button {
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 22px;
-  font-weight: 600;
+  font-weight: 800;
 }
 /* The only 12 px text: short fixed badges («Ответ AI», «демо-данные»). */
 @utility type-badge {
@@ -297,6 +313,8 @@
   }
   body {
     @apply bg-bg text-ink font-sans antialiased;
+    background: var(--bg-gradient) fixed;
+    min-height: 100dvh;
     letter-spacing: 0;
   }
   :focus-visible {
@@ -306,16 +324,27 @@
 }
 
 @layer components {
-  .card {
-    @apply bg-surface rounded-card;
+  .card,
+  .glass {
+    @apply bg-surface rounded-card border border-glass-border;
     box-shadow: var(--e1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  /* Dark card on a light screen (Минутка, today strip). */
+  .card-dark {
+    @apply rounded-card bg-dark text-white;
+  }
+  .orb {
+    border-radius: 9999px;
+    background: var(--orb);
   }
   /* Legacy Unbounded heading; new screens use `type-display`. */
   .title {
-    @apply font-display font-bold leading-[1.12] tracking-[-0.02em] text-ink;
+    @apply font-display font-extrabold leading-[1.05] tracking-[-0.04em] text-ink;
   }
   .eyebrow {
-    @apply text-[15px] font-semibold tracking-normal text-muted;
+    @apply text-[11px] leading-[14px] font-extrabold tracking-[0.08em] uppercase text-accent-text;
   }
   /* Big numbers: Unbounded 800, tabular. */
   .stat {
@@ -323,6 +352,7 @@
   }
   .night {
     @apply bg-night text-night-ink;
+    background: var(--night-gradient);
     --scene-sky: transparent;
     --scene-disc: #ee8a4d;
     --scene-lines: rgba(15, 22, 38, 0.55);
@@ -332,42 +362,36 @@
   }
   /* Grouped list: surface card, hairline dividers. */
   .group-list {
-    @apply divide-y divide-line overflow-hidden rounded-card bg-surface;
+    @apply divide-y divide-line overflow-hidden rounded-card bg-surface border border-glass-border;
     box-shadow: var(--e1);
   }
   .pressable {
     @apply transition-transform duration-150 active:scale-[0.97];
   }
 
-  /* Buttons (§5.1): flat fill + hard lip. Press = sink 2px, lip 4→2. */
+  /* Buttons: pills (DESIGN-HANDOFF «Мягкий»). Press = slight scale. */
   .btn {
-    --lip: 4px;
-    --lip-c: transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 56px;
-    padding: 0 20px;
-    border-radius: var(--radius-btn);
+    min-height: 52px;
+    padding: 0 22px;
+    border-radius: 9999px;
     font-family: var(--font-sans);
-    font-size: 17px;
+    font-size: 16px;
     line-height: 22px;
-    font-weight: 600;
+    font-weight: 800;
     text-align: center;
     cursor: pointer;
     user-select: none;
-    box-shadow: 0 var(--lip) 0 var(--lip-c);
     transition:
       transform 140ms var(--ease-spring),
-      box-shadow 140ms var(--ease-spring),
       opacity 120ms linear;
   }
   .btn:active:not(:disabled, [aria-disabled="true"]) {
-    --lip: 2px;
-    transform: translateY(2px);
+    transform: scale(0.97);
     transition-duration: 80ms;
-    transition-timing-function: linear;
   }
   .btn > svg {
     width: 20px;
@@ -377,43 +401,38 @@
   .btn-primary {
     background: var(--color-accent);
     color: var(--color-on-accent);
-    --lip-c: var(--color-accent-deep);
   }
   .btn-secondary {
-    --lip: 3px;
-    background: var(--color-soft);
-    color: var(--color-accent-text);
-    --lip-c: var(--e2-lip);
+    background: var(--color-btn-2);
+    color: var(--color-ink);
   }
   .btn-danger {
-    --lip: 3px;
     background: var(--color-danger-soft);
     color: var(--color-danger);
-    --lip-c: var(--color-line-strong);
   }
   /* Secondary on night screens (Тихий заход идёт). */
   .btn-night {
-    --lip: 3px;
-    background: var(--color-night-2);
+    background: rgba(255, 255, 255, 0.1);
     color: var(--color-night-ink);
-    --lip-c: var(--color-night-lip);
+  }
+  /* Primary on night screens and dark cards: white pill. */
+  .btn-light {
+    background: #ffffff;
+    color: #1a1530;
   }
   .btn-ghost {
     min-height: 44px;
     padding: 0 12px;
     background: transparent;
     color: var(--color-accent-text);
-    box-shadow: none;
   }
   .btn-ghost:active:not(:disabled) {
     opacity: 0.6;
     transform: none;
   }
   .btn-compact {
-    --lip: 3px;
     min-height: 44px;
     padding: 0 16px;
-    border-radius: var(--radius-field);
     font-size: 15px;
     line-height: 20px;
   }
@@ -422,7 +441,6 @@
   .btn-danger:is(:disabled, [aria-disabled="true"]) {
     background: var(--color-surface-2);
     color: var(--color-muted);
-    box-shadow: none;
     cursor: not-allowed;
   }
   .btn-ghost:is(:disabled, [aria-disabled="true"]) {
@@ -435,48 +453,38 @@
    * Selected = green «I chose this» (steppe + 2px leaf-strong + lip), never orange.
    */
   .choice {
-    --lip-c: var(--e2-lip);
-    background: var(--color-surface);
+    background: var(--color-chip);
     color: var(--color-ink);
-    box-shadow:
-      inset 0 0 0 1.5px var(--color-line),
-      0 3px 0 var(--lip-c);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--color-glass-border);
     cursor: pointer;
     transition:
       transform 140ms var(--ease-spring),
-      box-shadow 140ms var(--ease-spring),
-      background-color 120ms linear;
+      background-color 120ms linear,
+      color 120ms linear;
   }
   .choice:active {
-    transform: translateY(2px);
-    box-shadow:
-      inset 0 0 0 1.5px var(--color-line),
-      0 1px 0 var(--lip-c);
+    transform: scale(0.97);
     transition-duration: 80ms;
   }
   .choice:has(input:focus-visible) {
     outline: 3px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
+  /* Selected = ink pill with light text. */
   .choice:is([aria-checked="true"], [aria-pressed="true"], :has(input:checked)) {
-    --lip-c: var(--color-leaf-strong);
-    background: var(--color-steppe);
-    color: var(--color-leaf-deep);
-    font-weight: 600;
-    box-shadow:
-      inset 0 0 0 2px var(--color-leaf-strong),
-      0 3px 0 var(--lip-c);
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    box-shadow: none;
     animation: choice-pop 200ms var(--ease-spring);
   }
   .answer {
-    box-shadow:
-      inset 0 0 0 1.5px var(--color-line-strong),
-      0 3px 0 transparent;
+    box-shadow: inset 0 0 0 1px var(--color-glass-border);
   }
 
   /* List with inset hairlines (§5.2): 68 px under row text, 16 px for icon-less rows. */
   .list {
-    @apply overflow-hidden rounded-card bg-surface;
+    @apply overflow-hidden rounded-card bg-surface border border-glass-border;
     box-shadow: var(--e1);
   }
   .list > li {
@@ -554,31 +562,42 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-bg: #0f1626;
-    --color-surface: #18213a;
-    --color-surface-2: #212b47;
-    --color-surface-3: #2a3555;
-    --color-ink: #f3f6fb;
-    --color-ink-2: #d3daea;
-    --color-muted: #a3afcb;
-    --color-line: #2a3555;
-    --color-line-strong: #3a4666;
-    --color-accent: #4466d6;
-    --color-accent-deep: #2a3f94;
-    --color-on-accent: #ffffff;
-    --color-accent-text: #9db2ff;
-    --color-soft: #1b2650;
-    --color-leaf: #5dbb7a;
-    --color-leaf-strong: #5dbb7a;
-    --color-leaf-deep: #8fd3a0;
-    --color-steppe: #15291f;
-    --color-apricot-soft: #33231b;
-    --color-apricot-ink: #ffb98a;
+    --color-bg: #120e24;
+    --color-surface: rgba(46, 37, 96, 0.55);
+    --color-surface-solid: #221c45;
+    --color-surface-2: #2a2250;
+    --color-surface-3: #362d66;
+    --color-glass-border: rgba(255, 255, 255, 0.08);
+    --color-chip: rgba(255, 255, 255, 0.1);
+    --color-btn-2: rgba(255, 255, 255, 0.1);
+    --color-ink: #ffffff;
+    --color-ink-2: #e6e1f7;
+    --color-muted: #cfc7ee;
+    --color-on-ink: #1a1530;
+    --color-line: #2e2560;
+    --color-line-strong: #3d3378;
+    --color-accent: #ffffff;
+    --color-accent-deep: #cfc7ee;
+    --color-on-accent: #1a1530;
+    --color-accent-text: #c9b9fa;
+    --color-soft: #2e2560;
+    --color-leaf: #8fe0a8;
+    --color-leaf-strong: #8fe0a8;
+    --color-leaf-deep: #b5eec5;
+    --color-steppe: #173327;
+    --color-apricot-soft: #3a2520;
+    --color-apricot-ink: #ffc09a;
+    --color-t1: #2e2560;
+    --color-t2: #173327;
+    --color-t3: #3a2520;
+    --color-t4: #3a1c2c;
+    --color-t5: #1c2a4a;
+    --color-dark: #2e2560;
     --color-danger: #ff8a80;
     --color-danger-soft: #3a1618;
-    --color-focus-ring: #9db2ff;
+    --color-focus-ring: #c9b9fa;
     --color-scrim: rgba(0, 0, 0, 0.56);
-    --color-seg-on: #2a3555;
+    --color-seg-on: #362d66;
     --color-s-sleep-tint: #23234a;
     --color-s-sleep-ink: #a5a7ff;
     --color-s-food-tint: #3a2410;
@@ -593,8 +612,9 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
     --color-s-work-ink: #8fb0ff;
     --color-s-rest-tint: #332608;
     --color-s-rest-ink: #ffd36b;
-    --e1: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    --e2-lip: #0a1020;
+    --e1: none;
+    --e2-lip: transparent;
+    --bg-gradient: linear-gradient(170deg, #1a1530 0%, #120e24 100%);
     --scene-sky: transparent;
     --scene-disc: #ee8a4d;
     --scene-lines: rgba(15, 22, 38, 0.55);
@@ -605,31 +625,42 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0f1626;
-  --color-surface: #18213a;
-  --color-surface-2: #212b47;
-  --color-surface-3: #2a3555;
-  --color-ink: #f3f6fb;
-  --color-ink-2: #d3daea;
-  --color-muted: #a3afcb;
-  --color-line: #2a3555;
-  --color-line-strong: #3a4666;
-  --color-accent: #4466d6;
-  --color-accent-deep: #2a3f94;
-  --color-on-accent: #ffffff;
-  --color-accent-text: #9db2ff;
-  --color-soft: #1b2650;
-  --color-leaf: #5dbb7a;
-  --color-leaf-strong: #5dbb7a;
-  --color-leaf-deep: #8fd3a0;
-  --color-steppe: #15291f;
-  --color-apricot-soft: #33231b;
-  --color-apricot-ink: #ffb98a;
+  --color-bg: #120e24;
+  --color-surface: rgba(46, 37, 96, 0.55);
+  --color-surface-solid: #221c45;
+  --color-surface-2: #2a2250;
+  --color-surface-3: #362d66;
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-chip: rgba(255, 255, 255, 0.1);
+  --color-btn-2: rgba(255, 255, 255, 0.1);
+  --color-ink: #ffffff;
+  --color-ink-2: #e6e1f7;
+  --color-muted: #cfc7ee;
+  --color-on-ink: #1a1530;
+  --color-line: #2e2560;
+  --color-line-strong: #3d3378;
+  --color-accent: #ffffff;
+  --color-accent-deep: #cfc7ee;
+  --color-on-accent: #1a1530;
+  --color-accent-text: #c9b9fa;
+  --color-soft: #2e2560;
+  --color-leaf: #8fe0a8;
+  --color-leaf-strong: #8fe0a8;
+  --color-leaf-deep: #b5eec5;
+  --color-steppe: #173327;
+  --color-apricot-soft: #3a2520;
+  --color-apricot-ink: #ffc09a;
+  --color-t1: #2e2560;
+  --color-t2: #173327;
+  --color-t3: #3a2520;
+  --color-t4: #3a1c2c;
+  --color-t5: #1c2a4a;
+  --color-dark: #2e2560;
   --color-danger: #ff8a80;
   --color-danger-soft: #3a1618;
-  --color-focus-ring: #9db2ff;
+  --color-focus-ring: #c9b9fa;
   --color-scrim: rgba(0, 0, 0, 0.56);
-  --color-seg-on: #2a3555;
+  --color-seg-on: #362d66;
   --color-s-sleep-tint: #23234a;
   --color-s-sleep-ink: #a5a7ff;
   --color-s-food-tint: #3a2410;
@@ -644,8 +675,9 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
   --color-s-work-ink: #8fb0ff;
   --color-s-rest-tint: #332608;
   --color-s-rest-ink: #ffd36b;
-  --e1: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --e2-lip: #0a1020;
+  --e1: none;
+  --e2-lip: transparent;
+  --bg-gradient: linear-gradient(170deg, #1a1530 0%, #120e24 100%);
   --scene-sky: transparent;
   --scene-disc: #ee8a4d;
   --scene-lines: rgba(15, 22, 38, 0.55);
