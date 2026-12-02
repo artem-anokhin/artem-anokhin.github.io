@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+/* `dark:` follows the chosen theme: system by default, or data-theme on <html>. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  --scene-sky: #f3f6fb;
+  --scene-disc: #fce3d0;
+  --scene-lines: #ffffff;
+  --scene-hill-1: #cbe3c6;
+  --scene-hill-2: #b3d9af;
+  --scene-stars: 0;
+}
+
 /* Design tokens — «Степной сад». Accent blue is the single interactive tint. */
 @theme {
   --color-navy: #2f4fb0;
@@ -205,9 +226,9 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
   display: none;
 }
 
-/* Dark appearance — follows the system setting (night palette). */
+/* Dark appearance: «ночная степь». Follows the system unless the user picked a theme (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --color-bg: #111a2e;
     --color-surface: #1d2640;
@@ -249,7 +270,62 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
     --color-s-work-ink: #8fb0ff;
     --color-s-rest-tint: #332608;
     --color-s-rest-ink: #ffd36b;
+    --scene-sky: #111a2e;
+    --scene-disc: #ee8a4d;
+    --scene-lines: rgba(17, 26, 46, 0.55);
+    --scene-hill-1: #244a35;
+    --scene-hill-2: #1e3b2b;
+    --scene-stars: 0.8;
   }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #111a2e;
+  --color-surface: #1d2640;
+  --color-card: #1d2640;
+  --color-line: #2e3a59;
+  --color-leaf-deep: #8fd3a0;
+  --color-steppe: #1f3328;
+  --color-apricot-soft: #3a2a22;
+  --color-ink: #ffffff;
+  --color-muted: #b9c3da;
+  --color-soft: #1a2547;
+  --color-link: #7ea2ff;
+  --color-fill: #26304d;
+  --color-fill-strong: #3a4666;
+  --color-pressed: #26304d;
+  --color-chevron: #5e6a88;
+  --color-chrome: #151e33;
+  --color-seg: #26304d;
+  --color-seg-on: #3a4666;
+  --color-soft-hover: #22306a;
+  --color-danger: #ff6961;
+  --color-danger-tint: #3a1414;
+  --color-accent-weak: #2a3f80;
+  --color-garden: #10241a;
+  --color-tab-off: #b9c3da;
+  --color-sand: #111a2e;
+  --color-sand-ink: #b9c3da;
+  --color-s-sleep-tint: #23234a;
+  --color-s-sleep-ink: #a5a7ff;
+  --color-s-food-tint: #3a2410;
+  --color-s-food-ink: #ffb77a;
+  --color-s-caffeine-tint: #0d2e33;
+  --color-s-caffeine-ink: #6fd6e6;
+  --color-s-mind-tint: #3a1626;
+  --color-s-mind-ink: #ff9cc2;
+  --color-s-activity-tint: #12301b;
+  --color-s-activity-ink: #7fdc93;
+  --color-s-work-tint: #1a2547;
+  --color-s-work-ink: #8fb0ff;
+  --color-s-rest-tint: #332608;
+  --color-s-rest-ink: #ffd36b;
+  --scene-sky: #111a2e;
+  --scene-disc: #ee8a4d;
+  --scene-lines: rgba(17, 26, 46, 0.55);
+  --scene-hill-1: #244a35;
+  --scene-hill-2: #1e3b2b;
+  --scene-stars: 0.8;
 }
 
 /* Өскін motion: breathe, blink, slow shanyrak spin. Still frame is the finished look. */

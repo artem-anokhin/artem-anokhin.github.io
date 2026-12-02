@@ -223,7 +223,7 @@ function Flowers() {
 }
 
 function Hill() {
-  return <path d="M8 214 Q100 170 192 214 Z" fill="#CBE3C6" />;
+  return <path d="M8 214 Q100 170 192 214 Z" style={{ fill: "var(--scene-hill-1, #CBE3C6)" }} />;
 }
 
 function Trunk() {
@@ -361,7 +361,7 @@ export function OskinHead({ mood = "calm", size = 48, title, className }: { mood
 /** Shanyrak (yurt crown) — the brand motif. Drawn centred at 0,0 with R≈100. */
 export function ShanyrakPaths({ color = "#fff" }: { color?: string }) {
   return (
-    <g fill="none" stroke={color} strokeLinecap="round">
+    <g fill="none" style={{ stroke: color }} strokeLinecap="round">
       <circle r={96} strokeWidth={8} />
       <circle r={62} strokeWidth={5} />
       <path strokeWidth={4} d="M-22 -58 Q-30 0 -22 58 M0 -62 V62 M22 -58 Q30 0 22 58 M-58 -22 Q0 -30 58 -22 M-62 0 H62 M-58 22 Q0 30 58 22" />
@@ -418,14 +418,16 @@ export function DawnScene({
   className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
-  const disc = night ? APRICOT : "#FCE3D0";
-  const lines = night ? "rgba(27,37,64,.5)" : "#FFFFFF";
-  const hill1 = night ? "#244A35" : "#CBE3C6";
-  const hill2 = night ? "#1E3B2B" : "#B3D9AF";
+  // Colours follow the app theme (CSS vars in globals.css); `night` forces the night palette.
+  const disc = night ? APRICOT : "var(--scene-disc)";
+  const lines = night ? "rgba(27,37,64,.5)" : "var(--scene-lines)";
+  const hill1 = night ? "#244A35" : "var(--scene-hill-1)";
+  const hill2 = night ? "#1E3B2B" : "var(--scene-hill-2)";
+  const stars = night ? 0.75 : "var(--scene-stars)";
   return (
     <svg viewBox="0 0 360 220" width="100%" height={height} preserveAspectRatio="xMidYMax slice" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      {night && (
-        <g fill="#F3F6FB" opacity={0.75}>
+      {(
+        <g fill="#F3F6FB" style={{ opacity: stars }}>
           <circle cx={40} cy={30} r={1.6} />
           <circle cx={120} cy={18} r={1.3} />
           <circle cx={300} cy={26} r={1.7} />
@@ -434,13 +436,13 @@ export function DawnScene({
         </g>
       )}
       <g transform={`translate(${stage <= 1 ? 182 : 250} 150) scale(${stage <= 1 ? 0.7 : 0.95})`}>
-        <circle r={100} fill={disc} />
+        <circle r={100} style={{ fill: disc }} />
         <g className={animated ? "oskin-spin" : undefined}>
           <ShanyrakPaths color={lines} />
         </g>
       </g>
-      <path d="M0 150 Q180 118 360 142 V220 H0Z" fill={hill1} />
-      <path d="M0 192 Q200 170 360 186 V220 H0Z" fill={hill2} />
+      <path d="M0 150 Q180 118 360 142 V220 H0Z" style={{ fill: hill1 }} />
+      <path d="M0 192 Q200 170 360 186 V220 H0Z" style={{ fill: hill2 }} />
       {grain && (
         <defs>
           <filter id={`dg-${uid}`} x="0" y="0" width="100%" height="100%">

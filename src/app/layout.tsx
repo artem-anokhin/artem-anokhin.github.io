@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Onest, Unbounded } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { THEME_BOOT } from "@/lib/theme";
 import "./globals.css";
 
 const onest = Onest({ subsets: ["latin", "cyrillic", "cyrillic-ext"], variable: "--font-onest" });
@@ -46,11 +47,13 @@ const CSP = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${onest.variable} ${unbounded.variable}`}>
+    <html lang="ru" className={`${onest.variable} ${unbounded.variable}`} suppressHydrationWarning>
       <head>
         {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
         {/* Invite links carry a start time: never send page URLs to other sites. */}
         <meta name="referrer" content="no-referrer" />
+        {/* Apply the saved light/dark choice before paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         {/* GitHub Pages can't send frame-ancestors, so refuse to run inside other sites' frames
             (clickjacking). Telegram web is allowed for the future Mini App. */}
         <script

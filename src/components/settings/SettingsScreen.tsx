@@ -7,6 +7,7 @@ import { HELP_LINES } from "@/lib/crisis";
 import { ReminderCard } from "./ReminderCard";
 import { FocusGoalCard } from "./FocusGoalCard";
 import { InstallRow } from "./InstallRow";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { GardenToggle } from "./GardenToggle";
 import { groupBox, groupFooter, groupTitle } from "./style";
 import { db } from "@/lib/db";
@@ -175,6 +176,8 @@ export function SettingsScreen() {
           </p>
         </div>
       </Group>
+
+      <ThemeSwitch />
 
       <GardenToggle />
 
