@@ -1,0 +1,9 @@
+# Never upload local secrets or local-only settings
+ai-proxy/.dev.vars
+.env*
+!.env.example
+node_modules
+.next
+out
+test-results
+playwright-report
