@@ -1,6 +1,6 @@
 import { CircleCheck, Pencil } from "lucide-react";
 import { CrisisCard } from "@/components/CrisisCard";
-import { btnSecondary } from "@/components/ui/controls";
+import { Button } from "@/components/ui/kit";
 import {
   ACTIVITY_OPTIONS,
   FOOD_OPTIONS,
@@ -47,27 +47,27 @@ export function CheckInSummary({
 }) {
   return (
     <div className="space-y-4">
-      <section className="card p-5 md:p-6" aria-labelledby="done-title">
-        <div className="mb-4 flex items-center gap-2">
-          <CircleCheck aria-hidden className="text-leaf" size={26} />
-          <h2 id="done-title" className="font-display text-xl font-extrabold text-link">
+      <section className="rounded-card bg-surface p-5 e1" aria-labelledby="done-title">
+        <div className="mb-3 flex items-center gap-2">
+          <CircleCheck aria-hidden className="text-leaf-deep" size={24} />
+          <h2 id="done-title" className="type-title text-ink">
             Сегодня отмечено
           </h2>
         </div>
         <dl className="divide-y divide-line">
           {summaryRows(data, mode).map(([k, v]) => (
             <div key={k} className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
-              <dt className="text-sm text-muted">{k}</dt>
-              <dd className="font-medium text-ink sm:text-right">{v}</dd>
+              <dt className="type-caption text-muted">{k}</dt>
+              <dd className="type-body font-medium text-ink sm:text-right">{v}</dd>
             </div>
           ))}
         </dl>
         {data.note && (
-          <p className="mt-4 rounded-2xl bg-soft p-4 text-sm whitespace-pre-wrap text-ink">{data.note}</p>
+          <p className="mt-4 rounded-field bg-surface-2 p-4 type-caption whitespace-pre-wrap text-ink">{data.note}</p>
         )}
-        <button type="button" className={`${btnSecondary} mt-5 w-full gap-2`} onClick={onEdit}>
-          <Pencil aria-hidden size={18} /> Изменить
-        </button>
+        <Button variant="secondary" full icon={Pencil} className="mt-5" onClick={onEdit}>
+          Изменить
+        </Button>
       </section>
       {hasCrisisWording(`${data.note} ${data.activity.note} ${customText(data)}`) && <CrisisCard />}
     </div>

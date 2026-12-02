@@ -6,7 +6,7 @@ import type { Note } from "@/lib/db";
 import { NOTE_MAX, deleteNote, listNotes, saveNote } from "@/lib/notes";
 import { hasCrisisWording } from "@/lib/crisis";
 import { CrisisCard } from "@/components/CrisisCard";
-import { btnPrimary } from "@/components/ui/controls";
+import { Button, List, Sheet } from "@/components/ui/kit";
 
 const whenFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -36,14 +36,14 @@ export function NotesScreen() {
     load();
   }
 
-  if (notes === null) return <div aria-busy="true" className="h-48 animate-pulse rounded-[24px] bg-soft" />;
+  if (notes === null) return <div aria-busy="true" className="h-48 animate-pulse rounded-card bg-surface-2" />;
   const q = query.trim().toLowerCase();
   const shown = q ? notes.filter((n) => n.text.toLowerCase().includes(q)) : notes;
   const crisis = hasCrisisWording(text) || notes.slice(0, 5).some((n) => hasCrisisWording(n.text));
 
   return (
-    <div className="space-y-5">
-      <form onSubmit={onSave} className="rounded-[24px] bg-soft p-4" aria-label={editing ? "Изменить заметку" : "Новая заметка"}>
+    <div className="space-y-4">
+      <form onSubmit={onSave} className="rounded-card bg-surface p-5 e1" aria-label={editing ? "Изменить заметку" : "Новая заметка"}>
         <label htmlFor="note" className="sr-only">
           Текст заметки
         </label>
@@ -54,10 +54,10 @@ export function NotesScreen() {
           onChange={(e) => setText(e.target.value)}
           rows={4}
           placeholder="Что на уме? Идея, вывод дня, что получилось…"
-          className="w-full resize-y rounded-[18px] border border-line bg-surface p-3 text-[17px] text-ink placeholder:text-muted"
+          className="block w-full resize-y rounded-field bg-surface-2 px-4 py-3 type-body text-ink placeholder:text-muted focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-accent)] focus:outline-none"
         />
-        <div className="mt-2 flex items-center gap-3">
-          <span className="flex-1 text-[13px] text-muted tabular-nums">
+        <div className="mt-3 flex items-center gap-2">
+          <span className="flex-1 type-caption text-muted tabular-nums">
             {text.length}/{NOTE_MAX}
           </span>
           {editing !== null && (
@@ -67,17 +67,17 @@ export function NotesScreen() {
                 setEditing(null);
                 setText("");
               }}
-              className="min-h-11 px-3 text-[15px] text-link"
+              className="btn btn-ghost px-3"
             >
               Отмена
             </button>
           )}
-          <button type="submit" disabled={!text.trim()} className={`${btnPrimary} px-6 disabled:opacity-50`}>
+          <Button type="submit" size="compact" disabled={!text.trim()} className="px-5">
             {editing !== null ? "Сохранить" : "Добавить"}
-          </button>
+          </Button>
         </div>
         {error && (
-          <p role="alert" className="mt-2 text-[15px] text-danger">
+          <p role="alert" className="mt-2 type-caption text-danger">
             Не получилось сохранить. Попробуй ещё раз.
           </p>
         )}
@@ -96,43 +96,20 @@ export function NotesScreen() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Поиск"
-            className="min-h-11 w-full rounded-full border border-line bg-surface px-4 text-[17px] text-ink placeholder:text-muted"
+            className="h-11 w-full rounded-full bg-surface-2 px-4 type-body text-ink placeholder:text-muted focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-accent)] focus:outline-none"
           />
         </div>
       )}
 
       {notes.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">Здесь появятся твои заметки.</p>
+        <p className="px-1 py-4 text-center type-body text-muted">Здесь появятся твои заметки.</p>
       ) : (
-        <ul className="space-y-2" aria-label="Заметки">
+        <List aria-label="Заметки" inset="none">
           {shown.map((n) => (
-            <li key={n.id} className="flex items-start gap-2 rounded-[22px] border border-line bg-surface py-3 pr-1 pl-4">
-              <div className="min-w-0 flex-1">
-                <p className="text-[17px] break-words whitespace-pre-wrap text-ink">{n.text}</p>
-                <p className="mt-1 text-[13px] text-muted">{whenFmt.format(n.updatedAt)}</p>
-                {confirmId === n.id && (
-                  <div role="group" aria-label="Удалить заметку?" className="mt-2 flex items-center gap-2 rounded-[18px] bg-danger-tint p-2 pl-3">
-                    <span className="flex-1 text-[15px] text-ink">Удалить заметку?</span>
-                    <button type="button" onClick={() => setConfirmId(null)} className="min-h-11 px-3 text-[15px] text-link">
-                      Нет
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await deleteNote(n.id!).catch(() => {});
-                        if (editing === n.id) {
-                          setEditing(null);
-                          setText("");
-                        }
-                        setConfirmId(null);
-                        load();
-                      }}
-                      className="min-h-11 px-3 text-[15px] font-semibold text-danger"
-                    >
-                      Удалить
-                    </button>
-                  </div>
-                )}
+            <li key={n.id} className="flex items-start gap-1 py-3 pr-2 pl-4">
+              <div className="min-w-0 flex-1 pt-1">
+                <p className="type-body break-words whitespace-pre-wrap text-ink">{n.text}</p>
+                <p className="mt-1 type-caption text-muted">{whenFmt.format(n.updatedAt)}</p>
               </div>
               <button
                 type="button"
@@ -142,26 +119,58 @@ export function NotesScreen() {
                   setText(n.text);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="grid size-11 shrink-0 place-items-center text-muted"
+                className="grid size-11 shrink-0 place-items-center rounded-full text-muted active:bg-surface-3"
               >
-                <Pencil aria-hidden size={18} />
+                <Pencil aria-hidden size={20} />
               </button>
               <button
                 type="button"
                 aria-label="Удалить заметку"
                 onClick={() => setConfirmId(n.id!)}
-                className="grid size-11 shrink-0 place-items-center text-muted"
+                className="grid size-11 shrink-0 place-items-center rounded-full text-muted active:bg-surface-3"
               >
-                <Trash2 aria-hidden size={18} />
+                <Trash2 aria-hidden size={20} />
               </button>
             </li>
           ))}
-          {shown.length === 0 && <li className="px-1 py-3 text-[15px] text-muted">Ничего не найдено</li>}
-        </ul>
+          {shown.length === 0 && <li className="px-4 py-4 type-body text-muted">Ничего не найдено</li>}
+        </List>
       )}
 
-      <p className="flex items-start gap-2 px-1 text-[13px] text-muted">
-        <Lock aria-hidden size={14} className="mt-0.5 shrink-0" />
+      <Sheet
+        open={confirmId !== null}
+        onClose={() => setConfirmId(null)}
+        title="Удалить заметку?"
+        actions={
+          <>
+            <Button
+              variant="danger"
+              full
+              onClick={async () => {
+                const id = confirmId;
+                if (id === null) return;
+                await deleteNote(id).catch(() => {});
+                if (editing === id) {
+                  setEditing(null);
+                  setText("");
+                }
+                setConfirmId(null);
+                load();
+              }}
+            >
+              Удалить
+            </Button>
+            <Button variant="ghost" full onClick={() => setConfirmId(null)}>
+              Нет
+            </Button>
+          </>
+        }
+      >
+        <p>Её нельзя будет вернуть.</p>
+      </Sheet>
+
+      <p className="flex items-start gap-2 px-1 type-caption text-muted">
+        <Lock aria-hidden size={16} className="mt-0.5 shrink-0" />
         Заметки хранятся только на этом устройстве. Они попадают в «Экспорт данных» (файл не зашифрован) и удаляются кнопкой «Удалить все данные».
       </p>
     </div>

@@ -7,7 +7,7 @@ export const metadata = { title: "Заметки · FocusAI" };
 export default function Page() {
   return (
     <>
-      <PageHeader title="Заметки" lead="Мысли, идеи, что получилось за день. Видишь только ты." />
+      <PageHeader back="/" title="Заметки" lead="Мысли, идеи, что получилось за день. Видишь только ты." />
       <GoalsTabs current="notes" />
       <NotesScreen />
     </>

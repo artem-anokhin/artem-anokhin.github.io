@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { STROOP_COLORS, nowMs, scoreStroop, stroopTrials, type StroopAnswer, type StroopColor, type StroopSummary, type StroopTrial } from "@/lib/brainTests";
 import { tap } from "@/lib/haptics";
-import { btnNight } from "@/components/ui/controls";
 import { NightShell } from "@/components/tests/common";
 import { OskinHead } from "@/components/brand/Oskin";
-import { LeafProgress } from "./Leaves";
+import { Button, LeafProgress } from "@/components/ui/kit";
 
 export const WARMUP_TRIALS = 8;
 
@@ -45,26 +44,26 @@ export function WarmUp({ onDone, onSkip }: { onDone: (s: StroopSummary | null) =
     return (
       <NightShell>
         <div className="flex min-h-11 items-center justify-between">
-          <p className="text-[13px] font-semibold tracking-[0.06em] text-night-muted uppercase">Разминка · по желанию</p>
-          <button type="button" onClick={onSkip} className="-mr-3 min-h-11 rounded-full px-3 text-[15px] font-semibold text-link-night">
+          <p className="type-label text-night-muted">Разминка · по желанию</p>
+          <button type="button" onClick={onSkip} className="btn btn-ghost -mr-3 text-link-night">
             Пропустить
           </button>
         </div>
         <div className="stagger flex flex-1 flex-col items-center justify-center-safe gap-6 text-center">
           <OskinHead mood="focused" size={72} />
-          <p aria-hidden className="rounded-[28px] bg-night-2 px-7 py-4 text-[44px] font-black tracking-tight" style={{ color: "#409CFF" }}>
+          <p aria-hidden className="rounded-feature bg-night-2 px-7 py-4 text-[40px] leading-[44px] font-black tracking-tight" style={{ color: "#409CFF" }}>
             КРАСНЫЙ
           </p>
           <div>
-            <h1 className="title text-[30px] text-night-ink">Цвет и слово</h1>
-            <p className="mt-2 text-[17px] text-night-muted">
+            <h1 className="type-display text-night-ink">Цвет и слово</h1>
+            <p className="mx-auto mt-3 max-w-[20rem] type-body text-night-muted">
               Нажимайте <b className="text-night-ink">цвет букв</b>, а не слово. Здесь правильно — «Синий». {WARMUP_TRIALS} слов, около 20 секунд.
             </p>
           </div>
         </div>
-        <button type="button" className={`${btnNight} btn-lip w-full rounded-[18px]`} onClick={() => setRunning(true)}>
+        <Button full onClick={() => setRunning(true)}>
           Я готов(а)
-        </button>
+        </Button>
       </NightShell>
     );
   }
@@ -75,8 +74,8 @@ export function WarmUp({ onDone, onSkip }: { onDone: (s: StroopSummary | null) =
   return (
     <NightShell>
       <div className="flex min-h-11 items-center justify-between">
-        <LeafProgress total={trials.length} current={i} night />
-        <span className="text-[15px] text-night-muted tabular-nums">
+        <LeafProgress total={trials.length} done={i} today={i} label={`Слово ${i + 1} из ${trials.length}`} />
+        <span className="type-caption text-night-muted tabular-nums">
           {i + 1} / {trials.length}
         </span>
       </div>
@@ -87,7 +86,7 @@ export function WarmUp({ onDone, onSkip }: { onDone: (s: StroopSummary | null) =
       </div>
       <div className="grid grid-cols-2 gap-3" role="group" aria-label="Цвет букв">
         {STROOP_COLORS.map((c) => (
-          <button key={c.key} type="button" onClick={() => answer(c.key)} className="pressable flex min-h-16 items-center justify-center gap-2 rounded-[22px] bg-night-2 text-[17px] font-semibold text-night-ink">
+          <button key={c.key} type="button" onClick={() => answer(c.key)} className="btn btn-night min-h-16 rounded-field">
             <span aria-hidden className="size-4 rounded-full" style={{ background: c.ink }} />
             {c.label}
           </button>

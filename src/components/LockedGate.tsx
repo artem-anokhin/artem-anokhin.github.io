@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Oskin, type OskinStage } from "@/components/brand/Oskin";
-import { btnPrimary } from "@/components/ui/controls";
+import { ChevronLeft } from "lucide-react";
+import { Bud, LeafProgress, buttonClass } from "@/components/ui/kit";
 import { db, PROFILE_KEY } from "@/lib/db";
-import { FEATURE_HINT, FEATURE_LABEL, branchOf, featureForRoute, loadUnlocks, type FeatureId, type UnlockState } from "@/lib/unlocks";
+import { BRANCHES, FEATURE_HINT, FEATURE_LABEL, branchOf, featureForRoute, loadUnlocks, type FeatureId, type UnlockState } from "@/lib/unlocks";
 import { isActive } from "@/lib/nav";
 import { plural } from "@/lib/plural";
 
@@ -47,32 +47,41 @@ export function LockedGate({ pathname, children }: { pathname: string; children:
   return <BudScreen feature={feature} unlocks={state.unlocks} />;
 }
 
+/** Labels that read as plural in Russian («Мини-тесты распустятся»). */
+const PLURAL: ReadonlySet<FeatureId> = new Set<FeatureId>(["tests", "insights", "habits", "goals", "chapter"]);
+
+/** Direct link to a closed route: the bud sheet content (APP-DESIGN §7.11) as a screen with «Назад». */
 function BudScreen({ feature, unlocks }: { feature: FeatureId; unlocks: UnlockState }) {
-  const left = Math.max(1, branchOf(feature).days - unlocks.daysWithData);
+  const b = branchOf(feature);
+  const days = unlocks.daysWithData;
+  const left = Math.max(1, b.days - days);
+  // Long branches (Цветёт, 30 days) count leaves from the previous branch so the row fits 360 px.
+  const prev = b.days > 14 ? (BRANCHES.filter((x) => x.days < b.days).at(-1)?.days ?? 0) : 0;
+  const total = b.days - prev;
+  const done = Math.min(total, Math.max(0, days - prev));
   return (
-    <section aria-labelledby="bud-title" className="mx-auto flex max-w-md flex-col items-center px-2 py-8 text-center">
-      <div className="relative">
-        <Oskin stage={Math.min(4, unlocks.branch) as OskinStage} mood="calm" size={150} animated />
-        <svg viewBox="0 0 40 52" width="40" className="absolute -right-6 bottom-6" aria-hidden>
-          <path d="M20 50 V30" stroke="#2F7D4F" strokeWidth="3" strokeLinecap="round" />
-          <path d="M20 32 C8 28 8 12 20 3 C32 12 32 28 20 32Z" fill="#E2F0DF" stroke="#4FA36A" strokeWidth="2" strokeDasharray="4 3" />
-        </svg>
+    <section aria-labelledby="bud-title" className="mx-auto flex max-w-md flex-col">
+      <div className="flex h-14 items-center">
+        <button type="button" onClick={() => window.history.back()} className={`${buttonClass("ghost")} -ml-3 gap-1 pl-2`}>
+          <ChevronLeft aria-hidden /> Назад
+        </button>
       </div>
-      <p className="mt-5 text-[13px] font-semibold tracking-[0.07em] text-leaf-deep uppercase">{FEATURE_LABEL[feature]}</p>
-      <h1 id="bud-title" className="mt-1 font-display text-[24px] leading-tight font-bold text-ink">
-        Эта ветка ещё не распустилась
-      </h1>
-      <p className="mt-3 text-[17px] text-ink">{FEATURE_HINT[feature]}</p>
-      <p className="mt-4 inline-flex rounded-full border-[1.5px] border-dashed border-leaf px-4 py-2 text-[15px] font-semibold text-ink">
-        откроется через {left} {plural(left, ["день", "дня", "дней"])} с Минуткой
-      </p>
-      <p className="mt-3 text-[15px] text-muted">Считаются дни с Минуткой, пропуски ничего не отнимают.</p>
-      <div className="mt-8 grid w-full gap-3">
-        <Link href="/" className={btnPrimary}>
-          На сегодня
+      <div className="flex flex-col items-center pt-8 text-center">
+        <Bud size={48} />
+        <p className="mt-6 type-label text-leaf-deep">Ветка «{b.name}»</p>
+        <h1 id="bud-title" className="mt-2 type-title text-balance text-ink">
+          {FEATURE_LABEL[feature]} {PLURAL.has(feature) ? "распустятся" : "распустится"} через {left} {plural(left, ["день", "дня", "дней"])}
+        </h1>
+        <p className="mt-2 max-w-[20rem] type-body text-ink-2">{FEATURE_HINT[feature]}</p>
+        <LeafProgress className="mt-6" total={total} done={done} label={`${done} из ${total} дней с Минуткой до ветки «${b.name}»`} />
+        <p className="mt-3 type-caption text-muted">Считаются дни с Минуткой, пропуски ничего не отнимают.</p>
+      </div>
+      <div className="mt-8 flex flex-col gap-2">
+        <Link href="/checkin/" className={buttonClass("primary", { full: true })}>
+          Сделать Минутку
         </Link>
-        <Link href="/settings/" className="inline-flex min-h-11 items-center justify-center text-[15px] font-semibold text-link underline underline-offset-4">
-          Показать всё
+        <Link href="/settings/" className={buttonClass("ghost", { full: true })}>
+          Открыть всё сразу
         </Link>
       </div>
     </section>

@@ -16,7 +16,6 @@ export function TagPicker({
   custom,
   recent,
   onChange,
-  activeClass,
   fold = 10,
   placeholder = "Своё: например, плавание с братом",
 }: {
@@ -26,7 +25,8 @@ export function TagPicker({
   custom: string[];
   recent: string[];
   onChange: (next: { kinds: string[]; custom: string[] }) => void;
-  activeClass: string;
+  /** @deprecated selected chips use the AnswerChip look; kept for callers. */
+  activeClass?: string;
   fold?: number;
   placeholder?: string;
 }) {
@@ -68,15 +68,13 @@ export function TagPicker({
     if (!custom.some((x) => x.toLowerCase() === c.toLowerCase())) onChange({ kinds, custom: [...custom, c] });
   };
 
-  const chip = (on: boolean) =>
-    `pressable inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-medium transition-colors ${
-      on ? `${activeClass} text-white` : "bg-surface text-ink ring-1 ring-line ring-inset active:bg-pressed"
-    }`;
+  // AnswerChip look (§5.4): selected = steppe + leaf-strong outline («я выбрал»).
+  const chip = (on: boolean) => `choice answer inline-flex h-11 items-center gap-1.5 rounded-full px-4 type-body ${on ? "font-semibold" : "font-medium"}`;
 
   return (
     <fieldset>
-      <legend className="mb-2 text-[15px] font-semibold text-ink">
-        {legend} <span className="font-normal text-muted">можно несколько</span>
+      <legend className="mb-2 type-label text-ink-2">
+        {legend} <span className="font-normal text-muted">· можно несколько</span>
       </legend>
       <div className="flex flex-wrap gap-2">
         {shown.map((t) => {
@@ -98,18 +96,18 @@ export function TagPicker({
           );
         })}
         {hidden > 0 && (
-          <button type="button" onClick={() => setAll(true)} className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] font-semibold text-link">
+          <button type="button" onClick={() => setAll(true)} className="inline-flex h-11 items-center rounded-full px-3 text-[15px] font-semibold text-accent-text">
             Ещё {hidden}
           </button>
         )}
         {!adding && custom.length < MAX_CUSTOM && (
-          <button type="button" onClick={() => setAdding(true)} className="inline-flex min-h-11 items-center gap-1 rounded-full px-3.5 text-[15px] font-semibold text-link border border-dashed border-chevron">
+          <button type="button" onClick={() => setAdding(true)} className="inline-flex h-11 items-center gap-1 rounded-full bg-surface-2 px-4 text-[15px] font-semibold text-accent-text transition-colors active:bg-surface-3">
             <Plus aria-hidden size={16} /> Своё
           </button>
         )}
       </div>
       {full && (
-        <p role="status" className="mt-2 text-[13px] text-muted">
+        <p role="status" className="mt-2 type-caption text-muted">
           Не больше {MAX_TAGS} отметок — снимите одну, чтобы выбрать другую.
         </p>
       )}
@@ -133,9 +131,9 @@ export function TagPicker({
               if (e.key === "Escape") setAdding(false);
             }}
             placeholder={placeholder}
-            className="h-11 min-w-0 flex-1 rounded-[12px] bg-surface px-3 text-[16px] text-ink ring-1 ring-line ring-inset placeholder:text-muted"
+            className="h-[52px] min-w-0 flex-1 rounded-field bg-surface-2 px-4 type-body text-ink placeholder:text-muted focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-accent)] focus:outline-none"
           />
-          <button type="button" onClick={add} disabled={!text.trim()} className="inline-flex min-h-11 items-center rounded-[12px] bg-accent px-4 text-[15px] font-semibold text-white disabled:opacity-50">
+          <button type="button" onClick={add} disabled={!text.trim()} className="btn btn-secondary btn-compact shrink-0">
             Добавить
           </button>
           <button type="button" aria-label="Отмена" onClick={() => setAdding(false)} className="grid size-11 place-items-center text-muted">

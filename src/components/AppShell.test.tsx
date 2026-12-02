@@ -40,13 +40,12 @@ describe("AppShell", () => {
   it("shows a bud instead of a feature that has not opened yet", async () => {
     await consent();
     render(<AppShell><p>content</p></AppShell>);
-    expect(await screen.findByRole("heading", { name: "Эта ветка ещё не распустилась" })).toBeInTheDocument();
-    expect(screen.getByText(/откроется через 3 дн(я|ей) с Минуткой/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Показать всё" })).toHaveAttribute("href", expect.stringMatching(/^\/settings\/?$/));
+    expect(await screen.findByRole("heading", { name: /Статистика распустится через 3 дн(я|ей)/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Открыть всё сразу" })).toHaveAttribute("href", expect.stringMatching(/^\/settings\/?$/));
     expect(screen.queryByText("content")).not.toBeInTheDocument();
   });
 
-  it("opens a locked feature when «Показать всё» is on", async () => {
+  it("opens a locked feature when «Открыть всё сразу» is on", async () => {
     await consent([{ key: "showAllFeatures", value: true }]);
     render(<AppShell><p>content</p></AppShell>);
     expect(await screen.findByText("content")).toBeInTheDocument();

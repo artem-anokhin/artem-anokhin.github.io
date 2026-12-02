@@ -2,7 +2,7 @@
 export function NightShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="night min-h-dvh">
-      <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col gap-4 px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))]">
         {children}
       </div>
     </div>
@@ -19,10 +19,10 @@ export function Sparkline({ values, label, night = true, width = 220, height = 5
   const x = (i: number) => 6 + (i * (width - 12)) / (v.length - 1);
   const y = (n: number) => height - 6 - ((n - min) / span) * (height - 12);
   const d = v.map((n, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(" ");
-  const stroke = night ? "#7EA2FF" : "var(--color-accent)";
+  const stroke = night ? "var(--color-link-night)" : "var(--color-leaf-strong)";
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${label}: ${v.join(", ")}`}>
-      <path d={d} fill="none" stroke={stroke} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />
+      <path d={d} fill="none" stroke={stroke} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
       <circle cx={x(v.length - 1)} cy={y(v.at(-1)!)} r={4.5} fill={stroke} />
     </svg>
   );

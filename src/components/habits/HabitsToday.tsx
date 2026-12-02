@@ -7,7 +7,7 @@ import { db, dayKey, type Habit, type HabitLog } from "@/lib/db";
 import { activeHabits, doneInLastDays, toggleHabit } from "@/lib/habits";
 import { SPHERE_STYLE } from "@/lib/spheres";
 import { tap } from "@/lib/haptics";
-import { LEAF, SPHERE_TONE, TONE } from "@/components/library/tones";
+import { LeafProgress, List, SectionHeader } from "@/components/ui/kit";
 
 /** «Привычки» block on Сегодня: one tap to mark, gentle «N из 7» instead of streaks. */
 export function HabitsToday({ onChange }: { onChange?: () => void }) {
@@ -44,13 +44,13 @@ export function HabitsToday({ onChange }: { onChange?: () => void }) {
 
   if (habits.length === 0) {
     return (
-      <Link href="/habits/" className="flex min-h-[60px] items-center gap-3 rounded-[22px] border-2 border-dashed border-line bg-surface px-4 py-2 active:bg-pressed">
-        <span className={`grid size-9 shrink-0 place-items-center ${LEAF} bg-steppe text-s-activity-ink`}>
-          <Plus aria-hidden size={18} />
+      <Link href="/habits/" className="flex min-h-16 items-center gap-3 rounded-card border-[1.5px] border-dashed border-line-strong p-4 transition-colors active:bg-surface-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-field bg-steppe text-leaf-deep">
+          <Plus aria-hidden size={22} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-semibold text-ink">Добавь привычки</span>
-          <span className="block text-[13px] text-muted">1–3 маленьких шага для фокуса</span>
+          <span className="block type-body-strong text-ink">Добавь привычки</span>
+          <span className="block type-caption text-muted">1–3 маленьких шага для фокуса</span>
         </span>
       </Link>
     );
@@ -60,19 +60,10 @@ export function HabitsToday({ onChange }: { onChange?: () => void }) {
 
   return (
     <section aria-labelledby="habits-h">
-      <style>{LEAF_CHECK_CSS}</style>
-      <div className="flex items-baseline justify-between px-1">
-        <h2 id="habits-h" className="pb-2 font-display text-[18px] font-bold text-ink">
-          Привычки · <span className="tabular-nums">{done}/{habits.length}</span>
-        </h2>
-        <Link href="/habits/" className="-my-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-link">
-          Изменить
-        </Link>
-      </div>
-      <ul className="divide-y divide-line overflow-hidden rounded-[22px] border border-line bg-surface">
+      <SectionHeader id="habits-h" title="Привычки" meta={`${done} из ${habits.length}`} action={{ label: "Изменить", href: "/habits/" }} />
+      <List>
         {habits.map((h) => {
           const st = SPHERE_STYLE[h.sphere];
-          const tone = TONE[SPHERE_TONE[h.sphere]];
           const Icon = st.icon;
           const on = logs.some((l) => l.habitId === h.id && l.date === today);
           const week = doneInLastDays(logs, h.id!, today);
@@ -83,36 +74,33 @@ export function HabitsToday({ onChange }: { onChange?: () => void }) {
                 role="checkbox"
                 aria-checked={on}
                 onClick={() => toggle(h.id!)}
-                className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2 text-left active:bg-pressed"
+                className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-surface-3"
               >
-                <span
-                  aria-hidden
-                  className={`grid size-8 shrink-0 place-items-center ${LEAF} transition-colors ${on ? "motion-safe:animate-[leaf-check_280ms_cubic-bezier(0.34,1.56,0.64,1)] bg-leaf text-white" : "border-2 border-leaf"}`}
-                >
-                  {on && <Check size={16} strokeWidth={3} />}
+                <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-field ${st.tint} ${st.ink}`}>
+                  <Icon size={22} strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-[17px] ${on ? "text-muted" : "text-ink"}`}>{h.title}</span>
-                  <span className="mt-1 flex items-center gap-2 text-[13px] text-muted">
-                    <span aria-hidden className="flex gap-0.5">
-                      {Array.from({ length: 7 }, (_, i) => (
-                        <span key={i} className={`size-2 rounded-[0_70%_0_70%] ${i < week ? "bg-leaf" : "bg-line"}`} />
-                      ))}
+                  <span className={`block type-body-strong ${on ? "text-muted" : "text-ink"}`}>{h.title}</span>
+                  <span className="mt-1.5 flex items-center gap-2">
+                    <LeafProgress size="s" total={7} done={week} label={`${week} из 7 дней`} />
+                    <span aria-hidden className="type-caption text-muted">
+                      {week} из 7
                     </span>
-                    {week} из 7 дней
                   </span>
                 </span>
-                <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-full ${tone.fill} ${tone.ink}`}>
-                  <Icon size={16} />
+                <span
+                  aria-hidden
+                  className={`grid size-8 shrink-0 place-items-center rounded-full transition-colors ${
+                    on ? "bg-leaf-strong text-white motion-safe:animate-pop" : "shadow-[inset_0_0_0_2px_var(--color-line-strong)]"
+                  }`}
+                >
+                  {on && <Check size={18} strokeWidth={3} />}
                 </span>
               </button>
             </li>
           );
         })}
-      </ul>
+      </List>
     </section>
   );
 }
-
-/** Habit check: the leaf fills with a soft overshoot (0.8 → 1.1 → 1, 280 ms); motion-safe only. */
-const LEAF_CHECK_CSS = "@keyframes leaf-check{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:scale(1)}}";

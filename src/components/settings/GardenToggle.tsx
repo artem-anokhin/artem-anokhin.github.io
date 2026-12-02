@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { loadUnlocks, setShowAll } from "@/lib/unlocks";
-import { groupBox, groupFooter, groupTitle } from "./style";
+import { SectionHeader, Toggle } from "@/components/ui/kit";
 
 /** «Показать все функции сразу»: skips the gradual opening of Сад branches. Safety and data tools are never locked anyway. */
 export function GardenToggle() {
@@ -34,28 +34,14 @@ export function GardenToggle() {
 
   return (
     <section id="s-garden" aria-labelledby="s-garden-title" className="scroll-mt-6">
-      <h2 id="s-garden-title" className={groupTitle}>
-        Сад
-      </h2>
-      <div className={groupBox}>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on === true}
-          disabled={on === null}
-          onClick={toggle}
-          className="flex min-h-[56px] w-full items-center gap-3 px-4 py-2.5 text-left active:bg-pressed"
-        >
-          <span className="flex-1 text-[17px] text-ink">Показать все функции сразу</span>
-          <span aria-hidden className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${on ? "bg-leaf" : "bg-fill-strong"}`}>
-            <span className={`absolute top-[2px] left-[2px] size-[27px] rounded-full bg-white transition-transform ${on ? "translate-x-5" : ""}`} />
-          </span>
-        </button>
+      <SectionHeader id="s-garden-title" title="Сад" />
+      <div className="overflow-hidden rounded-card bg-surface e1">
+        {on === null ? <div aria-busy="true" className="h-16" /> : <Toggle checked={on} onChange={toggle} label="Показать все функции сразу" />}
       </div>
-      <p role="status" className={groupFooter}>
+      <p role="status" className={`mt-2 px-1 type-caption ${error ? "text-danger" : "text-muted"}`}>
         {error
           ? "Не получилось сохранить. Попробуй ещё раз."
-          : "Обычно ветки Өскіна распускаются постепенно, с днями Минутки. Включи, если хочешь всё сразу. Помощь, экспорт и удаление открыты всегда."}
+          : "Обычно ветки Өскіна распускаются постепенно, с днями Минутки. Помощь, экспорт и удаление открыты всегда."}
       </p>
     </section>
   );

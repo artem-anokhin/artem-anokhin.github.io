@@ -5,13 +5,13 @@ export const metadata = { title: "Открытия · FocusAI" };
 
 export default function Page() {
   return (
-    <div className="space-y-6">
+    <>
       <header>
-        <p className="text-[12px] font-semibold tracking-[.07em] text-leaf-deep uppercase">Моя инструкция</p>
-        <h1 className="mt-1 font-display text-[34px] leading-tight font-bold text-ink">Открытия</h1>
+        <h1 className="type-display text-ink">Открытия</h1>
+        <p className="mt-1 type-caption text-muted">Моя инструкция — то, что подтвердилось на тебе</p>
       </header>
-      <InsightsTabs current="insights" />
+      <InsightsTabs current="insights" className="mt-4 mb-6" />
       <InsightsScreen />
-    </div>
+    </>
   );
 }

@@ -4,12 +4,35 @@ import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { AWARDS_SEEN_KEY, type Award } from "@/lib/awards";
 import { loadAwards } from "@/lib/awardsData";
-import { plural } from "@/lib/plural";
 import { tap } from "@/lib/haptics";
 import { getProfile } from "@/lib/settings";
+import { SectionHeader, Sheet } from "@/components/ui/kit";
 import { AwardArt } from "./AwardArt";
 
-/** «Награды»: illustrated milestones (no streaks, never lost) + secret ones shown as «???» until earned. */
+const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
+
+/** Medal: earned = illustration; not yet = dashed circle (progress «4/5» or a faded drawing); secret = «?». */
+function Medal({ a, fresh, size = 72 }: { a: Award; fresh: boolean; size?: number }) {
+  if (a.done || a.secret) {
+    return (
+      <span className={cx("grid shrink-0 place-items-center rounded-full", fresh && "animate-pop ring-[3px] ring-leaf-strong ring-offset-2 ring-offset-bg")}>
+        <AwardArt id={a.id} done={a.done} secret={a.secret} size={size} />
+      </span>
+    );
+  }
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-full border-[1.5px] border-dashed border-line-strong type-caption font-semibold text-muted tabular-nums"
+      style={{ width: size, height: size }}
+    >
+      {a.need > 1 ? `${a.have}/${a.need}` : <AwardArt id={a.id} done={false} size={size - 20} />}
+    </span>
+  );
+}
+
+const status = (a: Award, masked: boolean) => (a.done ? ". Получена." : masked ? ". Пока скрыта." : `. Пока ${a.have} из ${a.need}.`);
+
+/** «Награды»: illustrated milestones (no streaks, never lost) + secret ones shown as «?» until earned. A strip; the full list is a sheet. */
 export function Awards({ stage }: { stage: number }) {
   const [list, setList] = useState<Award[] | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
@@ -39,53 +62,50 @@ export function Awards({ stage }: { stage: number }) {
 
   if (!list) return null;
   const got = list.filter((a) => a.done).length;
-  // New first, then earned, then the closest locked ones; secrets last; the rest behind «Ещё».
+  // New first, then earned, then the closest locked ones; secrets last.
   const score = (a: Award) => (fresh.has(a.id) ? 3 : a.done ? 2 : a.secret ? 0 : 1 + a.have / a.need / 2);
   const ordered = [...list].sort((a, b) => score(b) - score(a));
-  const shown = all ? ordered : ordered.slice(0, got + 2);
-  const hidden = ordered.length - shown.length;
+  const strip = ordered.slice(0, 6);
 
   return (
     <section aria-labelledby="awards-title">
-      <h2 id="awards-title" className="px-4 pb-1.5 text-[13px] text-muted uppercase">
-        Награды · {got} из {list.length}
-      </h2>
-      <ul className="group-list">
-        {shown.map((a) => {
-          const masked = a.secret && !a.done;
+      <SectionHeader id="awards-title" title="Награды" meta={`${got} из ${list.length}`} action={{ label: "Все", onClick: () => setAll(true) }} />
+      <ul className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pt-1 pb-2 [scroll-padding-inline:20px] [scrollbar-width:none]">
+        {strip.map((a) => {
+          const masked = !!a.secret && !a.done;
           const isNew = fresh.has(a.id);
           return (
-            <li key={a.id} className="flex min-h-[68px] items-center gap-3 px-4 py-2.5">
-              <span className={`shrink-0 ${isNew ? "animate-pop" : ""}`}>
-                <AwardArt id={a.id} done={a.done} secret={a.secret} size={48} />
+            <li key={a.id} className="flex w-[84px] shrink-0 snap-start flex-col items-center gap-2 text-center">
+              <Medal a={a} fresh={isNew} />
+              <span className={cx("line-clamp-2 type-label", a.done ? "text-ink" : "font-medium text-muted")}>
+                {isNew && <span className="block text-leaf-deep">Новая</span>}
+                {masked ? "Секрет" : a.title}
+                <span className="sr-only">{status(a, masked)}</span>
               </span>
-              <span className="min-w-0 flex-1">
-                <span className={`flex flex-wrap items-center gap-x-2 text-[17px] ${a.done ? "text-ink" : "text-muted"}`}>
-                  {masked ? "Секретная награда" : a.title}
-                  {isNew && <span className="rounded-full bg-leaf-deep px-2 py-0.5 text-[11px] font-semibold text-white">Новая</span>}
-                  <span className="sr-only">{a.done ? ". Получена." : masked ? ". Пока скрыта." : `. Пока ${a.have} из ${a.need}.`}</span>
-                </span>
-                <span className="block text-[13px] text-muted">{masked ? "Откроется сама. Попробуй разное время и длину сессий" : a.hint}</span>
-                {!a.done && !a.secret && a.need > 1 && (
-                  <span aria-hidden className="mt-1.5 block h-1.5 rounded-full bg-fill-strong">
-                    <span className="block h-full rounded-full bg-leaf" style={{ width: `${(a.have / a.need) * 100}%` }} />
-                  </span>
-                )}
-              </span>
-              {!a.done && !a.secret && a.need > 1 && (
-                <span aria-hidden className="text-[13px] text-muted tabular-nums">
-                  {a.have}/{a.need}
-                </span>
-              )}
             </li>
           );
         })}
       </ul>
-      {hidden > 0 && (
-        <button type="button" onClick={() => setAll(true)} className="mt-1 flex min-h-11 items-center px-4 text-[15px] text-link">
-          Ещё {hidden} {plural(hidden, ["награда", "награды", "наград"])}
-        </button>
-      )}
+      <Sheet open={all} onClose={() => setAll(false)} title={`Награды · ${got} из ${list.length}`}>
+        <p className="type-caption text-muted">Награды не сгорают. Секретные откроются сами: попробуй разное время и длину сессий.</p>
+        <ul className="mt-2 divide-y divide-line">
+          {ordered.map((a) => {
+            const masked = !!a.secret && !a.done;
+            return (
+              <li key={a.id} className="flex min-h-16 items-center gap-3 py-2.5">
+                <Medal a={a} fresh={false} size={48} />
+                <span className="min-w-0 flex-1">
+                  <span className={cx("block type-body-strong", a.done ? "text-ink" : "text-ink-2")}>
+                    {masked ? "Секретная награда" : a.title}
+                    <span className="sr-only">{status(a, masked)}</span>
+                  </span>
+                  <span className="block type-caption text-muted">{masked ? "Откроется сама" : a.hint}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
     </section>
   );
 }

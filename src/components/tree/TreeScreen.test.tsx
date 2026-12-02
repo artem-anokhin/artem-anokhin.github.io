@@ -34,10 +34,10 @@ describe("TreeScreen", () => {
   it("opens a bud sheet with hints instead of a lock", async () => {
     render(<TreeScreen />);
     fireEvent.click(await screen.findByRole("button", { name: /Росток: через 3 дня/ }));
-    const sheet = screen.getByRole("dialog", { name: "Росток" });
+    const sheet = screen.getByRole("dialog", { name: /Росток распустится через 3 дня/ });
     expect(within(sheet).getByText("Мини-тесты")).toBeInTheDocument();
     expect(within(sheet).getByText(/осталось 3 дня/)).toBeInTheDocument();
-    fireEvent.click(within(sheet).getByRole("button", { name: "Закрыть" }));
+    fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

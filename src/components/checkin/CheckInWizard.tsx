@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { CrisisCard } from "@/components/CrisisCard";
 import Link from "next/link";
 import { ChevronLeft, X } from "lucide-react";
-import { ChoiceField, ScaleField, Stepper, TimeField, YesNoField, btnGhost, btnPrimary } from "@/components/ui/controls";
+import { ChoiceField, ScaleField, Stepper, TimeField, YesNoField } from "@/components/ui/controls";
+import { LeafProgress, buttonClass } from "@/components/ui/kit";
 import { OskinHead, type OskinMood } from "@/components/brand/Oskin";
 import {
   ACTIVITY_OPTIONS,
@@ -44,27 +45,6 @@ function moodFor(key: SphereKey | null, d: CheckInData): OskinMood {
     default:
       return "calm";
   }
-}
-
-/** Seven leaves: one per sphere, filled as you go. */
-function LeafProgress({ step }: { step: number }) {
-  return (
-    <div className="flex flex-1 items-center justify-center gap-1.5" aria-hidden>
-      {SPHERES.map((x, i) => {
-        const state = i < step ? "done" : i === step ? "now" : "todo";
-        return (
-          <svg key={x.key} viewBox="0 0 24 16" width="26" height="18">
-            <path
-              d="M2 14 C3 6 10 1 22 2 C21 10 14 15 2 14Z"
-              fill={state === "done" ? "#4FA36A" : state === "now" ? "#8CC97C" : "none"}
-              stroke={state === "todo" ? "#9FC79A" : "#2F7D4F"}
-              strokeWidth={state === "todo" ? 1.6 : 1.2}
-            />
-          </svg>
-        );
-      })}
-    </div>
-  );
 }
 
 export function CheckInWizard({
@@ -180,30 +160,28 @@ export function CheckInWizard({
         else go(step + 1);
       }}
     >
-      <div className="mx-auto w-full max-w-xl flex-1 px-4 pt-[calc(8px+env(safe-area-inset-top))]">
-        <div className="flex items-center gap-2">
+      <div className="mx-auto w-full max-w-[480px] flex-1 px-5 pt-[calc(env(safe-area-inset-top)+6px)]">
+        <div className="-mx-2.5 flex h-14 items-center gap-2">
           {step > 0 ? (
-            <button type="button" aria-label="Назад" onClick={() => go(step - 1)} className="pressable grid size-11 shrink-0 place-items-center rounded-full text-link">
-              <ChevronLeft aria-hidden size={24} />
+            <button type="button" aria-label="Назад" onClick={() => go(step - 1)} className="grid size-11 shrink-0 place-items-center rounded-full text-accent-text transition-colors active:bg-surface-3">
+              <ChevronLeft aria-hidden size={24} strokeWidth={2} />
             </button>
           ) : (
             <span className="size-11 shrink-0" aria-hidden />
           )}
-          <div role="progressbar" aria-label="Прогресс Минутки" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="flex flex-1">
-            <LeafProgress step={step} />
+          <div role="progressbar" aria-label="Прогресс Минутки" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="flex flex-1 justify-center">
+            <LeafProgress total={SPHERES.length} done={step} today={isNote ? undefined : step} label={`Шаг ${step + 1} из ${TOTAL}`} />
           </div>
-          <Link href="/" aria-label="Закрыть Минутку" className="pressable grid size-11 shrink-0 place-items-center rounded-full text-muted">
-            <X aria-hidden size={22} />
+          <Link href="/" aria-label="Закрыть" className="grid size-11 shrink-0 place-items-center rounded-full text-muted transition-colors active:bg-surface-3">
+            <X aria-hidden size={24} strokeWidth={2} />
           </Link>
         </div>
 
         <section key={step} className="stagger mt-4 space-y-6 pb-6" aria-labelledby="sphere-title">
           <div className="flex flex-col items-center text-center">
-            <OskinHead mood={moodFor(sphereKey, d)} size={76} />
-            <p className="mt-3 text-[12px] font-semibold tracking-[0.07em] text-leaf-deep uppercase">
-              {isNote ? "Последний шаг" : `${title} · ${step + 1} из ${SPHERES.length}`}
-            </p>
-            <h2 id="sphere-title" ref={headingRef} tabIndex={-1} className="mt-1 font-display text-[24px] leading-tight font-bold text-ink focus:outline-none">
+            <OskinHead mood={moodFor(sphereKey, d)} size={64} />
+            <p className="mt-3 type-label-caps text-leaf-deep">{isNote ? "Последний шаг" : `${title} · ${step + 1} из ${SPHERES.length}`}</p>
+            <h2 id="sphere-title" ref={headingRef} tabIndex={-1} className="mt-1 type-display text-ink focus:outline-none">
               {question}
             </h2>
           </div>
@@ -214,8 +192,8 @@ export function CheckInWizard({
                 <SleepTimeField label="Отход ко сну" value={d.sleep.bedtime} onChange={(v) => patch("sleep", { bedtime: v })} />
                 <SleepTimeField label="Пробуждение" value={d.sleep.wake} onChange={(v) => patch("sleep", { wake: v })} />
               </div>
-              <p className="-mt-3 text-[15px] text-muted" aria-live="polite">
-                Сон: <b>{safeHours(d.sleep.bedtime, d.sleep.wake)}</b>
+              <p className="-mt-4 type-caption text-muted" aria-live="polite">
+                Сон: <b className="font-semibold text-ink">{safeHours(d.sleep.bedtime, d.sleep.wake)}</b>
               </p>
               <SleepQualityField value={d.sleep.quality} onChange={(v) => patch("sleep", { quality: v })} words={["Плохо", "Так себе", "Средне", "Хорошо", "Отлично"]} />
             </>
@@ -274,8 +252,8 @@ export function CheckInWizard({
           {isNote && (
             <>
               <label className="block">
-                <span className="mb-2 block text-[15px] font-semibold text-ink">
-                  Для себя <span className="font-normal text-muted">необязательно</span>
+                <span className="mb-2 block type-label text-ink-2">
+                  Для себя <span className="font-normal text-muted">· необязательно</span>
                 </span>
                 <textarea
                   rows={5}
@@ -283,7 +261,7 @@ export function CheckInWizard({
                   value={d.note}
                   onChange={(e) => setD({ ...d, note: e.target.value })}
                   placeholder="Что получилось, что мешало… Заметка хранится только на этом устройстве."
-                  className="w-full rounded-[12px] bg-surface p-4 text-ink ring-1 ring-line ring-inset placeholder:text-muted"
+                  className="w-full rounded-field bg-surface-2 p-4 type-body text-ink placeholder:text-muted focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-accent)] focus:outline-none"
                 />
               </label>
               {hasCrisisWording(`${d.note} ${d.activity.note} ${customText(d)}`) && <CrisisCard />}
@@ -293,25 +271,25 @@ export function CheckInWizard({
           {!isNote && hasCrisisWording(customText(d)) && <CrisisCard />}
 
           {error && (
-            <p role="alert" className="font-medium text-ink">
+            <p role="alert" className="type-body font-semibold text-danger">
               Не удалось сохранить. Попробуй ещё раз — ответы не потерялись.
             </p>
           )}
         </section>
       </div>
 
-      <div className="sticky bottom-0 bg-bg/95">
-        <div className="mx-auto grid max-w-xl grid-cols-[1fr_1.4fr] gap-3 px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 bg-bg">
+        <div className="mx-auto grid max-w-[480px] grid-cols-[2fr_3fr] gap-3 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
           {isNote ? (
-            <button type="submit" disabled={saving} className={`${btnPrimary} col-span-2 disabled:opacity-60`}>
+            <button type="submit" disabled={saving} className={`${buttonClass("primary", { full: true })} col-span-2`}>
               {saving ? "Сохраняем…" : "Сохранить"}
             </button>
           ) : (
             <>
-              <button type="button" className={btnGhost} onClick={skip}>
+              <button type="button" className={buttonClass("ghost", { full: true })} onClick={skip}>
                 Пропустить
               </button>
-              <button type="submit" className={btnPrimary}>
+              <button type="submit" className={buttonClass("primary", { full: true })}>
                 Дальше
               </button>
             </>

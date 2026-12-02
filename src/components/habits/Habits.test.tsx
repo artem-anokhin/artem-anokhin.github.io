@@ -21,7 +21,7 @@ describe("habits UI", () => {
     fireEvent.click(screen.getByRole("button", { name: /Своя привычка/ }));
     fireEvent.change(screen.getByPlaceholderText(/20 минут чтения/), { target: { value: "Читать 20 минут" } });
     fireEvent.click(screen.getByRole("button", { name: "Добавить" }));
-    expect(await screen.findByText("Мои привычки · 2 из 5")).toBeInTheDocument();
+    expect(await screen.findByText("2 из 5")).toBeInTheDocument();
     expect(screen.getAllByText(/Источник:/).length).toBe(5);
     fireEvent.click(screen.getByRole("button", { name: /Показать ещё/ }));
     expect(screen.getAllByText(/Источник:/).length).toBe(HABIT_IDEAS.length);
@@ -34,7 +34,7 @@ describe("habits UI", () => {
     const box = await screen.findByRole("checkbox", { name: /Прогулка/ });
     expect(box).toHaveAttribute("aria-checked", "false");
     fireEvent.click(box);
-    expect(await screen.findByText("1/1")).toBeInTheDocument();
+    expect(await screen.findByText("1 из 1")).toBeInTheDocument();
     expect(await db.habitLogs.get([id, dayKey()])).toBeTruthy();
   });
 

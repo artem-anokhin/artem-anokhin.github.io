@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronRight, Coffee, Flag, Users, Volume2, VolumeX, Wind, Zap } from "lucide-react";
+import { Coffee, Flag, Users, Volume2, VolumeX, Wind, X, Zap } from "lucide-react";
 import { db, dayKey } from "@/lib/db";
 import {
   SESSION_LENGTHS,
@@ -36,8 +36,8 @@ import { DawnScene, type OskinStage } from "@/components/brand/Oskin";
 import { ShareSession } from "./ShareSession";
 import { listGoals, openSteps, toggleStep, type GoalStep } from "@/lib/goals";
 import { NewAwardChip } from "@/components/tree/NewAwardChip";
-import { btnNight, btnNightGhost } from "@/components/ui/controls";
-import { DropIcon, ProgressRing } from "@/components/ui/visuals";
+import { Button, Card, Chip, ChoiceTile, List, Row, SectionHeader, Segmented, Sheet, Stat, TextField, buttonClass } from "@/components/ui/kit";
+import { ProgressRing } from "@/components/ui/visuals";
 
 type View =
   | { kind: "loading" }
@@ -91,7 +91,7 @@ function useWakeLock(on: boolean) {
   }, [on]);
 }
 
-/** «Тихий заход»: focus timer on the night surface; Өскін grows while you work. */
+/** «Тихий заход»: setup follows the app theme (night scene band); running, finish and break are night screens. */
 export function FocusScreen() {
   const [view, setView] = useState<View>({ kind: "loading" });
   const [length, setLength] = useState<SessionLength>(25);
@@ -279,111 +279,88 @@ export function FocusScreen() {
     setView({ kind: "break", endsAt: Date.now() + BREAK_MIN * 60_000 });
   }
 
-  const stage = stats.stage;
+  const stage = Math.max(0, Math.min(4, stats.stage)) as OskinStage;
+  const recentOnly = recent.filter((r) => !steps.some((st) => st.text === r));
 
-  return (
-    <div className="night fixed inset-0 z-10 overflow-y-auto">
-      <div className="mx-auto flex min-h-full max-w-xl flex-col px-5 pt-[calc(24px+env(safe-area-inset-top))] pb-36">
-        {view.kind === "loading" && <div aria-busy="true" className="mt-24 h-72 animate-pulse rounded-card-lg bg-white/5" />}
+  if (view.kind === "setup" || view.kind === "loading") {
+    return (
+      <div className="stagger">
+        <header className="pt-1">
+          <h1 className="type-display text-ink">Тихий заход</h1>
+          <p className="mt-2 line-clamp-2 type-body text-muted">Одна задача, телефон в сторону. Өскін растёт, пока ты занят.</p>
+        </header>
 
-        {view.kind === "setup" && (
-          <div className="stagger space-y-7">
-            <header>
-              <h1 className="mt-1 font-display text-[28px] leading-tight font-bold text-night-ink">Тихий заход</h1>
-              <p className="mt-2 text-[17px] text-night-muted">Одна задача, телефон в сторону. Өскін растёт, пока ты занят, и получает новый лист.</p>
-            </header>
-
-            {invite && (
-              <section aria-labelledby="together-h" className="rounded-card-lg bg-accent/25 p-4">
-                <h2 id="together-h" className="flex items-center gap-2 text-[17px] font-semibold text-night-ink">
-                  <Users aria-hidden size={20} /> Учимся вместе
-                </h2>
-                {invite.ok ? (
-                  <>
-                    <p className="mt-1 text-[15px] text-night-ink/85">
-                      Друг начал сессию на {invite.minutes} минут. Присоединяйтесь — закончите одновременно.
-                    </p>
-                    <button type="button" onClick={onJoin} className={`${btnNight} mt-3 w-full`}>
-                      Присоединиться
-                    </button>
-                  </>
-                ) : (
-                  <p className="mt-1 text-[15px] text-night-ink/85">
-                    {invite.reason === "late"
-                      ? "Эта совместная сессия уже идёт дольше 3 минут. Начните свою — и позовите друга в ответ."
-                      : "Ссылка из будущего — проверьте время на телефоне."}
-                  </p>
-                )}
-              </section>
+        {invite && (
+          <Card as="section" aria-labelledby="together-h" className="mt-5">
+            <h2 id="together-h" className="flex items-center gap-2 type-body-strong text-ink">
+              <Users aria-hidden size={20} className="text-accent-text" /> Учимся вместе
+            </h2>
+            {invite.ok ? (
+              <>
+                <p className="mt-1 type-caption text-ink-2">Друг начал сессию на {invite.minutes} минут. Присоединяйтесь — закончите одновременно.</p>
+                <Button variant="secondary" size="compact" className="mt-3" onClick={onJoin}>
+                  Присоединиться
+                </Button>
+              </>
+            ) : (
+              <p className="mt-1 type-caption text-ink-2">
+                {invite.reason === "late"
+                  ? "Эта совместная сессия уже идёт дольше 3 минут. Начните свою — и позовите друга в ответ."
+                  : "Ссылка из будущего — проверьте время на телефоне."}
+              </p>
             )}
+          </Card>
+        )}
 
-            <div className="overflow-hidden rounded-[28px] bg-night-2">
-              <DawnScene night stage={Math.max(0, Math.min(4, stage)) as OskinStage} mood="calm" height={200} title="Өскін на холме ночью" />
-            </div>
+        {/* The scene band is always night, whatever the app theme (§7.6). */}
+        <div className="night -mx-5 mt-5">
+          <DawnScene night stage={stage} mood="focused" prop="clock" height={220} heroScale={stage === 0 ? 1.6 : 1} title="Өскін ночью на холме, с часами" />
+        </div>
 
-            <fieldset>
-              <legend className="mb-3 text-[17px] font-semibold text-night-ink">Длительность</legend>
+        {view.kind === "loading" ? (
+          <div aria-busy="true" className="mt-6 h-64 animate-pulse rounded-card bg-surface-2" />
+        ) : (
+          <>
+            <fieldset className="mt-6">
+              <legend className="mb-2 type-label text-ink-2">Длительность</legend>
               <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${SESSION_LENGTHS.length}, minmax(0, 1fr))` }}>
-                {SESSION_LENGTHS.map((m) => {
-                  const on = m === length;
-                  return (
-                    <label
-                      key={m}
-                      className={`pressable flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-2xl leading-none transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-glow ${
-                        on ? "bg-white text-[#1B2540] ring-2 ring-apricot ring-inset" : "bg-night-2 text-night-ink/90"
-                      }`}
-                    >
-                      <input type="radio" name="len" value={m} checked={on} onChange={() => setLength(m)} className="sr-only" aria-label={`${m} мин`} />
-                      <span aria-hidden className="font-display text-[22px] font-black tabular-nums">{m}</span>
-                      <span aria-hidden className="mt-1 text-[13px] font-medium">мин</span>
-                    </label>
-                  );
-                })}
+                {SESSION_LENGTHS.map((m) => (
+                  <ChoiceTile key={m} selected={m === length} value={m} caption="мин" onClick={() => setLength(m)} />
+                ))}
               </div>
             </fieldset>
 
-            <div>
-              <label htmlFor="task" className="mb-3 block text-[17px] font-semibold text-night-ink">
-                Над чем работаешь? <span className="font-normal text-night-muted">· необязательно</span>
-              </label>
-              <input
+            <div className="mt-6">
+              <TextField
                 id="task"
+                label={
+                  <>
+                    Над чем работаешь? <span className="font-normal text-muted">· необязательно</span>
+                  </>
+                }
                 value={task}
                 maxLength={TASK_MAX}
                 onChange={(e) => setTask(e.target.value)}
                 placeholder="Например, курсовая"
                 autoComplete="off"
-                className="min-h-12 w-full rounded-card bg-night-2 px-4 text-[17px] text-night-ink placeholder:text-night-muted focus-visible:outline-3 focus-visible:outline-glow"
               />
-              {steps.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Шаги ваших целей">
+              {(steps.length > 0 || recentOnly.length > 0) && (
+                <div className="-mx-5 mt-2 flex scroll-px-5 gap-2 overflow-x-auto px-5 py-1" role="group" aria-label="Подсказки задач">
                   {steps.map((st) => (
-                    <button
+                    <Chip
                       key={`${st.goalId}-${st.index}`}
-                      type="button"
+                      icon={Flag}
+                      selected={task === st.text}
                       onClick={() => setTask(st.text)}
-                      aria-pressed={task === st.text}
                       aria-label={`Шаг цели «${st.goal}»: ${st.text}`}
-                      className={`pressable inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] ${task === st.text ? "bg-white text-accent" : "bg-white/12 text-night-ink/90"}`}
                     >
-                      <Flag aria-hidden size={14} />
                       {st.text}
-                    </button>
+                    </Chip>
                   ))}
-                </div>
-              )}
-              {recent.filter((r) => !steps.some((st) => st.text === r)).length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2" aria-label="Недавние задачи">
-                  {recent.filter((r) => !steps.some((st) => st.text === r)).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setTask(r)}
-                      aria-pressed={task === r}
-                      className={`pressable min-h-11 rounded-full px-4 text-[15px] ${task === r ? "bg-white text-accent" : "bg-white/12 text-night-ink/90"}`}
-                    >
+                  {recentOnly.map((r) => (
+                    <Chip key={r} selected={task === r} onClick={() => setTask(r)}>
                       {r}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               )}
@@ -394,106 +371,79 @@ export function FocusScreen() {
               )}
             </div>
 
-            <fieldset>
-              <legend className="mb-3 text-[17px] font-semibold text-night-ink">Звук</legend>
-              <div className="grid grid-cols-3 gap-1 rounded-full bg-night-2 p-1">
-                {NOISES.map((n) => {
-                  const on = n.id === noise;
-                  return (
-                    <label
-                      key={n.id}
-                      className={`pressable flex min-h-12 cursor-pointer items-center justify-center rounded-full text-[15px] font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-glow ${
-                        on ? "bg-white text-accent" : "text-night-ink/85"
-                      }`}
-                    >
-                      <input type="radio" name="noise" value={n.id} checked={on} onChange={() => pickNoise(n.id)} className="sr-only" />
-                      {n.label}
-                    </label>
-                  );
-                })}
-              </div>
-              <p className="mt-2 text-[13px] text-night-muted">Звук создаётся на устройстве и играет только во время сессии.</p>
-            </fieldset>
-
-            <button type="button" onClick={onStart} className={`${btnNight} w-full`}>
-              Начать {length} минут
-            </button>
-            {error && (
-              <p role="alert" className="text-night-ink">
-                Не получилось сохранить сессию. Попробуйте ещё раз.
+            <div className="mt-6">
+              <p id="noise-l" className="mb-2 type-label text-ink-2">
+                Звук
               </p>
-            )}
+              <Segmented label="Звук" options={NOISES.map((n) => ({ value: n.id, label: n.label }))} value={noise} onChange={pickNoise} />
+              <p className="mt-2 type-caption text-muted">Звук создаётся на устройстве и играет только во время сессии.</p>
+            </div>
 
-            <section aria-label="Фокус за 7 дней" className="rounded-card bg-white/6 p-4">
-              <dl className="flex gap-6">
-                <div>
-                  <dt className="text-[13px] text-night-muted">Сегодня</dt>
-                  <dd className="stat mt-1 text-[28px] text-night-ink">
-                    {stats.today}
-                    <span className="ml-1 font-sans text-[15px] font-semibold tracking-normal text-night-muted">мин</span>
-                  </dd>
+            {/* Sticky CTA above the tab bar (§7.6 п.6). */}
+            <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-5 mt-4 bg-bg px-5 pt-3 pb-3 md:bottom-0">
+              <Button full onClick={onStart}>
+                Начать · {length} мин
+              </Button>
+              {error && (
+                <p role="alert" className="mt-2 type-caption text-danger">
+                  Не получилось сохранить сессию. Попробуйте ещё раз.
+                </p>
+              )}
+            </div>
+
+            <section aria-labelledby="week-focus-h" className="mt-8">
+              <SectionHeader id="week-focus-h" title="Фокус за 7 дней" />
+              <Card>
+                <div className="flex gap-8">
+                  <Stat size="s" value={stats.today} unit="мин" caption="сегодня" />
+                  <Stat size="s" value={stats.week} unit="мин" caption="за 7 дней" />
                 </div>
-                <div>
-                  <dt className="text-[13px] text-night-muted">За 7 дней</dt>
-                  <dd className="stat mt-1 text-[28px] text-night-ink">
-                    {stats.week}
-                    <span className="ml-1 font-sans text-[15px] font-semibold tracking-normal text-night-muted">мин</span>
-                  </dd>
-                </div>
-              </dl>
-              <WeekBars days={stats.days} />
+                <WeekBars days={stats.days} />
+              </Card>
             </section>
 
-            <Link href="/breathe/" className="pressable flex min-h-18 items-center gap-4 rounded-card bg-white/6 p-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-s-caffeine/30 text-night-ink">
-                <Wind aria-hidden size={22} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-night-ink">Дыхание перед сессией</span>
-                <span className="block text-[14px] text-night-muted">1 минута · вдох 4 с, выдох 6 с</span>
-              </span>
-              <ChevronRight aria-hidden size={20} className="text-night-muted" />
-            </Link>
-
-            <Link href="/tests/" className="pressable flex min-h-18 items-center gap-4 rounded-card bg-white/6 p-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-glow/25 text-night-ink">
-                <Zap aria-hidden size={22} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-night-ink">Тесты внимания и памяти</span>
-                <span className="block text-[14px] text-night-muted">Реакция, «Цвет и слово», «Запомни порядок»</span>
-              </span>
-              <ChevronRight aria-hidden size={20} className="text-night-muted" />
-            </Link>
-          </div>
+            <List className="mt-4">
+              <Row href="/breathe/" icon={Wind} iconClass="bg-s-caffeine-tint text-s-caffeine-ink" title="Дыхание перед сессией" subtitle="1 минута · вдох 4 с, выдох 6 с" chevron />
+              <Row href="/tests/" icon={Zap} iconClass="bg-s-work-tint text-s-work-ink" title="Тесты внимания и памяти" subtitle="Реакция, «Цвет и слово», «Запомни порядок»" chevron />
+            </List>
+          </>
         )}
+      </div>
+    );
+  }
 
+  return (
+    <div className="night fixed inset-0 z-30 overflow-y-auto">
+      <div className="mx-auto flex min-h-full max-w-[480px] flex-col pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
         {view.kind === "running" && (
-          <div className="flex flex-1 flex-col items-center justify-center-safe gap-6 text-center">
-            <p className="eyebrow text-night-muted">
-              {view.active.task ? view.active.task : "Фокус"} · {view.active.minutes} минут
-            </p>
-            <RunningSprout active={view.active} now={now} />
-            <p className="max-w-xs text-[15px] text-night-muted">Телефон отложен — Өскін растёт. Можно закрыть вкладку: таймер продолжится.</p>
-            {noise !== "off" && (
-              <button
-                type="button"
-                onClick={() => setMuted((m) => !m)}
-                aria-pressed={muted}
-                className="pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-white/8 px-4 text-[15px] text-night-ink/85"
-              >
-                {muted ? <VolumeX aria-hidden size={18} /> : <Volume2 aria-hidden size={18} />}
-                {muted ? "Звук выключен" : NOISES.find((n) => n.id === noise)?.label}
+          <div className="flex flex-1 flex-col text-center">
+            <div className="flex min-h-11 items-center gap-2 pr-2 pl-5">
+              <p className="min-w-0 flex-1 truncate text-left type-label text-night-muted">
+                {view.active.task ? view.active.task : "Фокус"} · {view.active.minutes} минут
+              </p>
+              <button type="button" aria-label="Остановить заход" onClick={() => setConfirmStop(true)} className="grid size-11 shrink-0 place-items-center rounded-full text-night-muted transition-colors active:bg-night-2">
+                <X aria-hidden size={24} strokeWidth={2} />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onInvite(view.active)}
-              className="pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-white/8 px-4 text-[15px] text-night-ink/90"
-            >
-              <Users aria-hidden size={18} /> Позвать друга
-            </button>
-            <p role="status" className="-mt-4 text-[13px] text-night-muted empty:hidden">
+            </div>
+            <RunningScene active={view.active} now={now} stage={stage} />
+            <p className="mx-auto mt-6 max-w-xs px-5 type-caption text-night-muted">Телефон — экраном вниз. Өскін растёт, пока ты занят. Можно закрыть вкладку: таймер продолжится.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2 px-5">
+              {noise !== "off" && (
+                <button
+                  type="button"
+                  onClick={() => setMuted((m) => !m)}
+                  aria-pressed={muted}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-night-2 px-4 text-[15px] font-semibold text-night-ink transition-colors"
+                >
+                  {muted ? <VolumeX aria-hidden size={18} /> : <Volume2 aria-hidden size={18} />}
+                  {muted ? "Звук выключен" : NOISES.find((n) => n.id === noise)?.label}
+                </button>
+              )}
+              <button type="button" onClick={() => onInvite(view.active)} className="inline-flex h-11 items-center gap-2 rounded-full bg-night-2 px-4 text-[15px] font-semibold text-night-ink">
+                <Users aria-hidden size={18} /> Позвать друга
+              </button>
+            </div>
+            <p role="status" className="mt-2 px-5 type-caption text-night-muted empty:hidden">
               {inviteStatus === "copied"
                 ? "Ссылка скопирована — отправьте её другу."
                 : inviteStatus === "error"
@@ -502,127 +452,145 @@ export function FocusScreen() {
                     ? "У вас уже шла своя сессия — продолжаем её."
                     : ""}
             </p>
-            {!confirmStop ? (
-              <button type="button" onClick={() => setConfirmStop(true)} className={btnNightGhost}>
+            <div className="mt-auto px-5 pt-6">
+              <button type="button" onClick={() => setConfirmStop(true)} className={`${buttonClass("ghost", { full: true })} !text-link-night`}>
                 Завершить раньше
               </button>
-            ) : (
-              <div role="group" aria-label="Завершить раньше?" className="w-full max-w-sm rounded-card bg-white/8 p-4">
-                <p className="font-semibold text-night-ink">Завершить раньше? Капля за эту сессию не засчитается.</p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => setConfirmStop(false)} className={btnNight}>
+            </div>
+            <Sheet
+              open={confirmStop}
+              onClose={() => setConfirmStop(false)}
+              title="Завершить раньше?"
+              actions={
+                <>
+                  <Button full onClick={() => setConfirmStop(false)}>
                     Продолжить
-                  </button>
-                  <button type="button" onClick={onStop} className={btnNightGhost}>
+                  </Button>
+                  <Button variant="ghost" full onClick={onStop}>
                     Завершить
-                  </button>
-                </div>
-              </div>
-            )}
+                  </Button>
+                </>
+              }
+            >
+              Лист за эту сессию не засчитается. Время, что уже прошло, всё равно было твоим.
+            </Sheet>
           </div>
         )}
 
         {view.kind === "done" && (
-          <div id="session-done" className="flex flex-1 flex-col items-center justify-center-safe gap-4 text-center" role="status">
-            <div className="animate-pop">
-              <ShanyrakTimer progress={1} size={190} mood="happy" />
+          <div id="session-done" className="flex flex-1 flex-col text-center" role="status">
+            <div className="mt-9">
+              <DawnScene night stage={stage} mood="happy" prop="arms-up" height={240} heroScale={stage === 0 ? 1.6 : 1} title="Өскін радуется" />
             </div>
-            <p className="inline-flex animate-drop items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold text-night-ink">
-              <DropIcon size={20} /> +1 лист Өскіну
-            </p>
-            <h1 className="font-display text-[26px] leading-tight font-bold text-night-ink">
-              {view.minutes} {plural(view.minutes, ["минута", "минуты", "минут"])} фокуса
-            </h1>
-            {view.task && <p className="-mt-4 text-[17px] text-night-ink/85">{view.task}</p>}
-            <NewAwardChip night />
-            {view.task && hasCrisisWording(view.task) && <CrisisCard />}
-            {(() => {
-              const st = steps.find((x) => x.text === view.task);
-              if (!st && stepDone !== "done") return null;
-              return stepDone === "done" ? (
-                <p className="inline-flex items-center gap-2 text-[15px] font-semibold text-night-ink" role="status">
-                  <Flag aria-hidden size={16} /> Шаг цели отмечен
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const ok = await toggleStep(st!.goalId, st!.index).catch(() => null);
-                    setStepDone(ok ? "done" : "error");
-                    if (ok) setSteps(openSteps(await listGoals().catch(() => [])));
-                  }}
-                  className={`${btnNightGhost} w-full max-w-sm gap-2`}
-                >
-                  <Flag aria-hidden size={18} /> Шаг «{st!.text}» сделан
-                </button>
-              );
-            })()}
-            {stepDone === "error" && <p role="alert" className="text-[15px] text-night-ink">Не получилось отметить шаг.</p>}
-            {view.id !== undefined && (
-              <fieldset className="w-full max-w-sm">
-                <legend className="mb-2 w-full text-center text-[15px] font-semibold text-night-ink">Как прошла сессия?</legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {FEELS.map((f) => {
-                    const on = view.feel === f.value;
-                    return (
-                      <button
-                        key={f.value}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={async () => {
-                          const id = view.id!;
-                          if (await rateSession(id, f.value).catch(() => false)) {
-                            tap("light");
-                            setView((v) => (v.kind === "done" && v.id === id ? { ...v, feel: f.value } : v));
-                          }
-                        }}
-                        className={`pressable flex min-h-16 flex-col items-center justify-center rounded-card text-[13px] ${
-                          on ? "bg-white text-accent" : "bg-white/10 text-night-ink/90"
-                        }`}
-                      >
-                        <span aria-hidden className="text-[22px] leading-none">
-                          {f.emoji}
-                        </span>
-                        <span className="mt-1 font-semibold">{f.label}</span>
-                      </button>
-                    );
-                  })}
+            <div className="px-5">
+              <p className="mt-6 type-label-caps text-[#8FD3A0]">+1 лист Өскіну</p>
+              <h1 className="mt-2 flex items-baseline justify-center gap-2 text-night-ink">
+                <span className="type-stat">{view.minutes}</span>{" "}
+                <span className="type-body-strong text-night-muted">
+                  {plural(view.minutes, ["минута", "минуты", "минут"])} фокуса
+                </span>
+              </h1>
+              {view.task && <p className="mt-1 type-body text-night-ink/85">{view.task}</p>}
+              <div className="mt-4 flex justify-center">
+                <NewAwardChip night />
+              </div>
+              {view.task && hasCrisisWording(view.task) && (
+                <div className="mt-4">
+                  <CrisisCard />
                 </div>
-              </fieldset>
-            )}
-            <p className="text-[15px] text-night-muted">
-              {view.away === 0 ? (
-                "Ни разу не выходили из приложения — чистый фокус."
-              ) : (
-                <>
-                  Выходили из приложения {view.away} {plural(view.away, ["раз", "раза", "раз"])}. Если телефон рядом отвлекает, попробуйте убрать его
-                  подальше.{" "}
-                  <a href="https://news.utexas.edu/2017/06/26/the-mere-presence-of-your-smartphone-reduces-brain-power" target="_blank" rel="noopener noreferrer" className="underline">
-                    Исследование
-                    <span className="sr-only"> (откроется в новой вкладке)</span>
-                  </a>{" "}
-                  (подтверждено частично)
-                </>
               )}
-            </p>
-            <p className="text-[15px] text-night-muted">
-              Сделайте перерыв 5 минут: встаньте, разомнитесь. Короткие перерывы связаны с бодростью.{" "}
-              <a href="https://pubmed.ncbi.nlm.nih.gov/36044424/" target="_blank" rel="noopener noreferrer" className="underline">
-                Мета-анализ микро-перерывов
-                <span className="sr-only"> (откроется в новой вкладке)</span>
-              </a>
-            </p>
-            <div className="grid w-full max-w-sm gap-2">
-              <button type="button" onClick={startBreak} className={`${btnNight} w-full`}>
-                <Coffee aria-hidden size={20} className="mr-2 inline" />
+              {(() => {
+                const st = steps.find((x) => x.text === view.task);
+                if (!st && stepDone !== "done") return null;
+                return stepDone === "done" ? (
+                  <p className="mt-4 inline-flex items-center gap-2 type-body-strong text-night-ink" role="status">
+                    <Flag aria-hidden size={16} /> Шаг цели отмечен
+                  </p>
+                ) : (
+                  <Button
+                    variant="night"
+                    size="compact"
+                    icon={Flag}
+                    className="mt-4"
+                    onClick={async () => {
+                      const ok = await toggleStep(st!.goalId, st!.index).catch(() => null);
+                      setStepDone(ok ? "done" : "error");
+                      if (ok) setSteps(openSteps(await listGoals().catch(() => [])));
+                    }}
+                  >
+                    Шаг «{st!.text}» сделан
+                  </Button>
+                );
+              })()}
+              {stepDone === "error" && (
+                <p role="alert" className="mt-2 type-caption text-night-ink">
+                  Не получилось отметить шаг.
+                </p>
+              )}
+              {view.id !== undefined && (
+                <fieldset className="mt-6">
+                  <legend className="mb-2 w-full text-center type-label text-night-muted">Как прошла сессия?</legend>
+                  <div className="grid grid-cols-3 gap-2">
+                    {FEELS.map((f) => {
+                      const on = view.feel === f.value;
+                      return (
+                        <button
+                          key={f.value}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={async () => {
+                            const id = view.id!;
+                            if (await rateSession(id, f.value).catch(() => false)) {
+                              tap("light");
+                              setView((v) => (v.kind === "done" && v.id === id ? { ...v, feel: f.value } : v));
+                            }
+                          }}
+                          className={`flex min-h-16 flex-col items-center justify-center rounded-field transition-colors ${
+                            on ? "bg-[#15291F] text-[#8FD3A0] shadow-[inset_0_0_0_2px_#5DBB7A,0_3px_0_#5DBB7A]" : "bg-night-2 text-night-ink shadow-[0_3px_0_var(--color-night-lip)]"
+                          }`}
+                        >
+                          <span aria-hidden className="text-[22px] leading-none">
+                            {f.emoji}
+                          </span>
+                          <span className="mt-1 type-label">{f.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
+              <p className="mt-6 type-caption text-night-muted">
+                {view.away === 0 ? (
+                  "Ни разу не выходили из приложения — чистый фокус."
+                ) : (
+                  <>
+                    Выходили из приложения {view.away} {plural(view.away, ["раз", "раза", "раз"])}. Если телефон рядом отвлекает, попробуйте убрать его подальше.{" "}
+                    <a href="https://news.utexas.edu/2017/06/26/the-mere-presence-of-your-smartphone-reduces-brain-power" target="_blank" rel="noopener noreferrer" className="text-link-night underline underline-offset-2">
+                      Исследование
+                      <span className="sr-only"> (откроется в новой вкладке)</span>
+                    </a>{" "}
+                    (подтверждено частично)
+                  </>
+                )}
+              </p>
+              <p className="mt-2 type-caption text-night-muted">
+                Перерыв 5 минут: встаньте, разомнитесь. Короткие перерывы связаны с бодростью.{" "}
+                <a href="https://pubmed.ncbi.nlm.nih.gov/36044424/" target="_blank" rel="noopener noreferrer" className="text-link-night underline underline-offset-2">
+                  Мета-анализ микро-перерывов
+                  <span className="sr-only"> (откроется в новой вкладке)</span>
+                </a>
+              </p>
+            </div>
+            <div className="mt-auto grid gap-2 px-5 pt-6">
+              <Button full icon={Coffee} onClick={startBreak}>
                 Перерыв {BREAK_MIN} минут
-              </button>
-              <button type="button" onClick={() => setView({ kind: "setup" })} className={`${btnNightGhost} w-full`}>
+              </Button>
+              <button type="button" onClick={() => setView({ kind: "setup" })} className={`${buttonClass("ghost", { full: true })} !text-link-night`}>
                 Готово
               </button>
               <ShareSession minutes={view.minutes} todayMinutes={stats.today} task={view.task} />
-              <Link href="/tree/" className="pressable min-h-11 py-2 text-[15px] text-night-muted underline">
-                Посмотреть дерево
+              <Link href="/tree/" className="inline-flex min-h-11 items-center justify-center type-caption text-night-muted underline underline-offset-2">
+                Посмотреть сад
               </Link>
             </div>
           </div>
@@ -634,28 +602,20 @@ export function FocusScreen() {
   );
 }
 
-/** Running view centrepiece: the shanyrak ring fills, Өскін grows from seed to bloom. */
-function RunningSprout({ active, now }: { active: ActiveSession; now: number }) {
+/** Running view centrepiece (§7.7): big timer, then the night scene with the moon-path ring. */
+function RunningScene({ active, now, stage }: { active: ActiveSession; now: number; stage: OskinStage }) {
   const left = remainingMs(active, now);
   const p = 1 - left / (active.minutes * 60_000);
-  const milestone = Math.floor(Math.max(0, Math.min(1, p)) * 5);
   return (
     <>
-      <span className="relative block">
-        <ShanyrakTimer progress={p} label={`Осталось ${fmt(left)}`} />
-        {milestone > 0 && (
-          <span key={milestone} className="absolute top-10 left-1/2 -ml-2.5 animate-water" aria-hidden>
-            <DropIcon size={20} />
-          </span>
-        )}
-      </span>
-      <div>
-        <p className="font-display text-[52px] leading-none font-black text-night-ink tabular-nums" aria-live="off">
-          {fmt(left)}
-        </p>
-        <p className="mt-3 text-[17px] font-semibold text-[#9BDB7E]" aria-live="polite">
-          {sproutPhase(p)}
-        </p>
+      <p className="mt-8 font-display text-[64px] leading-[64px] font-extrabold tracking-[-0.02em] text-night-ink tabular-nums" aria-live="off">
+        {fmt(left)}
+      </p>
+      <p className="sr-only" aria-live="polite">
+        {sproutPhase(p)}
+      </p>
+      <div className="mt-6">
+        <ShanyrakTimer progress={p} stage={stage} label={`Осталось ${fmt(left)}`} />
       </div>
     </>
   );
@@ -680,32 +640,32 @@ function BreakView({
   const left = Math.max(0, endsAt - now);
   const p = 1 - left / (BREAK_MIN * 60_000);
   return (
-    <div className="flex flex-1 flex-col items-center justify-center-safe gap-6 text-center">
-      <p className="eyebrow text-night-muted">Перерыв</p>
-      <ProgressRing night size={220} stroke={8} value={p} color="#83CF6E" label={`Перерыв, осталось ${fmt(left)}`}>
+    <div className="flex flex-1 flex-col items-center justify-center-safe gap-6 px-5 text-center">
+      <p className="type-label-caps text-night-muted">Перерыв</p>
+      <ProgressRing night size={220} stroke={8} value={p} color="#5DBB7A" label={`Перерыв, осталось ${fmt(left)}`}>
         <Coffee aria-hidden size={56} className="text-night-ink/85" />
       </ProgressRing>
-      <p className="stat text-[48px] text-night-ink" aria-live="off">
+      <p className="type-stat text-night-ink" aria-live="off">
         {fmt(left)}
       </p>
-      <ul className="w-full max-w-sm divide-y divide-white/10 rounded-card bg-white/6 text-left">
+      <ul className="w-full max-w-sm divide-y divide-white/10 rounded-card bg-night-2 text-left">
         {BREAK_IDEAS.map((i) => (
-          <li key={i} className="px-4 py-3 text-[17px] text-night-ink/85">
+          <li key={i} className="px-4 py-3 type-body text-night-ink">
             {i}
           </li>
         ))}
       </ul>
-      <p className="max-w-sm text-[13px] text-night-muted">
+      <p className="max-w-sm type-caption text-night-muted">
         Перерывы до 10 минут связаны с бодростью и меньшей усталостью.{" "}
-        <a href="https://pubmed.ncbi.nlm.nih.gov/36044424/" target="_blank" rel="noopener noreferrer" className="underline">
+        <a href="https://pubmed.ncbi.nlm.nih.gov/36044424/" target="_blank" rel="noopener noreferrer" className="text-link-night underline underline-offset-2">
           Источник
           <span className="sr-only"> (откроется в новой вкладке)</span>
         </a>
       </p>
-      <button type="button" onClick={onNext} className={`${btnNight} w-full max-w-sm`}>
+      <Button full className="max-w-sm" onClick={onNext}>
         Ещё сессия · {length} мин
-      </button>
-      <button type="button" onClick={onEnd} className={`${btnNightGhost} -mt-3 w-full max-w-sm`}>
+      </Button>
+      <button type="button" onClick={onEnd} className={`${buttonClass("ghost", { full: true })} -mt-4 max-w-sm !text-link-night`}>
         Закончить перерыв
       </button>
     </div>
@@ -714,7 +674,7 @@ function BreakView({
 
 const WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
 
-/** Tiny 7-day bar chart of focus minutes (night surface). */
+/** Tiny 7-day bar chart of focus minutes (app theme). */
 function WeekBars({ days }: { days: { label: string; min: number }[] }) {
   if (days.length === 0) return null;
   const max = Math.max(25, ...days.map((d) => d.min));
@@ -723,10 +683,10 @@ function WeekBars({ days }: { days: { label: string; min: number }[] }) {
       {days.map((d, i) => (
         <div key={i} className="flex flex-1 flex-col items-center gap-1" aria-hidden>
           <div
-            className={`w-full rounded-[4px] ${d.min === 0 ? "bg-white/10" : i === 6 ? "bg-[#9BDB7E]" : "bg-[#9BDB7E]/55"}`}
+            className={`w-full rounded-[4px] ${d.min === 0 ? "bg-surface-2" : i === 6 ? "bg-leaf-strong" : "bg-leaf"}`}
             style={{ height: `${d.min === 0 ? 4 : Math.max(8, (d.min / max) * 56)}px` }}
           />
-          <span className={`text-[12px] ${i === 6 ? "font-semibold text-night-ink" : "text-night-muted"}`}>{d.label}</span>
+          <span className={`type-label ${i === 6 ? "text-ink" : "font-normal text-muted"}`}>{d.label}</span>
         </div>
       ))}
     </div>

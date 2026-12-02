@@ -2,11 +2,10 @@
 
 import { Share, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
-import { groupBox, groupFooter, groupTitle } from "./style";
 
 type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
-/** «Установить на экран Домой»: native prompt on Android/Chrome, short how-to on iPhone. Hidden when installed. */
+/** «Установить на экран Домой»: native prompt on Android/Chrome, short how-to on iPhone. Hidden when installed. A row for a settings list. */
 export function InstallRow() {
   const [prompt, setPrompt] = useState<PromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -44,27 +43,27 @@ export function InstallRow() {
   }
 
   return (
-    <section aria-labelledby="s-install">
-      <h2 id="s-install" className={groupTitle}>
-        Приложение
-      </h2>
-      <div className={groupBox}>
-        <button type="button" onClick={onClick} aria-expanded={prompt ? undefined : showHow} className="flex min-h-[50px] w-full items-center gap-3 px-4 py-2.5 text-left text-[17px] active:bg-pressed">
-          <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-ink text-surface">
-            <Smartphone aria-hidden size={18} />
-          </span>
-          <span className="flex-1 text-ink">Установить на экран «Домой»</span>
-        </button>
-        {showHow && (
-          <p className="flex items-start gap-2 px-4 py-3 text-[15px] text-ink">
-            <Share aria-hidden size={18} className="mt-0.5 shrink-0 text-link" />
-            <span>
-              В Safari нажми «Поделиться», затем «На экран «Домой»». FocusAI откроется как приложение, без адресной строки.
-            </span>
-          </p>
-        )}
-      </div>
-      <p className={groupFooter}>Работает без интернета, данные остаются на устройстве.</p>
-    </section>
+    <li>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-expanded={prompt ? undefined : showHow}
+        className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-surface-3"
+      >
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-field bg-surface-2 text-ink-2">
+          <Smartphone size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block type-body-strong text-ink">Установить на экран «Домой»</span>
+          <span className="block type-caption text-muted">Работает без интернета</span>
+        </span>
+      </button>
+      {showHow && (
+        <p className="flex items-start gap-2 px-4 pb-4 pl-[68px] type-caption text-ink-2">
+          <Share aria-hidden size={18} className="mt-0.5 shrink-0 text-accent-text" />
+          <span>В Safari нажми «Поделиться», затем «На экран «Домой»». FocusAI откроется как приложение, без адресной строки.</span>
+        </p>
+      )}
+    </li>
   );
 }

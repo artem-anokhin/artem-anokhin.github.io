@@ -27,15 +27,15 @@ const seedCheckinDays = async (n: number) => {
 };
 
 describe("HomeScreen", () => {
-  it("day 0: Өскін-семя, leaf path, one primary Минутка, a bud instead of a lock", async () => {
+  it("day 0: Өскін-семя, leaf count, one primary Минутка, a bud instead of a lock", async () => {
     await consent();
     render(<HomeScreen />);
     expect(await screen.findByRole("link", { name: /Минутка · 1 мин/ })).toHaveAttribute("href", expect.stringMatching(/^\/checkin\/?$/));
-    expect(screen.getByText("Семя")).toBeInTheDocument();
-    expect(screen.getByText("0 из 7 дней")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Өскін, семя" })).toBeInTheDocument();
+    expect(screen.getByText("из 7 дней")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "0 из 7 листьев" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Тихий заход/ })).toHaveAttribute("href", expect.stringMatching(/^\/focus\/?$/));
-    expect(screen.getByText("распустится через 3 дня")).toBeInTheDocument();
+    expect(screen.getByText("Распустится через 3 дня Минутки")).toBeInTheDocument();
     expect(screen.queryByText(/Открытие недели/)).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe("HomeScreen", () => {
     d.food.breakfast = false;
     await db.checkins.put(d);
     render(<HomeScreen />);
-    expect(await screen.findByText("Минутка готова")).toBeInTheDocument();
+    expect(await screen.findByText("Сегодня отмечено")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Минутка · 1 мин/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Тест реакции · 90 секунд/ })).toHaveAttribute("href", expect.stringMatching(/^\/test\/?$/));
     expect(screen.getByRole("link", { name: /Тихий заход/ })).toHaveAttribute("href", expect.stringMatching(/^\/focus\/?$/));
@@ -62,7 +62,7 @@ describe("HomeScreen", () => {
     await db.checkins.put({ ...emptyCheckIn(), date: dayKey(), createdAt: 1, updatedAt: 1 });
     await db.focusTests.add({ date: dayKey(), takenAt: 1, score: 77 });
     render(<HomeScreen />);
-    await screen.findByText("Минутка готова");
+    await screen.findByText("Сегодня отмечено");
     expect(screen.queryByRole("link", { name: /Тест реакции/ })).not.toBeInTheDocument();
   });
 
@@ -74,11 +74,11 @@ describe("HomeScreen", () => {
     const { unmount } = render(<HomeScreen />);
     expect(await screen.findByText("Открытия копятся")).toBeInTheDocument();
     expect(screen.getByText(/Ещё 1 день с Минуткой/)).toBeInTheDocument();
-    expect(screen.getByText("Саженец")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Өскін, саженец" })).toBeInTheDocument();
     unmount();
     await seedDays(7);
     render(<HomeScreen />);
-    await screen.findByText("Саженец");
+    await screen.findByRole("img", { name: "Өскін, саженец" });
     expect(screen.queryByText(/Ещё 1 день с Минуткой/)).not.toBeInTheDocument();
   });
 
@@ -96,7 +96,7 @@ describe("HomeScreen", () => {
     await seedCheckinDays(3);
     const { unmount } = render(<HomeScreen />);
     const dialog = await screen.findByRole("dialog");
-    expect(dialog).toHaveTextContent("Открылся: Мини-тесты");
+    expect(dialog).toHaveTextContent("Открылись Мини-тесты");
     expect(dialog).toHaveTextContent("Короткие игры на внимание и память");
     expect(screen.getByRole("link", { name: "Попробовать" })).toHaveAttribute("href", expect.stringMatching(/^\/tests\/?$/));
     fireEvent.click(screen.getByRole("button", { name: "Позже" }));
@@ -104,7 +104,7 @@ describe("HomeScreen", () => {
     await waitFor(async () => expect((await db.settings.get("seenBranch"))?.value).toBe(1));
     unmount();
     render(<HomeScreen />);
-    await screen.findByText("Росток");
+    await screen.findByRole("img", { name: "Өскін, росток" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
@@ -120,7 +120,7 @@ describe("StartWeek on home", () => {
     unmount();
     await db.settings.put({ key: "profile", value: { mode: "study", consentAt: Date.now() - 9 * 86_400_000 } });
     render(<HomeScreen />);
-    await screen.findByText("Неделя");
+    await screen.findByRole("link", { name: /Минутка · 1 мин/ });
     expect(screen.queryByText("Неделя старта")).not.toBeInTheDocument();
   });
 });

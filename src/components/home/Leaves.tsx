@@ -1,54 +1,38 @@
-import type { LeafDay, LeafPath } from "@/lib/homeExtras";
-
-const LEAF = "M12 23 C4 17 4 8 12 1 C20 8 20 17 12 23Z";
-
-/** «Путь из листьев»: filled leaves = days with a Минутка. */
-export function LeafPathRow({ path }: { path: LeafPath }) {
-  return (
-    <svg viewBox={`0 0 ${path.total * 22} 24`} width={path.total * 18} height={20} role="img" aria-label={`${path.filled} из ${path.total} листьев`}>
-      {Array.from({ length: path.total }, (_, i) => (
-        <path
-          key={i}
-          d={LEAF}
-          transform={`translate(${i * 22 - 1} 0) rotate(28 12 12)`}
-          fill={i < path.filled ? "var(--color-leaf)" : "none"}
-          stroke={i < path.filled ? "none" : "var(--color-leaf-deep)"}
-          strokeOpacity={0.45}
-          strokeWidth={1.6}
-        />
-      ))}
-    </svg>
-  );
-}
+import { LEAF_PATH } from "@/components/ui/kit";
+import type { LeafDay } from "@/lib/homeExtras";
 
 const WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
-// Mood 1 → 5: lighter → deeper green. Low mood is a calm pale leaf, never grey or red.
-const MOOD_FILL = ["#C9DEC5", "#A9D88E", "#8CC97C", "#4FA36A", "#2F7D4F"] as const;
 
-/** Week strip: 7 leaf-dots coloured by the mood of each day's Минутка. */
-export function WeekLeaves({ days }: { days: LeafDay[] }) {
+/**
+ * The hero's leaf row (LeafProgress S look, §5.6) for the current 7 days: a leaf per day,
+ * filled when that day has a Минутка, today outlined. Gaps stay plain outlines (no guilt colours).
+ */
+export function WeekLeafRow({ days, size = "s" }: { days: LeafDay[]; size?: "s" | "m" }) {
+  const [w, h] = size === "m" ? [14, 20] : [10, 14];
+  const done = days.filter((d) => d.checkin).length;
   return (
-    <ol className="grid grid-cols-7 gap-1" aria-label="Последние 7 дней">
+    <div role="img" aria-label={`${done} из ${days.length} листьев за неделю`} className={`flex items-start ${size === "m" ? "gap-2" : "gap-1.5"}`}>
       {days.map((d) => {
         const [y, m, dd] = d.date.split("-").map(Number);
         const wd = WD[new Date(y!, m! - 1, dd!).getDay()];
-        const fill = d.checkin ? (d.mood ? MOOD_FILL[d.mood - 1] : "#8CC97C") : "none";
         return (
-          <li key={d.date} className="flex flex-col items-center gap-1">
-            <svg viewBox="0 0 24 24" width={26} height={26} aria-hidden>
+          <span key={d.date} className={`flex flex-col items-center gap-1 ${size === "m" ? "w-6" : "w-4"}`}>
+            <svg viewBox="7 1 10 14" width={w} height={h} aria-hidden className="overflow-visible">
               <path
-                d={LEAF}
-                fill={fill}
-                stroke={d.checkin ? "none" : "#9FC79A"}
-                strokeWidth={1.6}
-                strokeDasharray={d.checkin ? undefined : "3 2.5"}
+                d={LEAF_PATH}
+                vectorEffect="non-scaling-stroke"
+                style={{
+                  fill: d.checkin || d.today ? "var(--color-leaf-strong)" : "none",
+                  fillOpacity: d.checkin ? 1 : 0.4,
+                  stroke: d.checkin || d.today ? "var(--color-leaf-strong)" : "var(--color-line-strong)",
+                  strokeWidth: d.today && !d.checkin ? 2 : 1.5,
+                }}
               />
             </svg>
-            <span className={`text-[12px] ${d.today ? "font-semibold text-ink" : "text-muted"}`}>{wd}</span>
-            <span className="sr-only">{d.checkin ? (d.mood ? `Минутка, настроение ${d.mood} из 5` : "Минутка") : "без Минутки"}</span>
-          </li>
+            <span className={d.today ? "text-[13px] leading-4 font-semibold text-ink" : "text-[13px] leading-4 text-muted"}>{wd}</span>
+          </span>
         );
       })}
-    </ol>
+    </div>
   );
 }

@@ -14,7 +14,7 @@ describe("SettingsScreen", () => {
   it("changes mode and keeps the consent time", async () => {
     await seed();
     render(<SettingsScreen />);
-    fireEvent.click(await screen.findByLabelText(/Работаю/));
+    fireEvent.click(await screen.findByRole("radio", { name: "Работаю" }));
     expect(await screen.findByText("Сохранено")).toBeInTheDocument();
     expect((await db.settings.get("profile"))?.value).toEqual({ mode: "work", consentAt: 1_700_000_000_000 });
   });
@@ -42,7 +42,7 @@ describe("SettingsScreen", () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });
     const { container } = render(<SettingsScreen />);
-    await screen.findByText("Перенос данных");
+    await screen.findByText("Данные");
     const input = container.querySelector('input[type="file"]')!;
     fireEvent.change(input, { target: { files: [new File(["{}"], "x.json", { type: "application/json" })] } });
     expect(await screen.findByRole("alert")).toHaveTextContent("Это не файл экспорта FocusAI.");

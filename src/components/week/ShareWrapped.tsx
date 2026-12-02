@@ -5,7 +5,7 @@ import { useState } from "react";
 import { renderPng, shareOrDownload } from "@/lib/shareCard";
 import { wrappedCardSvg, type WrappedInput } from "@/lib/wrapped";
 import { DawnScene } from "@/components/brand/Oskin";
-import { btnNight } from "@/components/ui/controls";
+import { Button } from "@/components/ui/kit";
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL || window.location.host;
 
@@ -25,24 +25,18 @@ export function ShareWrapped(props: Omit<WrappedInput, "url">) {
   }
 
   return (
-    <section aria-labelledby="persona-h" className="night overflow-hidden rounded-[28px] text-center">
-      <DawnScene night stage={2} mood="happy" prop="arms-up" height={200} />
-      <div className="px-5 pt-1 pb-5">
-        <p className="text-[12px] font-semibold tracking-[.07em] text-night-muted uppercase">Твой тип недели</p>
-        <h2 id="persona-h" className="mt-2 font-display text-[26px] leading-tight font-bold text-night-ink">
-          <span aria-hidden>{persona.emoji} </span>
+    <section aria-labelledby="persona-h" className="night overflow-hidden rounded-feature text-center">
+      <DawnScene night stage={2} mood="happy" prop="arms-up" height={220} />
+      <div className="px-6 pt-2 pb-6">
+        <p className="type-label text-night-muted">Твой тип недели</p>
+        <h2 id="persona-h" className="mt-1 type-title text-[24px] leading-[30px] text-night-ink">
           {persona.title}
         </h2>
-        <p className="mt-1 text-[15px] text-night-muted">Потому что {persona.why}</p>
-        <button
-          type="button"
-          onClick={onShare}
-          disabled={status === "busy"}
-          className={`${btnNight} mt-4`}
-        >
-          <Share2 aria-hidden size={18} /> Поделиться в сторис
-        </button>
-        <p role="status" className="mt-2 text-[13px] text-night-muted empty:hidden">
+        <p className="mt-2 type-body text-night-muted">Потому что {persona.why}</p>
+        <Button variant="night" size="compact" icon={Share2} className="mt-5" onClick={onShare} disabled={status === "busy"}>
+          Поделиться в сторис
+        </Button>
+        <p role="status" className="mt-2 type-caption text-night-muted empty:hidden">
           {status === "downloaded" ? "Картинка сохранена." : status === "error" ? "Не получилось создать картинку." : ""}
         </p>
       </div>

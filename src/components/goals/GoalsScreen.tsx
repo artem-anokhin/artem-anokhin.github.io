@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Flag, Plus, Trash2, Undo2 } from "lucide-react";
+import { Check, Plus, Trash2, Undo2 } from "lucide-react";
 import type { Goal } from "@/lib/db";
 import { dayKey } from "@/lib/db";
 import {
@@ -25,12 +25,14 @@ import { plural } from "@/lib/plural";
 import { tap } from "@/lib/haptics";
 import { cardHref } from "@/lib/libraryLinks";
 import { CrisisCard } from "@/components/CrisisCard";
-import { btnPrimary } from "@/components/ui/controls";
 import { OskinHead } from "@/components/brand/Oskin";
-import { LEAF } from "@/components/library/tones";
+import { Button, Card, EmptyState, List, SectionHeader, Segmented, Sheet } from "@/components/ui/kit";
 
 const dateFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" });
-const input = "min-h-11 w-full rounded-[16px] border border-line bg-bg px-3 text-[17px] text-ink placeholder:text-muted";
+const input =
+  "h-[52px] w-full rounded-field bg-surface-2 px-4 type-body text-ink placeholder:text-muted focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-accent)] focus:outline-none";
+const fieldLabel = "mb-2 block type-label text-ink-2";
+const opt = <span className="font-normal text-muted">· необязательно</span>;
 
 function dueText(due: string): string {
   const d = daysUntil(due);
@@ -54,7 +56,7 @@ export function GoalsScreen() {
   }, []);
   useEffect(load, [load]);
 
-  if (goals === null) return <div aria-busy="true" className="h-48 animate-pulse rounded-[24px] bg-soft" />;
+  if (goals === null) return <div aria-busy="true" className="h-48 animate-pulse rounded-card bg-surface-2" />;
   const active = goals.filter((g) => !g.done);
   const reached = goals.filter((g) => g.done);
 
@@ -66,27 +68,23 @@ export function GoalsScreen() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {error && (
-        <p role="alert" className="px-4 text-[15px] text-danger">
+        <p role="alert" className="type-body font-semibold text-danger">
           {error}
         </p>
       )}
       {cheer !== null && (
-        <p role="status" className="flex animate-pop items-center gap-3 rounded-[24px] bg-steppe p-4 text-[17px] font-semibold text-ink">
+        <p role="status" className="flex animate-pop items-center gap-3 rounded-card bg-steppe p-4 type-body-strong text-ink">
           <OskinHead mood="happy" size={44} className="shrink-0" />
           Цель достигнута! Загляни в «Сад» — там новая награда.
         </p>
       )}
 
       {active.length === 0 && !adding && (
-        <section className="rounded-[24px] bg-soft p-5 text-center">
-          <span aria-hidden className={`mx-auto grid size-14 place-items-center bg-surface text-link ${LEAF}`}>
-            <Flag size={26} />
-          </span>
-          <p className="mt-3 font-display text-[18px] font-bold text-ink">Пока нет целей</p>
-          <p className="mt-1 text-[15px] text-muted">Например: «Сдать матанализ на 4+» и 3 шага к ней.</p>
-        </section>
+        <Card className="p-0">
+          <EmptyState title="Пока нет целей" text="Например: «Сдать матанализ на 4+» и 3 шага к ней." />
+        </Card>
       )}
 
       {active.map((g) => (
@@ -105,38 +103,28 @@ export function GoalsScreen() {
           onCancel={() => setAdding(false)}
         />
       ) : (
-        <button
-          type="button"
-          disabled={active.length >= MAX_GOALS}
-          onClick={() => setAdding(true)}
-          className="flex min-h-[56px] w-full items-center gap-3 rounded-[22px] border-2 border-dashed border-line bg-surface px-4 text-left text-[17px] font-semibold text-link active:bg-pressed disabled:text-muted"
-        >
-          <Plus aria-hidden size={22} /> {active.length >= MAX_GOALS ? `Не больше ${MAX_GOALS} целей сразу` : "Новая цель"}
-        </button>
+        <Button variant="secondary" full icon={Plus} disabled={active.length >= MAX_GOALS} onClick={() => setAdding(true)}>
+          {active.length >= MAX_GOALS ? `Не больше ${MAX_GOALS} целей сразу` : "Новая цель"}
+        </Button>
       )}
 
-      <p className="px-1 text-[13px] text-muted">
+      <p className="px-1 type-caption text-muted">
         Помогает записать шаг как план «Если…, то…».{" "}
-        <a href={cardHref("if-then")} className="text-link underline">
+        <a href={cardHref("if-then")} className="font-semibold text-accent-text underline underline-offset-2">
           Почему это работает
         </a>
       </p>
 
       {reached.length > 0 && (
-        <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-1 text-[15px] font-semibold text-link">
-            Достигнуто · {reached.length}
-            <span aria-hidden className="transition-transform group-open:rotate-90">
-              ›
-            </span>
-          </summary>
-          <ul className="mt-1 divide-y divide-line overflow-hidden rounded-[22px] bg-steppe">
+        <section aria-labelledby="reached-h" className="pt-4">
+          <SectionHeader id="reached-h" title="Достигнуто" meta={String(reached.length)} />
+          <List>
             {reached.map((g) => (
-              <li key={g.id} className="flex min-h-[52px] items-center gap-3 py-2 pr-1 pl-4">
-                <span aria-hidden className={`grid size-7 shrink-0 place-items-center bg-leaf text-white ${LEAF}`}>
-                  <Check size={16} strokeWidth={3} />
+              <li key={g.id} className="flex min-h-16 items-center gap-3 py-2 pr-2 pl-4">
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-field bg-steppe text-leaf-deep">
+                  <Check size={22} strokeWidth={2.5} />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[17px] text-ink">{g.title}</span>
+                <span className="min-w-0 flex-1 truncate type-body-strong text-ink">{g.title}</span>
                 <button
                   type="button"
                   aria-label={`Вернуть в активные: ${g.title}`}
@@ -144,14 +132,14 @@ export function GoalsScreen() {
                     await setGoalDone(g.id!, false).catch(() => {});
                     load();
                   }}
-                  className="grid size-11 place-items-center text-muted"
+                  className="grid size-11 place-items-center rounded-full text-muted active:bg-surface-3"
                 >
-                  <Undo2 aria-hidden size={18} />
+                  <Undo2 aria-hidden size={20} />
                 </button>
               </li>
             ))}
-          </ul>
-        </details>
+          </List>
+        </section>
       )}
     </div>
   );
@@ -164,66 +152,73 @@ function GoalCard({ goal, onChange, onReach, onError }: { goal: Goal; onChange: 
   const allDone = goal.steps.length > 0 && p === 1;
 
   return (
-    <section aria-labelledby={`goal-${goal.id}`} className="rounded-[24px] border border-line bg-surface p-4">
+    <section aria-labelledby={`goal-${goal.id}`} className="rounded-card bg-surface p-5 e1">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 id={`goal-${goal.id}`} className="font-display text-[19px] leading-tight font-bold text-ink">
+          <h2 id={`goal-${goal.id}`} className="type-title text-ink">
             {goal.title}
           </h2>
-          {goal.why && <p className="mt-1 text-[15px] text-muted">{goal.why}</p>}
-          {goal.due && <p className="mt-1 text-[13px] font-semibold text-s-rest-ink">{dueText(goal.due)}</p>}
+          {goal.why && <p className="mt-1 type-body text-muted">{goal.why}</p>}
+          {goal.due && <p className="mt-1 type-caption font-semibold text-ink-2">{dueText(goal.due)}</p>}
           {(goal.obstacle || goal.plan) && (
-            <dl className="mt-3 space-y-2 rounded-[20px] bg-apricot-soft p-3 text-[15px]">
+            <dl className="mt-3 space-y-2 border-t border-line pt-3 type-body">
               {goal.obstacle && (
                 <div>
-                  <dt className="text-[12px] font-semibold text-s-food-ink uppercase">Препятствие</dt>
+                  <dt className="type-label text-muted">Препятствие</dt>
                   <dd className="text-ink">{goal.obstacle}</dd>
                 </div>
               )}
               {goal.plan && (
                 <div>
-                  <dt className="text-[12px] font-semibold text-s-food-ink uppercase">План «если…, то…»</dt>
+                  <dt className="type-label text-muted">План «если…, то…»</dt>
                   <dd className="font-semibold text-ink">{goal.plan}</dd>
                 </div>
               )}
             </dl>
           )}
         </div>
-        <button type="button" aria-label={`Удалить цель «${goal.title}»`} onClick={() => setConfirmDel(true)} className="-mt-2 -mr-2 grid size-11 place-items-center text-muted">
-          <Trash2 aria-hidden size={18} />
+        <button type="button" aria-label={`Удалить цель «${goal.title}»`} onClick={() => setConfirmDel(true)} className="-mt-2 -mr-3 grid size-11 shrink-0 place-items-center rounded-full text-muted active:bg-surface-3">
+          <Trash2 aria-hidden size={20} />
         </button>
       </div>
 
-      {confirmDel && (
-        <div role="group" aria-label="Удалить цель?" className="mt-3 flex items-center gap-2 rounded-[18px] bg-danger-tint p-3">
-          <span className="flex-1 text-[15px] text-ink">Удалить цель и её шаги?</span>
-          <button type="button" onClick={() => setConfirmDel(false)} className="min-h-11 px-3 text-[15px] text-link">
-            Нет
-          </button>
-          <button
-            type="button"
-            onClick={async () => {
-              await deleteGoal(goal.id!).catch(() => {});
-              onChange();
-            }}
-            className="min-h-11 px-3 text-[15px] font-semibold text-danger"
-          >
-            Удалить
-          </button>
-        </div>
-      )}
+      <Sheet
+        open={confirmDel}
+        onClose={() => setConfirmDel(false)}
+        title="Удалить цель и её шаги?"
+        actions={
+          <>
+            <Button
+              variant="danger"
+              full
+              onClick={async () => {
+                await deleteGoal(goal.id!).catch(() => {});
+                setConfirmDel(false);
+                onChange();
+              }}
+            >
+              Удалить
+            </Button>
+            <Button variant="ghost" full onClick={() => setConfirmDel(false)}>
+              Нет
+            </Button>
+          </>
+        }
+      >
+        <p>«{goal.title}» исчезнет с этого устройства.</p>
+      </Sheet>
 
       {goal.steps.length > 0 && (
         <>
-          <div className="mt-3 flex items-center gap-2" aria-hidden>
-            <div className="h-2.5 flex-1 rounded-full bg-steppe">
-              <div className="h-full rounded-full bg-leaf transition-[width] duration-500" style={{ width: `${p * 100}%` }} />
+          <div className="mt-4 flex items-center gap-3" aria-hidden>
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
+              <div className="h-full rounded-full bg-leaf-strong transition-[width] duration-500" style={{ width: `${p * 100}%` }} />
             </div>
-            <span className="text-[13px] text-muted tabular-nums">
-              {goal.steps.filter((s) => s.done).length}/{goal.steps.length}
+            <span className="type-caption font-medium text-muted tabular-nums">
+              {goal.steps.filter((s) => s.done).length} из {goal.steps.length}
             </span>
           </div>
-          <ul className="mt-2">
+          <ul className="mt-2 divide-y divide-line">
             {goal.steps.map((s, i) => (
               <li key={i}>
                 <button
@@ -235,15 +230,17 @@ function GoalCard({ goal, onChange, onReach, onError }: { goal: Goal; onChange: 
                     if (!s.done) tap("light");
                     onChange();
                   }}
-                  className="flex min-h-11 w-full items-center gap-3 text-left"
+                  className="flex min-h-12 w-full items-center gap-3 py-2 text-left"
                 >
                   <span
                     aria-hidden
-                    className={`grid size-7 shrink-0 place-items-center border-2 ${LEAF} ${s.done ? "border-leaf bg-leaf text-white" : "border-leaf"}`}
+                    className={`grid size-7 shrink-0 place-items-center rounded-full transition-colors ${
+                      s.done ? "bg-leaf-strong text-white motion-safe:animate-pop" : "shadow-[inset_0_0_0_2px_var(--color-line-strong)]"
+                    }`}
                   >
-                    {s.done && <Check size={14} strokeWidth={3} />}
+                    {s.done && <Check size={16} strokeWidth={3} />}
                   </span>
-                  <span className={`text-[17px] ${s.done ? "text-muted line-through" : "text-ink"}`}>{s.text}</span>
+                  <span className={`type-body ${s.done ? "text-muted" : "text-ink"}`}>{s.text}</span>
                 </button>
               </li>
             ))}
@@ -253,7 +250,7 @@ function GoalCard({ goal, onChange, onReach, onError }: { goal: Goal; onChange: 
 
       {goal.steps.length < MAX_STEPS && (
         <form
-          className="mt-2 flex gap-2"
+          className="mt-3 flex gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
             const r = await addStep(goal.id!, step).catch(() => null);
@@ -269,9 +266,9 @@ function GoalCard({ goal, onChange, onReach, onError }: { goal: Goal; onChange: 
           </label>
           <input id={`step-${goal.id}`} value={step} maxLength={STEP_MAX} onChange={(e) => setStep(e.target.value)} placeholder="+ шаг" autoComplete="off" className={input} />
           {step.trim() && (
-            <button type="submit" className="min-h-11 shrink-0 px-3 text-[15px] font-semibold text-link">
+            <Button type="submit" variant="ghost" className="shrink-0 px-3">
               Добавить
-            </button>
+            </Button>
           )}
         </form>
       )}
@@ -281,9 +278,9 @@ function GoalCard({ goal, onChange, onReach, onError }: { goal: Goal; onChange: 
         </div>
       )}
 
-      <button type="button" onClick={onReach} className={`${allDone ? btnPrimary : "min-h-11 text-[15px] font-semibold text-link"} mt-3 w-full`}>
+      <Button variant={allDone ? "primary" : "ghost"} full className="mt-3" onClick={onReach}>
         {allDone ? "Цель достигнута" : "Отметить цель достигнутой"}
-      </button>
+      </Button>
     </section>
   );
 }
@@ -301,7 +298,7 @@ function NewGoal({ onDone, onCancel }: { onDone: (ok: boolean, msg?: string) => 
   return (
     <form
       aria-label="Новая цель"
-      className="space-y-3 rounded-[24px] border border-line bg-surface p-4"
+      className="space-y-5 rounded-card bg-surface p-5 e1"
       onSubmit={async (e) => {
         e.preventDefault();
         const r = await addGoal({
@@ -323,70 +320,62 @@ function NewGoal({ onDone, onCancel }: { onDone: (ok: boolean, msg?: string) => 
           );
       }}
     >
-      <fieldset>
-        <legend className="sr-only">Способ</legend>
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-soft p-1">
-          {(
-            [
-              ["steps", "Цель и шаги"],
-              ["woop", "Метод WOOP"],
-            ] as const
-          ).map(([k, l]) => (
-            <label
-              key={k}
-              className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full text-[15px] font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent ${method === k ? "bg-surface text-ink" : "text-link"}`}
-            >
-              <input type="radio" name="method" checked={method === k} onChange={() => setMethod(k)} className="sr-only" />
-              {l}
-            </label>
-          ))}
-        </div>
+      <div>
+        <Segmented
+          label="Способ"
+          options={[
+            { value: "steps", label: "Цель и шаги" },
+            { value: "woop", label: "Метод WOOP" },
+          ]}
+          value={method}
+          onChange={setMethod}
+        />
         {woop && (
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-3 type-caption text-muted">
             Желание → лучший результат → главное препятствие внутри себя → план «Если…, то…».{" "}
-            <a href={cardHref("woop")} className="text-link underline">
+            <a href={cardHref("woop")} className="font-semibold text-accent-text underline underline-offset-2">
               Почему работает
             </a>
           </p>
         )}
-      </fieldset>
-      <div>
-        <label htmlFor="g-title" className="block text-[15px] font-semibold text-ink">
-          {woop ? "Желание" : "Цель"}
-        </label>
-        <input id="g-title" required value={title} maxLength={GOAL_TITLE_MAX} onChange={(e) => setTitle(e.target.value)} placeholder="Например, сдать сессию без долгов" autoComplete="off" className={`${input} mt-1.5`} />
       </div>
       <div>
-        <label htmlFor="g-why" className="block text-[15px] font-semibold text-ink">
-          {woop ? "Лучший результат — представь его" : "Зачем мне это"} <span className="font-normal text-muted">· необязательно</span>
+        <label htmlFor="g-title" className={fieldLabel}>
+          {woop ? "Желание" : "Цель"}
         </label>
-        <input id="g-why" value={why} maxLength={GOAL_WHY_MAX} onChange={(e) => setWhy(e.target.value)} placeholder={woop ? "Спокойное лето и гордость за себя" : "Чтобы летом спокойно отдохнуть"} autoComplete="off" className={`${input} mt-1.5`} />
+        <input id="g-title" required value={title} maxLength={GOAL_TITLE_MAX} onChange={(e) => setTitle(e.target.value)} placeholder="Например, сдать сессию без долгов" autoComplete="off" className={input} />
+      </div>
+      <div>
+        <label htmlFor="g-why" className={fieldLabel}>
+          {woop ? "Лучший результат — представь его" : "Зачем мне это"} {opt}
+        </label>
+        <input id="g-why" value={why} maxLength={GOAL_WHY_MAX} onChange={(e) => setWhy(e.target.value)} placeholder={woop ? "Спокойное лето и гордость за себя" : "Чтобы летом спокойно отдохнуть"} autoComplete="off" className={input} />
       </div>
       {woop && (
         <>
           <div>
-            <label htmlFor="g-obst" className="block text-[15px] font-semibold text-ink">
+            <label htmlFor="g-obst" className={fieldLabel}>
               Главное препятствие во мне
             </label>
-            <input id="g-obst" value={obstacle} maxLength={WOOP_MAX} onChange={(e) => setObstacle(e.target.value)} placeholder="Вечером залипаю в телефон" autoComplete="off" className={`${input} mt-1.5`} />
+            <input id="g-obst" value={obstacle} maxLength={WOOP_MAX} onChange={(e) => setObstacle(e.target.value)} placeholder="Вечером залипаю в телефон" autoComplete="off" className={input} />
           </div>
           <div>
-            <label htmlFor="g-plan" className="block text-[15px] font-semibold text-ink">
+            <label htmlFor="g-plan" className={fieldLabel}>
               План: если {obstacle.trim() ? `«${obstacle.trim()}»` : "это случится"}, то я…
             </label>
-            <input id="g-plan" value={plan} maxLength={WOOP_MAX} onChange={(e) => setPlan(e.target.value)} placeholder="кладу телефон в другую комнату и ставлю таймер на 25 минут" autoComplete="off" className={`${input} mt-1.5`} />
+            <input id="g-plan" value={plan} maxLength={WOOP_MAX} onChange={(e) => setPlan(e.target.value)} placeholder="кладу телефон в другую комнату и ставлю таймер на 25 минут" autoComplete="off" className={input} />
           </div>
         </>
       )}
       <div>
-        <label htmlFor="g-due" className="block text-[15px] font-semibold text-ink">
-          Срок <span className="font-normal text-muted">· необязательно</span>
+        <label htmlFor="g-due" className={fieldLabel}>
+          Срок {opt}
         </label>
-        <input id="g-due" type="date" value={due} min={dayKey()} onChange={(e) => setDue(e.target.value)} className={`${input} mt-1.5`} />
+        <input id="g-due" type="date" value={due} min={dayKey()} onChange={(e) => setDue(e.target.value)} className={input} />
       </div>
       <fieldset>
-        <legend className="text-[15px] font-semibold text-ink">Первые шаги</legend>
-        <div className="mt-1.5 space-y-2">
+        <legend className={fieldLabel}>Первые шаги</legend>
+        <div className="space-y-2">
           {steps.map((s, i) => (
             <input
               key={i}
@@ -402,13 +391,13 @@ function NewGoal({ onDone, onCancel }: { onDone: (ok: boolean, msg?: string) => 
         </div>
       </fieldset>
       {hasCrisisWording(`${title} ${why} ${obstacle} ${plan} ${steps.join(" ")}`) && <CrisisCard />}
-      <div className="flex gap-2">
-        <button type="submit" className={`${btnPrimary} flex-1`}>
+      <div className="flex flex-col gap-2">
+        <Button type="submit" full>
           Сохранить
-        </button>
-        <button type="button" onClick={onCancel} className="min-h-11 flex-1 text-[17px] text-link">
+        </Button>
+        <Button variant="ghost" full onClick={onCancel}>
           Отмена
-        </button>
+        </Button>
       </div>
     </form>
   );

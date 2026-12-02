@@ -5,23 +5,42 @@ import { useEffect, useState } from "react";
 import { emptyCheckIn, type CheckInData } from "@/lib/checkin";
 import { db, dayKey, saveCheckIn, type CheckIn } from "@/lib/db";
 import { getProfile, type Profile } from "@/lib/settings";
-import { btnPrimary, btnSecondary } from "@/components/ui/controls";
-import { DropIcon } from "@/components/ui/visuals";
-import { Oskin, type OskinStage } from "@/components/brand/Oskin";
+import { Card, buttonClass } from "@/components/ui/kit";
+import { DawnScene, type OskinStage } from "@/components/brand/Oskin";
+import { WeekLeafRow } from "@/components/home/Leaves";
 import { STAGES, STAGE_AT } from "@/lib/tree";
 import { loadUnlocks, type UnlockState } from "@/lib/unlocks";
 import { plural } from "@/lib/plural";
 import { loadTree } from "@/lib/garden";
 import { CheckInWizard } from "./CheckInWizard";
 import { TAG_SPHERES, recentCustom, tagLabels, withoutTags, type TagSphere } from "@/lib/tags";
-import { weekEcho } from "@/lib/homeExtras";
+import { leafPath, weekEcho, weekLeaves, type LeafDay } from "@/lib/homeExtras";
 import { NewAwardChip } from "@/components/tree/NewAwardChip";
 
 type State =
   | { kind: "loading" }
   | { kind: "error" }
   | { kind: "wizard"; profile: Profile; prefill: CheckInData; isEdit: boolean; recent: Record<TagSphere, string[]> }
-  | { kind: "done"; isEdit: boolean; stage: number; next: string[]; tags: string[]; echo: string | null; stageUp: boolean; testsOpen: boolean };
+  | { kind: "done"; isEdit: boolean; stage: number; next: string[]; tags: string[]; echo: string | null; stageUp: boolean; leaves: LeafDay[]; progress: Progress };
+
+/** Where the week stands after this Минутка: the eyebrow and the line under the leaves. */
+type Progress = { eyebrow: string; line: string };
+
+const DAYS: [string, string, string] = ["день", "дня", "дней"];
+
+function progressOf(unlocks: UnlockState | null, next: string[]): Progress {
+  if (!unlocks) return { eyebrow: "Минутка", line: next[0] ?? "" };
+  const path = leafPath(unlocks);
+  if (path.rest === "до первого открытия") {
+    const left = path.total - path.filled;
+    return {
+      eyebrow: `День ${path.filled} из ${path.total}`,
+      line: left > 0 ? `До первого открытия — ${left} ${plural(left, DAYS)}` : "Первое открытие уже ждёт тебя",
+    };
+  }
+  const days = unlocks.daysWithData;
+  return { eyebrow: `${days}-й день с Минуткой`, line: next[0] ?? "Все ветки открыты" };
+}
 
 /** Strip storage fields so a row can seed the wizard. */
 function toData(row: CheckIn): CheckInData {
@@ -55,8 +74,8 @@ export function CheckInFlow() {
     return (
       <div className="grid min-h-dvh place-items-center p-6 text-center">
         <div>
-          <p className="text-ink">Не удалось открыть данные на этом устройстве.</p>
-          <Link href="/" className={`${btnPrimary} mt-4`}>
+          <p className="type-body text-ink">Не удалось открыть данные на этом устройстве.</p>
+          <Link href="/" className={`${buttonClass("primary")} mt-4`}>
             На сегодня
           </Link>
         </div>
@@ -91,7 +110,8 @@ export function CheckInFlow() {
           tags: TAG_SPHERES.flatMap((s) => tagLabels(row, s)),
           stageUp: !!before && !!tree && tree.stage > before.stage,
           echo: weekEcho(row, all),
-          testsOpen: !!unlocks?.open.has("tests"),
+          leaves: weekLeaves(all, dayKey()),
+          progress: progressOf(unlocks, next),
         });
       }}
     />
@@ -113,14 +133,15 @@ function whatsNext(stage: number, drops: number, unlocks: UnlockState | null): s
   return out;
 }
 
+/** Минутка finish (§7.5): a full-screen moment on --bg with the dawn scene and the week's leaves. */
 function Done({
   isEdit,
   stage,
-  next,
   tags,
   echo,
   stageUp,
-  testsOpen,
+  leaves,
+  progress,
 }: {
   isEdit: boolean;
   stage: number;
@@ -128,67 +149,70 @@ function Done({
   tags: string[];
   echo: string | null;
   stageUp: boolean;
-  testsOpen: boolean;
+  leaves: LeafDay[];
+  progress: Progress;
 }) {
   const oskinStage = Math.max(0, Math.min(4, stage)) as OskinStage;
+  const title = stageUp ? `Новая стадия — «${STAGES[stage]}»` : isEdit ? "Минутка обновлена" : "Готово. Лист есть";
   return (
-    <div className="flex min-h-dvh flex-col bg-steppe px-4 pt-12 pb-[calc(16px+env(safe-area-inset-bottom))] text-center text-[#1B2540]">
-      <div className="mx-auto w-full max-w-md flex-1">
-        {!isEdit && (
-          <p className="inline-flex animate-drop items-center gap-2 rounded-full bg-white px-4 py-2 text-[15px] font-semibold">
-            <DropIcon size={20} /> +1 лист
-          </p>
-        )}
-        <div className="relative mx-auto mt-4 flex w-[190px] justify-center">
-          <Oskin stage={oskinStage} mood="happy" prop={stageUp ? "arms-up" : "wave"} size={190} animated title={`Өскін: ${STAGES[oskinStage]}`} />
-          {!isEdit && <FlyingLeaf crownTop={oskinStage <= 1 ? "48%" : "22%"} />}
+    <div className="flex min-h-dvh flex-col bg-bg text-ink">
+      <div className="mx-auto w-full max-w-[480px] flex-1 pt-12">
+        <div className="relative">
+          <DawnScene stage={oskinStage} mood="happy" prop="arms-up" height={240} heroScale={oskinStage === 0 ? 1.6 : 1} title={`Өскін: ${STAGES[oskinStage]}`} />
+          {!isEdit && <FlyingLeaf crownTop={oskinStage <= 1 ? "58%" : "30%"} />}
         </div>
-        <h1 className="mt-4 font-display text-[26px] leading-tight font-bold" role="status">
-          {stageUp ? `Новая стадия — «${STAGES[stage]}»!` : isEdit ? "Минутка обновлена" : "Минутка засчитана"}
-        </h1>
-        {stageUp && (
-          <Link href="/tree/" className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-link underline underline-offset-4">
-            Посмотреть сад и поделиться
-          </Link>
-        )}
-        <p className="mt-2 text-[17px] text-muted">
-          {isEdit ? "Изменения сохранены только на этом устройстве." : "Өскін подрос. Ответы остаются только на этом устройстве."}
-        </p>
-        {echo && <p className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-[#2F7D4F]">{echo}</p>}
-        {tags.length > 0 && (
-          <p className="mt-3 text-[15px]" aria-label={`Твой день: ${tags.join(", ")}`}>
-            {tags.slice(0, 6).join(" · ")}
-            {tags.length > 6 ? ` · +${tags.length - 6}` : ""}
-          </p>
-        )}
-        {!isEdit && (
-          <div className="mt-5">
-            <NewAwardChip />
-          </div>
-        )}
-        {!isEdit && next.length > 0 && (
-          <ul className="mt-6 space-y-2 text-left" aria-label="Что дальше">
-            {next.map((t) => (
-              <li key={t} className="flex items-start gap-3 rounded-[20px] bg-white px-4 py-3 text-[15px]">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden className="mt-0.5 shrink-0">
-                  <path d="M12 22 V13" stroke="#2F7D4F" strokeWidth="2.4" strokeLinecap="round" />
-                  <path d="M12 14 C6 12 6 5 12 2 C18 5 18 12 12 14Z" fill="#A9D88E" />
-                </svg>
-                {t}
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="px-5">
+          <p className="mt-6 text-center type-label-caps text-leaf-deep">{isEdit ? "Изменения сохранены" : progress.eyebrow}</p>
+          <h1 className="mt-2 text-center type-display text-balance" role="status">
+            {title}
+          </h1>
+          <Card className="mt-4">
+            <div className="flex justify-center">
+              <WeekLeafRow days={leaves} size="m" />
+            </div>
+            {progress.line && <p className="mt-3 text-center type-caption text-muted">{progress.line}</p>}
+          </Card>
+          {(tags.length > 0 || echo) && (
+            <Card as="section" className="mt-3" aria-labelledby="day-h">
+              <h2 id="day-h" className="type-body-strong text-ink">
+                Твой день
+              </h2>
+              {tags.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-2" aria-label={`Твой день: ${tags.join(", ")}`}>
+                  {tags.slice(0, 6).map((t) => (
+                    <li key={t} className="inline-flex h-9 items-center rounded-full bg-surface-2 px-3.5 text-[14px] leading-[18px] font-semibold text-ink-2">
+                      {t}
+                    </li>
+                  ))}
+                  {tags.length > 6 && <li className="inline-flex h-9 items-center px-1 type-caption text-muted">+{tags.length - 6}</li>}
+                </ul>
+              )}
+              {echo && <p className="mt-3 type-caption text-muted">{echo}</p>}
+            </Card>
+          )}
+          {!isEdit && (
+            <div className="mt-4 flex justify-center">
+              <NewAwardChip />
+            </div>
+          )}
+          <p className="mt-4 text-center type-caption text-muted">Ответы хранятся только на этом устройстве.</p>
+        </div>
       </div>
-      <div className="mx-auto mt-6 grid w-full max-w-md gap-3">
-        <Link href="/" className={btnPrimary}>
-          На сегодня
-        </Link>
-        {!isEdit && testsOpen && (
-          <Link href="/test/" className={btnSecondary}>
-            Пройти тест фокуса
+      <div className="sticky bottom-0 bg-bg">
+        <div className="mx-auto grid w-full max-w-[480px] gap-2 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+          <Link href="/" className={buttonClass("primary", { full: true })}>
+            На главную
           </Link>
-        )}
+          {stageUp ? (
+            <Link href="/tree/" className={buttonClass("ghost", { full: true })}>
+              Посмотреть сад
+            </Link>
+          ) : (
+            <Link href="/focus/" className={buttonClass("ghost", { full: true })}>
+              Тихий заход на 25 минут
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -214,8 +238,8 @@ function FlyingLeaf({ crownTop }: { crownTop: string }) {
       <style>{LEAF_FLY_CSS}</style>
       <span aria-hidden className="leaf-fly pointer-events-none absolute left-1/2 -ml-2" style={{ top: crownTop }}>
         <svg width="16" height="16" viewBox="0 0 16 16">
-          <path d="M2 14 C2 6 6 2 14 2 C14 10 10 14 2 14Z" fill="#4FA36A" />
-          <path d="M3 13 L11 5" stroke="#2F7D4F" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M2 14 C2 6 6 2 14 2 C14 10 10 14 2 14Z" style={{ fill: "var(--color-leaf)" }} />
+          <path d="M3 13 L11 5" style={{ stroke: "var(--color-leaf-deep)" }} strokeWidth="1.2" strokeLinecap="round" />
         </svg>
       </span>
     </>

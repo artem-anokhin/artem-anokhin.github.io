@@ -8,7 +8,7 @@ import { loadTree } from "@/lib/garden";
 import { getStart } from "@/lib/start";
 import { loadUnlocks, type UnlockState } from "@/lib/unlocks";
 import { DawnScene, Oskin, STAGE_NAMES, type OskinStage } from "@/components/brand/Oskin";
-import { btnPrimary } from "@/components/ui/controls";
+import { Button, Card, FeatureCard, LEAF_PATH, List, Row, SectionHeader, Sheet, Stat, buttonClass } from "@/components/ui/kit";
 import { plural } from "@/lib/plural";
 import { GrowthMap } from "./GrowthMap";
 import { ShareWeek } from "./ShareWeek";
@@ -16,11 +16,24 @@ import { Awards } from "./Awards";
 
 type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; tree: TreeState; unlocks: UnlockState; name?: string };
 
-const label = "text-[12px] font-semibold tracking-[.07em] uppercase";
+const SOURCES = ["Минутка", "Мини-тест", "Тихий заход до конца", "Хотя бы одна привычка", "День «Эксперимента недели»"];
+
+/** Small apricot flower (only flowers and sun are apricot). */
+function Flower() {
+  return (
+    <svg viewBox="0 0 24 24" width={48} height={48} aria-hidden className="shrink-0">
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse key={a} cx={12} cy={6.8} rx={3.3} ry={4.8} fill="var(--color-apricot)" transform={`rotate(${a} 12 12)`} />
+      ))}
+      <circle cx={12} cy={12} r={2.8} fill="var(--color-apricot-soft)" />
+    </svg>
+  );
+}
 
 export function TreeScreen() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [reload, setReload] = useState(0);
+  const [leaves, setLeaves] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -41,15 +54,17 @@ export function TreeScreen() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
-  if (state.kind === "loading") return <div aria-busy role="status" aria-label="Загрузка" className="h-96 animate-pulse rounded-[28px] bg-garden" />;
+  if (state.kind === "loading") return <div aria-busy role="status" aria-label="Загрузка" className="h-96 animate-pulse rounded-feature bg-surface-2" />;
   if (state.kind === "error") {
     return (
-      <section role="alert" className="rounded-[24px] bg-surface p-5">
-        <p className="text-ink">Не удалось загрузить данные с устройства.</p>
-        <button type="button" className={`${btnPrimary} btn-lip mt-4`} onClick={() => setReload((n) => n + 1)}>
+      <Card as="section" className="space-y-4">
+        <p role="alert" className="type-body text-ink">
+          Не удалось загрузить данные с устройства.
+        </p>
+        <Button full onClick={() => setReload((n) => n + 1)}>
           Повторить
-        </button>
-      </section>
+        </Button>
+      </Card>
     );
   }
 
@@ -62,21 +77,21 @@ export function TreeScreen() {
   // Week facts are shown as numbers below; keep only the friendly line.
   const line = treeMessages(tree).find((m) => !/^(За 7 дней|Лучший Focus Score недели)/.test(m.text));
   const title = `Өскін${name ? ` «${name}»` : ""}: ${stageName.toLowerCase()}${tree.wilting ? ", отдыхает" : ""}`;
-  const next = unlocks.next;
 
   return (
-    <div className="space-y-7">
-      <section id="tree-card" aria-labelledby="garden-title" className="-mx-4 -mt-4 overflow-hidden bg-soft md:mx-0 md:mt-0 md:rounded-[28px]">
-        <header className="px-5 pt-6">
-          <p className={`${label} text-leaf-deep`}>{days > 0 ? `Глава 1 · день ${days}` : "Глава 1 · начало"}</p>
-          <h1 id="garden-title" className="mt-1 font-display text-[34px] leading-tight font-bold text-ink">
-            Сад
-          </h1>
-          <p className="mt-1 text-[15px] text-muted">
-            {tree.drops} {plural(tree.drops, ["лист", "листа", "листьев"])} · ни один не потерян
-          </p>
-        </header>
-        <DawnScene stage={stage} mood={mood} height={230} animated title={title} />
+    <div>
+      <header>
+        <p className="type-label-caps text-muted">{days > 0 ? `Глава 1 · день ${days}` : "Глава 1 · начало"}</p>
+        <h1 id="garden-title" className="mt-1 type-display text-ink">
+          Сад
+        </h1>
+        <p className="mt-1 type-caption text-muted">
+          {tree.drops} {plural(tree.drops, ["лист", "листа", "листьев"])} · ни один не потерян
+        </p>
+      </header>
+
+      <section id="tree-card" aria-labelledby="garden-title" className="-mx-5 mt-4">
+        <DawnScene stage={stage} mood={mood} height={260} heroScale={stage === 0 ? 1.6 : 1.15} title={title} className="block" />
         {/* Clean Өскін for the share card (story image), not shown on screen. */}
         <div id="share-oskin" hidden>
           <Oskin stage={stage} mood={mood} title={title} size={200} grain />
@@ -84,122 +99,78 @@ export function TreeScreen() {
       </section>
 
       {line && (
-        <section aria-label="Сообщение" className="rounded-[24px] bg-surface p-4">
-          <p className="text-[16px] text-ink">
+        <section aria-label="Сообщение" className="relative -mt-6 rounded-card bg-surface p-5 e1">
+          <p className="type-body text-ink">
             <span className="font-semibold">{name ? `«${name}»` : "Өскін"}: </span>
             {line.text}
           </p>
           {line.source && (
-            <a href={line.source.url} target="_blank" rel="noopener noreferrer" className="mt-1 flex min-h-11 items-center text-[13px] text-muted underline">
+            <a href={line.source.url} target="_blank" rel="noopener noreferrer" className="-mb-2 flex min-h-11 items-center type-caption text-muted underline underline-offset-2">
               Источник: {line.source.name}
               <span className="sr-only"> (откроется в новой вкладке)</span>
             </a>
           )}
           {(tree.wilting || days === 0) && (
-            <Link href="/checkin/" className={`${btnPrimary} btn-lip mt-3 w-full`}>
+            <Link href="/checkin/" className={`${buttonClass("primary", { full: true })} mt-4`}>
               Сделать Минутку
             </Link>
           )}
         </section>
       )}
 
-      <GrowthMap unlocks={unlocks} />
+      <div className="mt-8">
+        <GrowthMap unlocks={unlocks} />
+      </div>
 
-      {next && (
-        <section aria-label="Следующая ветка" className="flex items-center gap-3 rounded-[24px] bg-garden p-4">
-          <svg viewBox="0 0 24 24" width={28} height={28} aria-hidden className="shrink-0">
-            <path d="M12 22 V13" stroke="#2F7D4F" strokeWidth={2.4} strokeLinecap="round" />
-            <path d="M12 14 C6 12 6 5 12 2 C18 5 18 12 12 14Z" fill="#A9D88E" />
-          </svg>
-          <p className="text-[15px] text-ink">
-            <span className="block font-semibold">Следующая ветка — {next.branch.name}</span>
-            {unlocks.showAll
-              ? "Функции уже открыты в настройках, а ветка распустится сама"
-              : `Распустится через ${next.daysLeft} ${plural(next.daysLeft, ["день", "дня", "дней"])} с Минуткой`}
-          </p>
-        </section>
-      )}
-
-      <section aria-labelledby="always-title" className="rounded-[24px] bg-surface p-4">
-        <h2 id="always-title" className={`${label} text-muted`}>
-          Всегда доступно
-        </h2>
-        <ul className="mt-2 flex flex-wrap gap-2">
-          {(
-            [
-              ["/settings/#s-about", "Помощь 111 · 150", LifeBuoy],
-              ["/library/", "Полка знаний", BookOpen],
-              ["/settings/#s-export", "Экспорт и удаление", Download],
-            ] as const
-          ).map(([href, text, Icon]) => (
-            <li key={href}>
-              <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-soft px-3.5 text-[14px] font-semibold text-link">
-                <Icon aria-hidden size={16} />
-                {text}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="week-title">
-        <h2 id="week-title" className="px-1 pb-3 font-display text-[20px] font-bold text-ink">
-          Эта неделя
-        </h2>
-        <dl className="grid grid-cols-4 divide-x divide-line rounded-[24px] bg-surface py-4 text-center">
-          {[
-            ["Минутки", String(tree.week.checkins)],
-            ["Тесты", String(tree.week.tests)],
-            ["Заходы", String(tree.week.sessions)],
-            ["Лучший", tree.week.best ? String(tree.week.best.score) : "—"],
-          ].map(([k, v]) => (
-            <div key={k} className="px-1">
-              <dd className="font-display text-[24px] font-black text-ink tabular-nums">{v}</dd>
-              <dt className="mt-1 text-[13px] text-muted">{k}</dt>
-            </div>
-          ))}
-        </dl>
+      <section aria-labelledby="week-title" className="mt-8">
+        <SectionHeader id="week-title" title="Эта неделя" action={{ label: "Откуда листья", onClick: () => setLeaves(true) }} />
+        <div className="grid grid-cols-2 gap-3">
+          <Stat tile size="s" value={tree.week.checkins} caption="Минутки" />
+          <Stat tile size="s" value={tree.week.tests} caption="Тесты" />
+          <Stat tile size="s" value={tree.week.sessions} caption="Заходы" />
+          <Stat tile size="s" value={tree.week.best ? tree.week.best.score : "—"} caption="Лучший" />
+        </div>
         <ShareWeek stageName={stageName.toLowerCase()} activeDays={tree.week.checkins} />
       </section>
 
-      <div className="rounded-[28px] bg-garden px-2 py-4 empty:hidden">
+      <div className="mt-8 empty:hidden">
         <Awards stage={tree.stage} />
       </div>
 
-      <section aria-label="Настоящие деревья" className="flex items-center gap-3 rounded-[24px] bg-apricot-soft p-4 text-ink">
-        <svg viewBox="0 0 24 24" width={32} height={32} aria-hidden className="shrink-0">
-          {[0, 72, 144, 216, 288].map((a) => (
-            <ellipse key={a} cx={12} cy={7} rx={3.2} ry={4.6} fill="#EE8A4D" transform={`rotate(${a} 12 12)`} />
-          ))}
-          <circle cx={12} cy={12} r={2.6} fill="#FCE3D0" />
-        </svg>
-        <p className="text-[15px]">
-          Когда Өскін зацветёт, партнёры посадят настоящее дерево. <span className="text-muted">(партнёров ищем)</span>
-        </p>
+      <section aria-label="Настоящие деревья" className="mt-8">
+      <FeatureCard as="div" tone="apricot">
+        <div className="flex items-center gap-4">
+          <Flower />
+          <p className="type-body">
+            Когда Өскін зацветёт, партнёры посадят настоящее дерево. <span className="text-apricot-ink">(партнёров ищем)</span>
+          </p>
+        </div>
+      </FeatureCard>
       </section>
 
-      <details className="group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-1 text-[15px] font-semibold text-link">
-          Откуда листья
-          <span aria-hidden className="transition-transform group-open:rotate-90">›</span>
-        </summary>
-        <ul className="mt-1 divide-y divide-line overflow-hidden rounded-[24px] bg-surface">
-          {[
-            ["Минутка", "bg-navy"],
-            ["Мини-тест", "bg-accent"],
-            ["Тихий заход до конца", "bg-s-sleep"],
-            ["Хотя бы одна привычка", "bg-s-activity"],
-            ["День «Эксперимента недели»", "bg-leaf"],
-          ].map(([k, c]) => (
-            <li key={k} className="flex min-h-14 items-center gap-3 px-4">
-              <span aria-hidden className={`size-2.5 -rotate-45 rounded-[50%_50%_50%_2px] ${c}`} />
-              <span className="flex-1 font-medium text-ink">{k}</span>
-              <span className="text-[14px] font-semibold text-muted">+1 в день</span>
+      <section aria-labelledby="always-title" className="mt-8">
+        <SectionHeader id="always-title" title="Всегда доступно" />
+        <List>
+          <Row href="/settings/#s-about" icon={LifeBuoy} iconClass="bg-apricot-soft text-apricot-ink" title="Помощь 111 · 150" subtitle="Если тяжело" chevron />
+          <Row href="/library/" icon={BookOpen} iconClass="bg-soft text-accent-text" title="Полка знаний" subtitle="Карточки с источниками" chevron />
+          <Row href="/settings/#s-export" icon={Download} iconClass="bg-steppe text-leaf-deep" title="Экспорт и удаление" subtitle="Данные на устройстве" chevron />
+        </List>
+      </section>
+
+      <Sheet open={leaves} onClose={() => setLeaves(false)} title="Откуда листья">
+        <ul className="divide-y divide-line">
+          {SOURCES.map((k) => (
+            <li key={k} className="flex min-h-14 items-center gap-3">
+              <svg viewBox="7 1 10 14" width={12} height={16} aria-hidden>
+                <path d={LEAF_PATH} fill="var(--color-leaf-strong)" />
+              </svg>
+              <span className="flex-1 type-body-strong text-ink">{k}</span>
+              <span className="type-caption font-medium text-muted">+1 в день</span>
             </li>
           ))}
         </ul>
-        <p className="mt-2 px-1 text-[13px] text-muted">Листья не пропадают. Пропуск ничего не отнимает.</p>
-      </details>
+        <p className="mt-2 type-caption text-muted">Листья не пропадают. Пропуск ничего не отнимает.</p>
+      </Sheet>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { tap } from "@/lib/haptics";
 import { plural } from "@/lib/plural";
-import { btnNight, btnNightGhost } from "@/components/ui/controls";
+import { Button, buttonClass } from "@/components/ui/kit";
 import { OskinHead, ShanyrakPaths } from "@/components/brand/Oskin";
 import { EXHALE_MS, INHALE_MS, breathPhase } from "@/components/focus/BreatheScreen";
 
@@ -51,31 +51,34 @@ export function BreatheScreen() {
 
   return (
     <div className="night min-h-dvh">
-      <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))]">
-        <Link href="/focus/" aria-label="Закрыть дыхание" className="pressable grid size-11 place-items-center rounded-full bg-night-2 text-night-ink">
-          <X aria-hidden size={22} />
-        </Link>
+      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
+        <div className="flex h-14 shrink-0 items-center justify-between">
+          <p className="type-label text-night-muted">Дыхание 4–6</p>
+          <Link href="/focus/" aria-label="Закрыть дыхание" className="-mr-2 grid size-11 place-items-center rounded-full text-night-ink transition-colors active:bg-night-2">
+            <X aria-hidden size={24} />
+          </Link>
+        </div>
 
         {view.kind === "intro" && (
           <>
-            <div className="stagger flex flex-1 flex-col items-center justify-center-safe gap-6 text-center">
+            <div className="stagger flex flex-1 flex-col items-center justify-center-safe gap-8 py-6 text-center">
               <Shanyrak big={false} />
               <div>
-                <h1 className="font-display text-[30px] leading-tight font-bold text-night-ink">Дыхание</h1>
-                <p className="mt-2 text-[17px] text-night-muted">
+                <h1 className="type-display text-night-ink">Дыхание</h1>
+                <p className="mx-auto mt-3 max-w-[20rem] type-body text-night-muted">
                   Вдох 4 секунды, долгий выдох 6 секунд. Можно попробовать перед учёбой или тестом.
                 </p>
               </div>
               <fieldset className="w-full max-w-sm">
                 <legend className="sr-only">Длительность</legend>
-                <div className="grid grid-cols-3 gap-1 rounded-full bg-night-2 p-1">
+                <div className="grid h-12 grid-cols-3 rounded-full bg-night-2 p-1">
                   {LENGTHS.map((m) => {
                     const on = m === minutes;
                     return (
                       <label
                         key={m}
-                        className={`pressable flex min-h-12 cursor-pointer items-center justify-center rounded-full text-[17px] font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-link-night ${
-                          on ? "bg-night-ink text-night" : "text-night-ink"
+                        className={`relative flex cursor-pointer items-center justify-center rounded-full text-[15px] leading-5 font-semibold transition-colors after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-link-night ${
+                          on ? "bg-night-ink text-night shadow-[0_2px_0_var(--color-night-lip)]" : "text-night-muted"
                         }`}
                       >
                         <input type="radio" name="blen" value={m} checked={on} onChange={() => setMinutes(m)} className="sr-only" />
@@ -86,10 +89,9 @@ export function BreatheScreen() {
                 </div>
               </fieldset>
             </div>
-            <div className="space-y-3">
-              <button
-                type="button"
-                className={`${btnNight} w-full`}
+            <div>
+              <Button
+                full
                 onClick={() => {
                   const t = Date.now();
                   setNow(t);
@@ -97,10 +99,10 @@ export function BreatheScreen() {
                 }}
               >
                 Начать
-              </button>
-              <p className="text-center text-[13px] text-night-muted">
+              </Button>
+              <p className="mt-4 text-center type-caption text-night-muted">
                 Медленное дыхание (около 6 вдохов в минуту) связано с более спокойным состоянием; исследования небольшие.{" "}
-                <a href="https://www.frontiersin.org/articles/10.3389/fnhum.2018.00353/full" target="_blank" rel="noopener noreferrer" className="underline">
+                <a href="https://www.frontiersin.org/articles/10.3389/fnhum.2018.00353/full" target="_blank" rel="noopener noreferrer" className="font-semibold text-link-night underline underline-offset-2">
                   Обзор исследований
                   <span className="sr-only"> (откроется в новой вкладке)</span>
                 </a>
@@ -113,28 +115,28 @@ export function BreatheScreen() {
         {view.kind === "run" && (
           <div className="flex flex-1 flex-col items-center justify-center-safe gap-10 text-center">
             <Shanyrak big={phase.inhale} animate />
-            <p className="font-display text-[30px] font-bold text-night-ink" aria-live="off">
+            <p className="type-display text-night-ink" aria-live="off">
               {phase.inhale ? "Вдох" : "Выдох"}
             </p>
-            <p className="text-[15px] text-night-muted tabular-nums">Осталось {Math.max(0, Math.ceil((total - elapsed) / 1000))} с</p>
-            <button type="button" className={btnNightGhost} onClick={() => setView({ kind: "intro" })}>
+            <p className="type-caption text-night-muted tabular-nums">Осталось {Math.max(0, Math.ceil((total - elapsed) / 1000))} с</p>
+            <Button variant="night" onClick={() => setView({ kind: "intro" })} className="min-w-40">
               Остановить
-            </button>
+            </Button>
           </div>
         )}
 
         {view.kind === "done" && (
           <div className="flex flex-1 flex-col items-center justify-center-safe gap-6 text-center" role="status">
-            <OskinHead mood="calm" size={96} />
-            <h1 className="font-display text-[26px] leading-tight font-bold text-night-ink">
+            <OskinHead mood="happy" size={96} />
+            <h1 className="type-display text-balance text-night-ink">
               {view.minutes} {plural(view.minutes, ["минута", "минуты", "минут"])} спокойного дыхания
             </h1>
-            <p className="text-[17px] text-night-muted">Заметь, как ты себя чувствуешь. Если захочется, можно приступать к делу.</p>
-            <div className="grid w-full max-w-sm gap-2">
-              <Link href="/focus/" className={`${btnNight} w-full`}>
+            <p className="max-w-[20rem] type-body text-night-muted">Заметь, как ты себя чувствуешь. Если захочется, можно приступать к делу.</p>
+            <div className="mt-2 flex w-full flex-col gap-2">
+              <Link href="/focus/" className={buttonClass("primary", { full: true })}>
                 К Тихому заходу
               </Link>
-              <Link href="/" className={`${btnNightGhost} w-full`}>
+              <Link href="/" className={`${buttonClass("ghost", { full: true })} text-link-night`}>
                 На главную
               </Link>
             </div>

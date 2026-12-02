@@ -92,7 +92,7 @@ export function SpanTest() {
   }
 
   const close = (
-    <Link href="/tests/" aria-label="Закрыть тест" className="pressable grid size-11 place-items-center rounded-full bg-white/10 text-night-ink">
+    <Link href="/tests/" aria-label="Закрыть тест" className="grid size-11 place-items-center rounded-full bg-night-2 text-night-ink transition-colors active:bg-white/20">
       <X aria-hidden size={22} />
     </Link>
   );
@@ -105,21 +105,21 @@ export function SpanTest() {
           <OskinHead mood="focused" size={64} />
           <div aria-hidden className="grid w-40 grid-cols-3 gap-2">
             {Array.from({ length: 9 }, (_, k) => (
-              <span key={k} className={`aspect-square rounded-[10px] ${k === 2 || k === 4 || k === 6 ? "bg-link-night" : "bg-white/12"}`} />
+              <span key={k} className={`aspect-square rounded-[10px] ${k === 2 || k === 4 || k === 6 ? "bg-leaf" : "bg-night-2"}`} />
             ))}
           </div>
           <div>
-            <h1 className="title text-[32px] text-night-ink">Запомни порядок</h1>
-            <p className="mt-2 text-[17px] text-night-muted">Квадраты загораются по очереди. Повтори тот же порядок. С каждым разом — на один длиннее.</p>
+            <h1 className="type-display text-night-ink">Запомни порядок</h1>
+            <p className="mt-3 type-body text-night-muted">Квадраты загораются по очереди. Повтори тот же порядок. С каждым разом — на один длиннее.</p>
           </div>
         </div>
         <div className="space-y-3">
           <button type="button" className={`${btnNight} w-full`} onClick={start}>
             Начать
           </button>
-          <p className="text-center text-[13px] text-night-muted">
+          <p className="text-center type-caption text-night-muted">
             Похоже на тест Корси на рабочую память. Сравнивай себя с собой.{" "}
-            <a href={cardHref("memory-span")} className="underline">
+            <a href={cardHref("memory-span")} className="font-semibold text-link-night underline">
               Подробнее
             </a>
           </p>
@@ -133,9 +133,9 @@ export function SpanTest() {
       <NightShell>
         {close}
         <div className="flex flex-1 flex-col items-center justify-center-safe gap-5 text-center" role="status">
-          <p className="text-[15px] text-night-muted">Самая длинная последовательность</p>
-          <p className="stat text-[72px] text-night-ink">{level.best || "—"}</p>
-          <p className="max-w-sm text-[15px] text-night-muted">
+          <p className="type-label text-night-muted">Самая длинная последовательность</p>
+          <p className="stat type-stat text-[64px] leading-none text-night-ink">{level.best || "—"}</p>
+          <p className="max-w-sm type-body text-night-muted">
             {level.best >= 6
               ? "Отличный ряд! Сравни с прошлыми попытками."
               : level.best >= 4
@@ -143,7 +143,7 @@ export function SpanTest() {
                 : "Результат зависит от дня. Попробуй ещё раз, когда будет спокойно."}
           </p>
           {prev.length >= 2 && <Sparkline values={prev} label="Ваши результаты «Запомни порядок»" />}
-          <p className="text-[13px] text-night-muted">Не является медицинской консультацией.</p>
+          <p className="type-caption text-night-muted">Не является медицинской консультацией.</p>
         </div>
         <div className="grid gap-2">
           <button type="button" className={`${btnNight} w-full`} onClick={start}>
@@ -161,9 +161,9 @@ export function SpanTest() {
     <NightShell>
       <div className="flex items-center justify-between">
         {close}
-        <span className="text-[15px] text-night-muted">Длина {level.length}</span>
+        <span className="type-label text-night-muted tabular-nums">Длина {level.length}</span>
       </div>
-      <p className="text-center text-[20px] font-semibold text-night-ink" aria-live="polite">
+      <p className="text-center type-title text-night-ink" aria-live="polite">
         {phase === "show" ? (wrong !== null ? "Не тот квадрат — ещё попытка" : "Смотри…") : `Твой ход · ${pos}/${seq.length}`}
       </p>
       <div className="mx-auto grid w-full max-w-[340px] flex-1 content-center grid-cols-3 gap-3" role="group" aria-label="Поле из 9 квадратов">
@@ -174,7 +174,7 @@ export function SpanTest() {
             disabled={phase !== "input"}
             onClick={() => press(k)}
             aria-label={`Квадрат ${k + 1}`}
-            className={`aspect-square rounded-[16px] transition-colors duration-150 ${lit === k ? "bg-link-night" : wrong === k ? "bg-red/60" : "bg-white/12 active:bg-white/30"}`}
+            className={`aspect-square rounded-field transition-colors duration-150 ${lit === k ? "bg-leaf shadow-[0_3px_0_var(--color-leaf-strong)]" : wrong === k ? "bg-red/60" : "bg-night-2 shadow-[0_3px_0_var(--color-night-lip)] active:bg-white/20"}`}
           />
         ))}
       </div>

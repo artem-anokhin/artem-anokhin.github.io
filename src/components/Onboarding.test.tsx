@@ -21,7 +21,7 @@ describe("Onboarding", () => {
     expect(show).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /Откладываю дела/ }));
     expect(screen.getByRole("button", { name: /Откладываю дела/ })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Работаю" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Работаю" }));
     fireEvent.click(show);
     expect(screen.getByText("Твоя неделя старта")).toBeInTheDocument();
     expect(screen.getByText("Начни с 15 минут")).toBeInTheDocument();
@@ -29,14 +29,14 @@ describe("Onboarding", () => {
     expect(screen.getByText("общий совет")).toBeInTheDocument();
     expect(screen.getByText(/не ответ AI/)).toBeInTheDocument();
     expect(screen.getByText(/Wang, Wang & Gai, 2021/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Далее" }));
+    fireEvent.click(screen.getByRole("button", { name: "Дальше" }));
     expect(await getProfile()).toBeNull();
     expect(screen.getByText("Не является медицинской консультацией")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /111/ })).toHaveAttribute("href", "tel:111");
-    expect(screen.getByRole("button", { name: "Начать" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Посадить Өскін" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText(/Как назовём/), { target: { value: "Дуб" } });
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "Начать" }));
+    fireEvent.click(screen.getByRole("button", { name: "Посадить Өскін" }));
     await waitFor(() => expect(done).toHaveBeenCalled());
     expect((await getProfile())!.mode).toBe("work");
     expect(await getStart()).toEqual({ goal: "work", blocker: "start", struggle: "procrastination", score: null, treeName: "Дуб" });

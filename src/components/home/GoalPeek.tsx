@@ -6,6 +6,7 @@ import { Check, ChevronRight, Flag } from "lucide-react";
 import type { Goal } from "@/lib/db";
 import { goalProgress, listGoals, toggleStep } from "@/lib/goals";
 import { tap } from "@/lib/haptics";
+import { SectionHeader } from "@/components/ui/kit";
 
 /** Today: the nearest active goal with its next step (one tap to tick it). */
 export function GoalPeek() {
@@ -27,29 +28,22 @@ export function GoalPeek() {
   const p = goalProgress(goal);
 
   return (
-    <section aria-labelledby="goal-peek-h">
-      <div className="flex items-baseline justify-between px-4">
-        <h2 id="goal-peek-h" className="pb-1.5 text-[13px] text-muted uppercase">
-          Цель
-        </h2>
-        <Link href="/goals/" className="-my-3 inline-flex min-h-11 items-center text-[15px] text-link">
-          Все цели
-        </Link>
-      </div>
-      <div className="group-list">
-        <Link href="/goals/" className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 active:bg-pressed">
-          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-s-rest text-white">
-            <Flag size={18} />
+    <section aria-labelledby="goal-peek-h" className="mt-8">
+      <SectionHeader id="goal-peek-h" title="Цель" action={{ label: "Все цели", href: "/goals/" }} />
+      <div className="list">
+        <Link href="/goals/" className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors active:bg-surface-3">
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-field bg-s-rest-tint text-s-rest-ink">
+            <Flag size={22} strokeWidth={2} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[17px] text-ink">{goal.title}</span>
+            <span className="block truncate type-body-strong text-ink">{goal.title}</span>
             {goal.steps.length > 0 && (
-              <span aria-hidden className="mt-1.5 block h-1.5 rounded-full bg-fill">
-                <span className="block h-full rounded-full bg-accent" style={{ width: `${p * 100}%` }} />
+              <span aria-hidden className="mt-2 block h-1.5 rounded-full bg-surface-2">
+                <span className="block h-full rounded-full bg-leaf-strong" style={{ width: `${p * 100}%` }} />
               </span>
             )}
           </span>
-          <ChevronRight aria-hidden size={18} className="text-chevron" />
+          <ChevronRight aria-hidden size={20} className="shrink-0 text-muted" />
         </Link>
         {nextIdx >= 0 && (
           <button
@@ -61,14 +55,14 @@ export function GoalPeek() {
               tap("light");
               setRev((n) => n + 1);
             }}
-            className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left active:bg-pressed"
+            className="flex min-h-16 w-full items-center gap-3 border-t border-line px-4 py-3 text-left transition-colors active:bg-surface-3"
           >
-            <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-fill-strong">
+            <span aria-hidden className="mx-1 grid size-8 shrink-0 place-items-center rounded-full border-2 border-line-strong">
               <Check size={14} strokeWidth={3} className="opacity-0" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] text-muted">Следующий шаг</span>
-              <span className="block text-[17px] text-ink">{goal.steps[nextIdx]!.text}</span>
+              <span className="block type-caption text-muted">Следующий шаг</span>
+              <span className="block type-body text-ink">{goal.steps[nextIdx]!.text}</span>
             </span>
           </button>
         )}

@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChoiceField } from "@/components/ui/controls";
+import { ChoiceTile, SectionHeader } from "@/components/ui/kit";
 import { DEFAULT_GOAL, GOALS, getFocusGoal, setFocusGoal, type Goal } from "@/lib/focusGoal";
-import { groupBox, groupFooter, groupTitle } from "./style";
-
-const OPTIONS = GOALS.map((g) => ({ value: String(g), label: `${g} мин` }));
 
 /** «Цель фокуса»: minutes per day that close the focus ring on Today. */
 export function FocusGoalCard() {
@@ -21,20 +18,20 @@ export function FocusGoalCard() {
     };
   }, []);
 
-  async function change(v: string) {
-    const saved = await setFocusGoal(Number(v)).catch(() => null);
+  async function change(v: number) {
+    const saved = await setFocusGoal(v).catch(() => null);
     if (saved) setGoal(saved);
   }
 
   return (
     <section aria-labelledby="s-goal">
-      <h2 id="s-goal" className={groupTitle}>
-        Цель фокуса
-      </h2>
-      <div className={`${groupBox} p-4`}>
-        <ChoiceField legend="Минут фокус-сессий в день" name="goal" value={String(goal)} options={OPTIONS} onChange={change} columns={2} />
+      <SectionHeader id="s-goal" title="Цель фокуса" />
+      <div role="group" aria-label="Минут фокус-сессий в день" className="grid grid-cols-2 gap-2">
+        {GOALS.map((g) => (
+          <ChoiceTile key={g} selected={goal === g} value={g} caption="мин в день" aria-label={`${g} мин`} onClick={() => change(g)} />
+        ))}
       </div>
-      <p className={groupFooter}>Кольцо «Фокус» на главной замкнётся, когда наберёшь эти минуты. Начни с малого.</p>
+      <p className="mt-2 px-1 type-caption text-muted">Кольцо «Фокус» на главной замкнётся, когда наберёшь эти минуты. Начни с малого.</p>
     </section>
   );
 }

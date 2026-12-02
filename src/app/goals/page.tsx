@@ -7,7 +7,7 @@ export const metadata = { title: "Цели · FocusAI" };
 export default function Page() {
   return (
     <>
-      <PageHeader title="Цели" lead="Большая цель — из маленьких шагов. Всё хранится только на этом устройстве." />
+      <PageHeader back="/" title="Цели" lead="Большая цель — из маленьких шагов. Всё хранится только на этом устройстве." />
       <GoalsTabs current="goals" />
       <GoalsScreen />
     </>
