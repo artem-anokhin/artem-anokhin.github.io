@@ -29,13 +29,22 @@ export const viewport: Viewport = {
  * connections. 'unsafe-inline' is needed for Next's inline bootstrap scripts in a static
  * export (no per-request nonce). Dev mode is left without CSP (it needs eval for HMR).
  */
+/** The AI proxy (ai-proxy/) is the only other origin the app may call; empty = no-AI mode. */
+const AI_ORIGIN = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_AI_PROXY_URL ? new URL(process.env.NEXT_PUBLIC_AI_PROXY_URL).origin : "";
+  } catch {
+    return "";
+  }
+})();
+
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self'${AI_ORIGIN ? ` ${AI_ORIGIN}` : ""}`,
   "worker-src 'self'",
   "manifest-src 'self'",
   "media-src 'self'",

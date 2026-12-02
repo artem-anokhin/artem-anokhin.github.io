@@ -1,0 +1,8 @@
+name = "focusai-ai-proxy"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+AI_MODELS = "gemini-2.5-flash,gemini-2.5-flash-lite"
+# ALLOWED_ORIGIN = "https://<your-pages-domain>"
+# GEMINI_API_KEY is a secret: wrangler secret put GEMINI_API_KEY

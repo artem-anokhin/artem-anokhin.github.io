@@ -34,6 +34,7 @@ import {
   type Wheel,
 } from "@/lib/startMap";
 import { STORY_MAX, localParse, type StoryFact, type StoryParse } from "@/lib/story";
+import { parseStory } from "@/lib/ai/client";
 import { tap } from "@/lib/haptics";
 import { Orb } from "./brand/Orb";
 import { CrisisCard } from "./CrisisCard";
@@ -66,14 +67,15 @@ const WHEEL_LABEL = Object.fromEntries(WHEEL.map((w) => [w.key, w.label])) as Re
 const TINTS = ["glass", "bg-t2", "bg-t3"];
 
 export type StoryParser = (text: string) => Promise<StoryParse>;
-const localParser: StoryParser = async (text) => localParse(text);
+/** AI through the proxy when configured, on-device rules otherwise (and on any failure). */
+const defaultParser: StoryParser = (text) => parseStory(text);
 
 /**
  * First run (DESIGN-HANDOFF «Онбординг»): hello → story → «Я понял так» → wheel → survey → map → need → plan,
  * or hello → one question → plan. Everything stays in memory until consent on the last screen;
  * then profile, answers and the start map are written in one transaction.
  */
-export function Onboarding({ onDone, parse = localParser }: { onDone: () => void; parse?: StoryParser }) {
+export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => void; parse?: StoryParser }) {
   const [step, setStep] = useState<Step>("hello");
   const [fallback, setFallback] = useState(false);
   const [name, setName] = useState("");

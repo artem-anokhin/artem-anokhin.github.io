@@ -8,18 +8,24 @@ import { Orb } from "@/components/brand/Orb";
 import { buttonClass } from "@/components/ui/kit";
 import { hasCrisisWording } from "@/lib/crisis";
 import { saveNote } from "@/lib/notes";
+import { dayDraft } from "@/lib/ai/client";
 import { draftFacts, draftNote, localReply, type SayMessage } from "@/lib/say";
 import { useSpeech } from "@/lib/speech";
 
 const timeFmt = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
-export type DayDraft = { facts: string[]; ai: boolean };
+export type DayDraft = { facts: string[]; ai: boolean; source?: string };
 /** Builds the evening draft; the AI version plugs in here and falls back to the rules. */
 export type DraftBuilder = (texts: string[]) => Promise<DayDraft>;
 const ruleDraft: DraftBuilder = async (texts) => ({ facts: draftFacts(texts), ai: false });
+/** AI draft when the proxy is configured; the rules otherwise. */
+const aiDraft: DraftBuilder = async (texts) => {
+  const r = await dayDraft(texts);
+  return r ? { facts: r.facts, ai: true, ...(r.card ? { source: r.card.title } : {}) } : ruleDraft(texts);
+};
 
 /** «Скажи Фоку» (screen 12): thoughts by text or voice → evening draft «Я понял так… Верно?». Chat lives only in memory. */
-export function SayScreen({ buildDraft = ruleDraft }: { buildDraft?: DraftBuilder }) {
+export function SayScreen({ buildDraft = aiDraft }: { buildDraft?: DraftBuilder }) {
   const [msgs, setMsgs] = useState<SayMessage[]>([]);
   const [text, setText] = useState("");
   const [crisis, setCrisis] = useState(false);
@@ -115,6 +121,7 @@ export function SayScreen({ buildDraft = ruleDraft }: { buildDraft?: DraftBuilde
               </li>
             ))}
           </ul>
+          {draft.source && <p className="mt-2 text-[11px] text-muted">Источник: база знаний · {draft.source}</p>}
           {saved ? (
             <p role="status" className="mt-3 font-bold text-ink">
               Сохранено в заметки.

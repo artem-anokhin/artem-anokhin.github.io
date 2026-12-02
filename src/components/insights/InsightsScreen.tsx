@@ -24,8 +24,9 @@ import { TIPS, type TipKey } from "@/lib/tips";
 import { METRIC_CARD, cardHref } from "@/lib/libraryLinks";
 import { Badge, Button, Card, EmptyState, LeafProgress, List, Row, SectionHeader, buttonClass } from "@/components/ui/kit";
 import { Oskin } from "@/components/brand/Oskin";
-import { SPHERE_STYLE } from "@/lib/spheres";
 import { latestTestByDay } from "@/lib/today";
+import { SPHERE_STYLE } from "@/lib/spheres";
+import { aiEnabled, explainInsight } from "@/lib/ai/client";
 import { SPHERES, type SphereKey } from "@/lib/checkin";
 import { Clock, ExternalLink, Timer } from "lucide-react";
 import { MIN_GAP, timeOfDay, type TimeOfDay } from "@/lib/timeOfDay";
@@ -265,6 +266,7 @@ export function InsightsScreen() {
             canTest={!experiment && pickExperiment([top]) !== null}
             busy={busy}
             onTest={() => start(top)}
+            explain={<AiExplain insight={top} />}
           />
           {rest.length > 0 && (
             <ul className="mt-6 space-y-3" aria-label="Другие открытия">
@@ -588,5 +590,28 @@ function SessionFitCard({ fit, days }: { fit: ReturnType<typeof feelByLength>; d
       </List>
       <p className="mt-2 px-1 type-caption text-muted">Это твои ощущения, а не замер. Удобная длина — та, которую легче повторять.</p>
     </section>
+  );
+}
+
+/** «Ответ AI» under the main Открытие: only with the proxy configured, always tied to a knowledge-base card. */
+function AiExplain({ insight }: { insight: Insight }) {
+  const [res, setRes] = useState<Awaited<ReturnType<typeof explainInsight>> | "none">(null);
+  useEffect(() => {
+    if (!aiEnabled()) return;
+    let alive = true;
+    explainInsight({ text: insight.text, metric: insight.metric.key, days: insight.days }).then((r) => alive && setRes(r ?? "none"));
+    return () => {
+      alive = false;
+    };
+  }, [insight]);
+  if (!res || res === "none") return null;
+  return (
+    <div className="rounded-card bg-t1 p-4">
+      <p className="eyebrow">Ответ AI</p>
+      <p className="mt-1.5 text-[14px] text-ink">{res.text}</p>
+      <Link href={cardHref(res.card.id)} className="mt-1.5 inline-flex min-h-8 items-center text-[12px] font-bold text-accent-text">
+        Источник: {res.card.title} · {res.card.sources.map((x) => x.name).join(", ")}
+      </Link>
+    </div>
   );
 }

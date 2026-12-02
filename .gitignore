@@ -11,3 +11,7 @@ next-env.d.ts
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# AI proxy secrets
+ai-proxy/.dev.vars
+ai-proxy/.wrangler/
