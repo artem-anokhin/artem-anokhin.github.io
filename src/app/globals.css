@@ -12,8 +12,17 @@
   }
 }
 
+/*
+ * Non-colour theme values (light). Dark values live in the two dark blocks at the end.
+ * Elevation: flat, hard «lip» shadows only (APP-DESIGN §2.3).
+ */
 :root {
-  --scene-sky: #f3f6fb;
+  color-scheme: light;
+  --e1: 0 2px 0 var(--color-line);
+  --e2-lip: var(--color-line-strong);
+  --e2: 0 3px 0 var(--e2-lip);
+  /* Illustration palette (APP-DESIGN §4.3): day. */
+  --scene-sky: transparent;
   --scene-disc: #fce3d0;
   --scene-lines: #ffffff;
   --scene-hill-1: #cbe3c6;
@@ -21,58 +30,87 @@
   --scene-stars: 0;
 }
 
-/* Design tokens — «Степной сад». Accent blue is the single interactive tint. */
-@theme {
-  --color-navy: #2f4fb0;
-  --color-deep: #22397f;
-  --color-accent: #2f4fb0;
-  --color-soft: #e4eaf8;
+/*
+ * Design tokens — «Степной сад» v1 (APP-DESIGN.md §4.2). Light values here.
+ * `static`: every token is emitted, so aliases below always resolve.
+ */
+@theme static {
+  /* Surfaces & text */
   --color-bg: #f3f6fb;
-  --color-card: #ffffff;
-  --color-line: #dce3ef;
+  --color-surface: #ffffff;
+  --color-surface-2: #e9eef7;
+  --color-surface-3: #dce3ef;
   --color-ink: #1b2540;
+  --color-ink-2: #3a4560;
   --color-muted: #566079;
+  --color-line: #dce3ef;
+  --color-line-strong: #c5cfe0;
+  /* Action (blue = «act») */
+  --color-accent: #2f4fb0;
+  --color-accent-deep: #22397f;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #2f4fb0;
+  --color-soft: #e4eaf8;
+  /* Growth (green = «mine / chosen») */
   --color-leaf: #4fa36a;
+  --color-leaf-strong: #3a8a55;
+  --color-leaf-deep: #2a6e45;
+  --color-steppe: #e2f0df;
+  /* Apricot: sun, flowers, «help» fills — never a state */
+  --color-apricot: #ee8a4d;
+  --color-apricot-soft: #fce3d0;
+  --color-apricot-ink: #9a4614;
+  /* Feedback */
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecec;
+  --color-focus-ring: #2f4fb0;
+  --color-scrim: rgba(27, 37, 64, 0.32);
+  /* Segmented selected pill (surface-1 in light, surface-3 in dark) */
+  --color-seg-on: #ffffff;
+  /* Illustration disc behind Өскін in cards (peach by day, apricot moon at night) */
+  --color-disc: var(--scene-disc);
+
+  /* Legacy names kept for existing screens → mapped onto the palette above. */
+  --color-surface-1: var(--color-surface);
+  --color-card: var(--color-surface);
+  --color-navy: var(--color-accent);
+  --color-deep: var(--color-accent-deep);
+  --color-link: var(--color-accent-text);
+  --color-fill: var(--color-surface-2);
+  --color-fill-strong: var(--color-line-strong);
+  --color-pressed: var(--color-surface-3);
+  --color-chevron: var(--color-muted);
+  --color-chrome: var(--color-surface);
+  --color-seg: var(--color-surface-2);
+  --color-soft-hover: var(--color-surface-3);
+  --color-danger-tint: var(--color-danger-soft);
+  --color-accent-weak: var(--color-line-strong);
+  --color-garden: var(--color-steppe);
+  --color-tab-off: var(--color-muted);
+  --color-sand: var(--color-bg);
+  --color-sand-ink: var(--color-muted);
+  --color-bloom: var(--color-apricot);
+  --color-sun: var(--color-apricot-soft);
   --color-leaf-light: #8cc97c;
   --color-trunk: #8a5b3c;
-  --color-bloom: #ee8a4d;
-  --color-danger: #b42318;
-
-  /* Semantic tokens (light values; dark values below). */
-  --color-link: #2f4fb0;
-  --color-fill: #e7edf7;
-  --color-fill-strong: #cfd8e8;
-  --color-pressed: #dce3ef;
-  --color-chevron: #b4bed2;
-  --color-chrome: #f7f9fc;
-  --color-seg: #e1e7f2;
-  --color-seg-on: #ffffff;
-  --color-soft-hover: #d7e0f5;
-  --color-danger-tint: #fdecec;
-  --color-accent-weak: #c9d4ef;
-  --color-garden: #e2f0df;
   --color-orange: #f08a00;
   --color-red: #d70015;
-  --color-tab-off: #566079;
-  --color-link-night: #9db2ff;
-
-  /* «Спокойный сад фокуса» (docs/DESIGN.md) */
-  --color-surface: #ffffff;
-  --color-sand: #f3f6fb;
-  --color-sand-ink: #566079;
   --color-sky-top: #cfe0ff;
   --color-sky-bottom: #f3f7ff;
-  --color-hill-far: #b9e0b0;
-  --color-hill-near: #83cf6e;
-  --color-sun: #f9d3b5;
+  --color-hill-far: #cbe3c6;
+  --color-hill-near: #b3d9af;
   --color-water: #3aa8f0;
+
+  /* «Night» screens (.night): always dark, independent of the theme. */
   --color-night: #1b2540;
   --color-night-2: #2a3557;
+  --color-night-lip: #111a2e;
   --color-night-ink: #f3f6fb;
   --color-night-muted: #b9c3da;
+  --color-link-night: #9db2ff;
   --color-glow: #4d7dff;
 
-  /* Sphere colors: base / tint / ink */
+  /* Sphere colors: base / tint / ink — only in icon squares, rings and charts. */
   --color-s-sleep: #6366f1;
   --color-s-sleep-tint: #eeeeff;
   --color-s-sleep-ink: #3730a3;
@@ -97,16 +135,17 @@
 
   --font-sans: var(--font-onest), system-ui, sans-serif;
   --font-display: var(--font-unbounded), var(--font-onest), system-ui, sans-serif;
-  --color-apricot: #ee8a4d;
-  --color-apricot-soft: #fce3d0;
-  --color-steppe: #e2f0df;
-  --color-leaf-deep: #26683f;
-  
 
-  --radius-card: 20px;
-  --radius-card-lg: 22px;
-  --radius-sheet: 28px;
-  /* No soft blurry shadows: depth is a hard lip. */
+  /* Radii (§2.2). Tailwind's own rounded-sm/md stay untouched. */
+  --radius-tag: 10px;
+  --radius-field: 14px;
+  --radius-btn: 18px;
+  --radius-card: 24px;
+  --radius-card-lg: 24px;
+  --radius-feature: 28px;
+  --radius-sheet: 32px;
+
+  /* No soft blurry shadows: depth is a hard lip (see .e1 / .e2 / .lip). */
   --shadow-card: none;
   --shadow-soft: none;
   --shadow-lift: 0 3px 0 rgba(27, 37, 64, 0.08);
@@ -157,6 +196,101 @@
   }
 }
 
+/* Type scale (§3): six styles. Unbounded only for `display` and `stat`. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  hyphens: manual;
+}
+@utility type-stat {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 44px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-stat-s {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  hyphens: manual;
+}
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+/* Body accent: list-row titles (16/22 600). */
+@utility type-body-strong {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+/* At most one per screen: the date on «Сегодня», the line above a moment title. */
+@utility type-label-caps {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@utility type-button {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+/* The only 12 px text: short fixed badges («Ответ AI», «демо-данные»). */
+@utility type-badge {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+/* Elevation (§2.3). */
+@utility e1 {
+  box-shadow: var(--e1);
+}
+@utility e2 {
+  box-shadow: var(--e2);
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -166,37 +300,201 @@
     letter-spacing: 0;
   }
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .card {
-    @apply bg-surface rounded-card-lg shadow-soft;
+    @apply bg-surface rounded-card;
+    box-shadow: var(--e1);
   }
-  /* Unbounded heading: the only place with tight tracking. */
+  /* Legacy Unbounded heading; new screens use `type-display`. */
   .title {
     @apply font-display font-bold leading-[1.12] tracking-[-0.02em] text-ink;
   }
-  /* Section label (Onest): calm sentence case, no letter-spaced caps. */
   .eyebrow {
     @apply text-[15px] font-semibold tracking-normal text-muted;
   }
-  /* Big numbers: Unbounded 900, tabular. */
+  /* Big numbers: Unbounded 800, tabular. */
   .stat {
-    @apply font-display font-black tabular-nums leading-none tracking-[-0.02em];
+    @apply font-display font-extrabold tabular-nums leading-none tracking-[-0.02em];
   }
   .night {
     @apply bg-night text-night-ink;
+    --scene-sky: transparent;
+    --scene-disc: #ee8a4d;
+    --scene-lines: rgba(15, 22, 38, 0.55);
+    --scene-hill-1: #1f3d2c;
+    --scene-hill-2: #17301f;
+    --scene-stars: 0.7;
   }
-  /* Grouped list: white surface card with subtle line dividers. */
+  /* Grouped list: surface card, hairline dividers. */
   .group-list {
-    @apply divide-y divide-line/70 overflow-hidden rounded-[22px] bg-surface;
+    @apply divide-y divide-line overflow-hidden rounded-card bg-surface;
+    box-shadow: var(--e1);
   }
   .pressable {
     @apply transition-transform duration-150 active:scale-[0.97];
   }
+
+  /* Buttons (§5.1): flat fill + hard lip. Press = sink 2px, lip 4→2. */
+  .btn {
+    --lip: 4px;
+    --lip-c: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0 20px;
+    border-radius: var(--radius-btn);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 var(--lip) 0 var(--lip-c);
+    transition:
+      transform 140ms var(--ease-spring),
+      box-shadow 140ms var(--ease-spring),
+      opacity 120ms linear;
+  }
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
+    --lip: 2px;
+    transform: translateY(2px);
+    transition-duration: 80ms;
+    transition-timing-function: linear;
+  }
+  .btn > svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    --lip-c: var(--color-accent-deep);
+  }
+  .btn-secondary {
+    --lip: 3px;
+    background: var(--color-soft);
+    color: var(--color-accent-text);
+    --lip-c: var(--e2-lip);
+  }
+  .btn-danger {
+    --lip: 3px;
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    --lip-c: var(--color-line-strong);
+  }
+  /* Secondary on night screens (Тихий заход идёт). */
+  .btn-night {
+    --lip: 3px;
+    background: var(--color-night-2);
+    color: var(--color-night-ink);
+    --lip-c: var(--color-night-lip);
+  }
+  .btn-ghost {
+    min-height: 44px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--color-accent-text);
+    box-shadow: none;
+  }
+  .btn-ghost:active:not(:disabled) {
+    opacity: 0.6;
+    transform: none;
+  }
+  .btn-compact {
+    --lip: 3px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-field);
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .btn-primary:is(:disabled, [aria-disabled="true"]),
+  .btn-secondary:is(:disabled, [aria-disabled="true"]),
+  .btn-danger:is(:disabled, [aria-disabled="true"]) {
+    background: var(--color-surface-2);
+    color: var(--color-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .btn-ghost:is(:disabled, [aria-disabled="true"]) {
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+
+  /*
+   * Selectable answer (§5.4): ChoiceTile and AnswerChip.
+   * Selected = green «I chose this» (steppe + 2px leaf-strong + lip), never orange.
+   */
+  .choice {
+    --lip-c: var(--e2-lip);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-line),
+      0 3px 0 var(--lip-c);
+    cursor: pointer;
+    transition:
+      transform 140ms var(--ease-spring),
+      box-shadow 140ms var(--ease-spring),
+      background-color 120ms linear;
+  }
+  .choice:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-line),
+      0 1px 0 var(--lip-c);
+    transition-duration: 80ms;
+  }
+  .choice:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  .choice:is([aria-checked="true"], [aria-pressed="true"], :has(input:checked)) {
+    --lip-c: var(--color-leaf-strong);
+    background: var(--color-steppe);
+    color: var(--color-leaf-deep);
+    font-weight: 600;
+    box-shadow:
+      inset 0 0 0 2px var(--color-leaf-strong),
+      0 3px 0 var(--lip-c);
+    animation: choice-pop 200ms var(--ease-spring);
+  }
+  .answer {
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-line-strong),
+      0 3px 0 transparent;
+  }
+
+  /* List with inset hairlines (§5.2): 68 px under row text, 16 px for icon-less rows. */
+  .list {
+    @apply overflow-hidden rounded-card bg-surface;
+    box-shadow: var(--e1);
+  }
+  .list > li {
+    position: relative;
+  }
+  .list > li + li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 68px;
+    height: 1px;
+    background: var(--color-line);
+  }
+  .list[data-inset="none"] > li + li::before {
+    left: 16px;
+  }
+
   /* Staggered entrance for direct children. */
   .stagger > * {
     animation: var(--animate-rise);
@@ -208,7 +506,26 @@
   .stagger > *:nth-child(n + 6) { animation-delay: 200ms; }
 }
 
-/* Respect users who ask for less motion: no pulsing skeletons or transitions. */
+@keyframes choice-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Tab-bar leaf settles after flying to the active tab. */
+@keyframes leaf-settle {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(0); }
+}
+
+/* Reduced motion (§8): final frame at once, only short fades. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -219,6 +536,10 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .btn:active,
+  .choice:active {
+    transform: none !important;
+  }
 }
 
 /* Focus session running: hide app navigation (set by FocusScreen). */
@@ -226,36 +547,38 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
   display: none;
 }
 
-/* Dark appearance: «ночная степь». Follows the system unless the user picked a theme (data-theme on <html>). */
+/*
+ * Dark «ночная степь» (§4.2) — a separate palette, not an inversion.
+ * Follows the system unless the user picked a theme. KEEP BOTH BLOCKS IDENTICAL.
+ */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-bg: #111a2e;
-    --color-surface: #1d2640;
-    --color-card: #1d2640;
-    --color-line: #2e3a59;
+    --color-bg: #0f1626;
+    --color-surface: #18213a;
+    --color-surface-2: #212b47;
+    --color-surface-3: #2a3555;
+    --color-ink: #f3f6fb;
+    --color-ink-2: #d3daea;
+    --color-muted: #a3afcb;
+    --color-line: #2a3555;
+    --color-line-strong: #3a4666;
+    --color-accent: #4466d6;
+    --color-accent-deep: #2a3f94;
+    --color-on-accent: #ffffff;
+    --color-accent-text: #9db2ff;
+    --color-soft: #1b2650;
+    --color-leaf: #5dbb7a;
+    --color-leaf-strong: #5dbb7a;
     --color-leaf-deep: #8fd3a0;
-    --color-steppe: #1f3328;
-    --color-apricot-soft: #3a2a22;
-    --color-ink: #ffffff;
-    --color-muted: #b9c3da;
-    --color-soft: #1a2547;
-    --color-link: #7ea2ff;
-    --color-fill: #26304d;
-    --color-fill-strong: #3a4666;
-    --color-pressed: #26304d;
-    --color-chevron: #5e6a88;
-    --color-chrome: #151e33;
-    --color-seg: #26304d;
-    --color-seg-on: #3a4666;
-    --color-soft-hover: #22306a;
-    --color-danger: #ff6961;
-    --color-danger-tint: #3a1414;
-    --color-accent-weak: #2a3f80;
-    --color-garden: #10241a;
-    --color-tab-off: #b9c3da;
-    --color-sand: #111a2e;
-    --color-sand-ink: #b9c3da;
+    --color-steppe: #15291f;
+    --color-apricot-soft: #33231b;
+    --color-apricot-ink: #ffb98a;
+    --color-danger: #ff8a80;
+    --color-danger-soft: #3a1618;
+    --color-focus-ring: #9db2ff;
+    --color-scrim: rgba(0, 0, 0, 0.56);
+    --color-seg-on: #2a3555;
     --color-s-sleep-tint: #23234a;
     --color-s-sleep-ink: #a5a7ff;
     --color-s-food-tint: #3a2410;
@@ -270,42 +593,43 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
     --color-s-work-ink: #8fb0ff;
     --color-s-rest-tint: #332608;
     --color-s-rest-ink: #ffd36b;
-    --scene-sky: #111a2e;
+    --e1: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --e2-lip: #0a1020;
+    --scene-sky: transparent;
     --scene-disc: #ee8a4d;
-    --scene-lines: rgba(17, 26, 46, 0.55);
-    --scene-hill-1: #244a35;
-    --scene-hill-2: #1e3b2b;
-    --scene-stars: 0.8;
+    --scene-lines: rgba(15, 22, 38, 0.55);
+    --scene-hill-1: #1f3d2c;
+    --scene-hill-2: #17301f;
+    --scene-stars: 0.7;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #111a2e;
-  --color-surface: #1d2640;
-  --color-card: #1d2640;
-  --color-line: #2e3a59;
+  --color-bg: #0f1626;
+  --color-surface: #18213a;
+  --color-surface-2: #212b47;
+  --color-surface-3: #2a3555;
+  --color-ink: #f3f6fb;
+  --color-ink-2: #d3daea;
+  --color-muted: #a3afcb;
+  --color-line: #2a3555;
+  --color-line-strong: #3a4666;
+  --color-accent: #4466d6;
+  --color-accent-deep: #2a3f94;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #9db2ff;
+  --color-soft: #1b2650;
+  --color-leaf: #5dbb7a;
+  --color-leaf-strong: #5dbb7a;
   --color-leaf-deep: #8fd3a0;
-  --color-steppe: #1f3328;
-  --color-apricot-soft: #3a2a22;
-  --color-ink: #ffffff;
-  --color-muted: #b9c3da;
-  --color-soft: #1a2547;
-  --color-link: #7ea2ff;
-  --color-fill: #26304d;
-  --color-fill-strong: #3a4666;
-  --color-pressed: #26304d;
-  --color-chevron: #5e6a88;
-  --color-chrome: #151e33;
-  --color-seg: #26304d;
-  --color-seg-on: #3a4666;
-  --color-soft-hover: #22306a;
-  --color-danger: #ff6961;
-  --color-danger-tint: #3a1414;
-  --color-accent-weak: #2a3f80;
-  --color-garden: #10241a;
-  --color-tab-off: #b9c3da;
-  --color-sand: #111a2e;
-  --color-sand-ink: #b9c3da;
+  --color-steppe: #15291f;
+  --color-apricot-soft: #33231b;
+  --color-apricot-ink: #ffb98a;
+  --color-danger: #ff8a80;
+  --color-danger-soft: #3a1618;
+  --color-focus-ring: #9db2ff;
+  --color-scrim: rgba(0, 0, 0, 0.56);
+  --color-seg-on: #2a3555;
   --color-s-sleep-tint: #23234a;
   --color-s-sleep-ink: #a5a7ff;
   --color-s-food-tint: #3a2410;
@@ -320,12 +644,14 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
   --color-s-work-ink: #8fb0ff;
   --color-s-rest-tint: #332608;
   --color-s-rest-ink: #ffd36b;
-  --scene-sky: #111a2e;
+  --e1: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --e2-lip: #0a1020;
+  --scene-sky: transparent;
   --scene-disc: #ee8a4d;
-  --scene-lines: rgba(17, 26, 46, 0.55);
-  --scene-hill-1: #244a35;
-  --scene-hill-2: #1e3b2b;
-  --scene-stars: 0.8;
+  --scene-lines: rgba(15, 22, 38, 0.55);
+  --scene-hill-1: #1f3d2c;
+  --scene-hill-2: #17301f;
+  --scene-stars: 0.7;
 }
 
 /* Өскін motion: breathe, blink, slow shanyrak spin. Still frame is the finished look. */
@@ -337,6 +663,6 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
 @keyframes oskin-breathe { from { transform: scale(1); } to { transform: scale(1.03); } }
 @keyframes oskin-blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
 @keyframes oskin-spin { to { transform: rotate(360deg); } }
-/* Lip shadow for primary actions (Duolingo-like press depth, brand colours). */
-.btn-lip { box-shadow: 0 4px 0 var(--color-deep); }
-.btn-lip:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--color-deep); }
+/* Legacy lip for primary actions; new code uses .btn.btn-primary. */
+.btn-lip { box-shadow: 0 4px 0 var(--color-accent-deep); }
+.btn-lip:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--color-accent-deep); }

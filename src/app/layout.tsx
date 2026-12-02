@@ -6,7 +6,7 @@ import { THEME_BOOT } from "@/lib/theme";
 import "./globals.css";
 
 const onest = Onest({ subsets: ["latin", "cyrillic", "cyrillic-ext"], variable: "--font-onest" });
-const unbounded = Unbounded({ subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["500", "700", "900"], variable: "--font-unbounded" });
+const unbounded = Unbounded({ subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["500", "700", "800", "900"], variable: "--font-unbounded" });
 
 export const metadata: Metadata = {
   title: "FocusAI",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F3F6FB" },
-    { media: "(prefers-color-scheme: dark)", color: "#1B2540" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1626" },
   ],
   width: "device-width",
   initialScale: 1,

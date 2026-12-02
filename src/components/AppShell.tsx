@@ -11,11 +11,11 @@ import { Info } from "lucide-react";
 import { getProfile } from "@/lib/settings";
 import { LockedGate } from "./LockedGate";
 
-/** Small leaf marking the active tab (shape cue in addition to colour). */
+/** Brand leaf lying flat (16×10): marks the active tab — a shape cue in addition to colour. */
 function LeafMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 14 10" width="14" height="10" aria-hidden className={className}>
-      <path d="M1 9 C2 3 7 0 13 1 C12 7 7 10 1 9Z" fill="currentColor" />
+    <svg viewBox="0 0 16 10" width="16" height="10" aria-hidden className={className}>
+      <path d="M1 9 C2.5 3 8 0 15 1 C13.5 7 8 10.5 1 9Z" style={{ fill: "var(--color-leaf-strong)" }} />
     </svg>
   );
 }
@@ -74,8 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (onWelcome) return <main>{children}</main>;
 
   const immersive = IMMERSIVE.some((h) => isActive(pathname, h));
-  // The Focus tab is a dark («night») screen: dark tab bar there.
-  const dark = isActive(pathname, "/focus/");
+  const tab = NAV_ITEMS.findIndex((item) => isTabActive(pathname, item));
   // Locked features show a «bud» screen instead of the page (src/lib/unlocks.ts).
   const content = ready ? <LockedGate pathname={pathname}>{children}</LockedGate> : <div aria-busy="true" className="card h-48 animate-pulse" />;
 
@@ -98,23 +97,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-11 items-center gap-3 rounded-2xl px-3 font-medium transition-colors ${
-                  active ? "bg-soft font-semibold text-link" : "text-ink hover:bg-black/5"
+                className={`relative flex min-h-11 items-center gap-3 rounded-field px-3 type-body transition-colors ${
+                  active ? "bg-soft font-semibold text-accent-text" : "font-medium text-ink hover:bg-surface-2"
                 }`}
               >
-                <Icon aria-hidden size={20} strokeWidth={active ? 2.2 : 1.8} />
+                <Icon aria-hidden size={20} strokeWidth={2} />
                 {label}
-                {active && <LeafMark className="ml-auto text-leaf" />}
+                {active && <LeafMark className="ml-auto" />}
               </Link>
             );
           })}
         </nav>
-        <p className="mt-auto text-[13px] text-muted">Не является медицинской консультацией</p>
+        <p className="mt-auto type-label font-normal text-muted">Не является медицинской консультацией</p>
       </aside>
 
-      <main className="mx-auto w-full max-w-2xl px-4 pt-4 pb-28 md:px-10 md:pt-10 md:pb-12">
+      <main className="mx-auto w-full max-w-[480px] px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(64px+env(safe-area-inset-bottom)+24px)] md:pt-10 md:pb-12">
         {demo && (
-          <p role="note" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted">
+          <p role="note" className="mb-4 inline-flex items-center gap-1.5 type-caption text-muted">
             <Info aria-hidden size={16} />
             <span>
               <strong>Демо-данные.</strong> Пример ·{" "}
@@ -125,37 +124,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </p>
         )}
         {content}
-        <p className="mt-8 text-center text-[13px] text-muted md:hidden">Не является медицинской консультацией</p>
+        <p className="mt-10 text-center type-caption text-muted md:hidden">Не является медицинской консультацией</p>
       </main>
 
-      {/* Mobile bottom navigation */}
-      <nav
-        aria-label="Основная навигация"
-        className={`fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] md:hidden ${
-          dark ? "border-white/10 bg-night" : "border-line bg-surface"
-        }`}
-      >
-        <ul className="grid grid-cols-4">
-          {NAV_ITEMS.map((item) => {
-            const { href, label, icon: Icon } = item;
-            const active = isTabActive(pathname, item);
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 pt-1.5 text-[11px] leading-tight ${
-                    active ? `font-semibold ${dark ? "text-link-night" : "text-link"}` : `font-medium ${dark ? "text-night-muted" : "text-muted"}`
-                  }`}
-                >
-                  {active && <LeafMark className={`absolute top-0.5 ${dark ? "text-leaf-light" : "text-leaf"}`} />}
-                  <Icon aria-hidden size={24} strokeWidth={active ? 2.2 : 1.8} className="mt-1.5" />
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      {/* Mobile tab bar (APP-DESIGN §5.7): 4 equal tabs, one leaf flies to the active one. */}
+      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="relative mx-auto max-w-[480px]">
+          {tab >= 0 && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-1.5 h-2.5 w-4 transition-[left] duration-[240ms] ease-[var(--ease-out)]"
+              style={{ left: `calc(${(tab + 0.5) * 25}% - 8px)` }}
+            >
+              <LeafMark key={tab} className="block animate-[leaf-settle_120ms_var(--ease-out)_240ms_both]" />
+            </span>
+          )}
+          <ul className="grid grid-cols-4">
+            {NAV_ITEMS.map((item, i) => {
+              const { href, label, icon: Icon } = item;
+              const active = i === tab;
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex h-16 flex-col items-center justify-end gap-1 pb-0.5 type-label ${active ? "text-accent dark:text-accent-text" : "text-muted"}`}
+                  >
+                    <Icon aria-hidden size={24} strokeWidth={2} />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </nav>
     </div>
   );

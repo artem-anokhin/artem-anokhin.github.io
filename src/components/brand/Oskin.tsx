@@ -387,6 +387,15 @@ function heroTransform(stage: OskinStage, k: number): string {
   return `translate(${cx} ${ground}) scale(${k}) translate(${-cx} ${-ground})`;
 }
 
+/** Night illustration palette (dark theme and `.night` screens). Өскін's own colours never change. */
+export const SCENE_NIGHT = {
+  disc: "#EE8A4D",
+  lines: "rgba(15,22,38,.55)",
+  hill1: "#1F3D2C",
+  hill2: "#17301F",
+  stars: 0.7,
+} as const;
+
 /**
  * Signature composition «Шаңырақ-рассвет»: a shanyrak disc rising behind a hill,
  * Өскін standing on it. Day = peach disc on sky, night = apricot disc on ink.
@@ -402,6 +411,7 @@ export function DawnScene({
   title,
   children,
   heroScale = 1,
+  fit = "meet",
   className,
 }: {
   stage?: OskinStage;
@@ -415,17 +425,31 @@ export function DawnScene({
   children?: ReactNode;
   /** Enlarge Өскін around its ground point (hero screens); 1 = default composition. */
   heroScale?: number;
+  /** `meet` (default): disc never cropped; `slice`: cover the box (legacy look). */
+  fit?: "meet" | "slice";
   className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
-  // Colours follow the app theme (CSS vars in globals.css); `night` forces the night palette.
-  const disc = night ? APRICOT : "var(--scene-disc)";
-  const lines = night ? "rgba(27,37,64,.5)" : "var(--scene-lines)";
-  const hill1 = night ? "#244A35" : "var(--scene-hill-1)";
-  const hill2 = night ? "#1E3B2B" : "var(--scene-hill-2)";
-  const stars = night ? 0.75 : "var(--scene-stars)";
+  // Colours follow the app theme (--scene-* in globals.css; `.night` sets the night set too).
+  // `night` forces the night palette (APP-DESIGN §4.3): apricot moon, dark hills, stars.
+  const disc = night ? SCENE_NIGHT.disc : "var(--scene-disc)";
+  const lines = night ? SCENE_NIGHT.lines : "var(--scene-lines)";
+  const hill1 = night ? SCENE_NIGHT.hill1 : "var(--scene-hill-1)";
+  const hill2 = night ? SCENE_NIGHT.hill2 : "var(--scene-hill-2)";
+  const stars = night ? SCENE_NIGHT.stars : "var(--scene-stars)";
   return (
-    <svg viewBox="0 0 360 220" width="100%" height={height} preserveAspectRatio="xMidYMax slice" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg
+      viewBox="0 0 360 220"
+      width="100%"
+      height={height}
+      // `meet` keeps the disc and Өскін whole at any width; hills are drawn wider than the
+      // viewBox, so they still run edge to edge (the SVG viewport, not the viewBox, clips).
+      preserveAspectRatio={fit === "meet" ? "xMidYMax meet" : "xMidYMax slice"}
+      className={className}
+      role={title ? "img" : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+    >
       {(
         <g fill="#F3F6FB" style={{ opacity: stars }}>
           <circle cx={40} cy={30} r={1.6} />
@@ -441,8 +465,8 @@ export function DawnScene({
           <ShanyrakPaths color={lines} />
         </g>
       </g>
-      <path d="M0 150 Q180 118 360 142 V220 H0Z" style={{ fill: hill1 }} />
-      <path d="M0 192 Q200 170 360 186 V220 H0Z" style={{ fill: hill2 }} />
+      <path d="M-400 150 H0 Q180 118 360 142 H760 V220 H-400Z" style={{ fill: hill1 }} />
+      <path d="M-400 192 H0 Q200 170 360 186 H760 V220 H-400Z" style={{ fill: hill2 }} />
       {grain && (
         <defs>
           <filter id={`dg-${uid}`} x="0" y="0" width="100%" height="100%">
