@@ -386,20 +386,6 @@ export function ShanyrakPaths({ color = "#fff" }: { color?: string }) {
   );
 }
 
-/** Seeds and sprouts are small drawings: show them bigger and centred in front of the sunrise. */
-function artTransform(stage: OskinStage): string {
-  const k = stage <= 1 ? 0.95 : stage === 2 ? 0.78 : 0.62;
-  const cx = stage <= 1 ? 182 : stage === 2 ? 150 : 112;
-  const ground = stage <= 1 ? 162 : 150;
-  return `translate(${(cx - 100 * k).toFixed(1)} ${(ground - 212 * k).toFixed(1)}) scale(${k})`;
-}
-
-function heroTransform(stage: OskinStage, k: number): string {
-  const cx = stage <= 1 ? 182 : stage === 2 ? 150 : 112;
-  const ground = stage <= 1 ? 162 : 150;
-  return `translate(${cx} ${ground}) scale(${k}) translate(${-cx} ${-ground})`;
-}
-
 /** Night illustration palette (dark theme and `.night` screens). Өскін's own colours never change. */
 export const SCENE_NIGHT = {
   disc: "#EE8A4D",
@@ -410,17 +396,12 @@ export const SCENE_NIGHT = {
 } as const;
 
 /**
- * Signature composition «Шаңырақ-рассвет»: a shanyrak disc rising behind a hill,
- * Өскін standing on it. Day = peach disc on sky, night = apricot disc on ink.
+ * Hero scene. Props (stage, mood, prop, grain) are kept for callers; the art is the <Orb/> sphere until the character lands.
  */
 export function DawnScene({
-  stage = 3,
-  mood = "calm",
-  prop = "none",
   night = false,
   height = 220,
   animated = false,
-  grain = false,
   title,
   children,
   heroScale = 1,
@@ -443,28 +424,23 @@ export function DawnScene({
   className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
-  // Colours follow the app theme (--scene-* in globals.css; `.night` sets the night set too).
-  // `night` forces the night palette (APP-DESIGN §4.3): apricot moon, dark hills, stars.
-  const disc = night ? SCENE_NIGHT.disc : "var(--scene-disc)";
-  const lines = night ? SCENE_NIGHT.lines : "var(--scene-lines)";
-  const hill1 = night ? SCENE_NIGHT.hill1 : "var(--scene-hill-1)";
-  const hill2 = night ? SCENE_NIGHT.hill2 : "var(--scene-hill-2)";
-  const stars = night ? SCENE_NIGHT.stars : "var(--scene-stars)";
+  // The character is not chosen yet: the scene shows the <Orb/> sphere on a soft halo.
+  const r = 52 * heroScale * (fit === "slice" ? 1.1 : 1);
   return (
-    <svg
-      viewBox="0 0 360 220"
-      width="100%"
-      height={height}
-      // `meet` keeps the disc and Өскін whole at any width; hills are drawn wider than the
-      // viewBox, so they still run edge to edge (the SVG viewport, not the viewBox, clips).
-      preserveAspectRatio={fit === "meet" ? "xMidYMax meet" : "xMidYMax slice"}
-      className={className}
-      role={title ? "img" : undefined}
-      aria-label={title}
-      aria-hidden={title ? undefined : true}
-    >
-      {(
-        <g fill="#F3F6FB" style={{ opacity: stars }}>
+    <svg viewBox="0 0 360 220" width="100%" height={height} preserveAspectRatio="xMidYMid meet" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+      <defs>
+        <radialGradient id={`orb-${uid}`} cx="35%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.45" stopColor="#C9B9FA" />
+          <stop offset="1" stopColor="#8FE0A8" />
+        </radialGradient>
+        <radialGradient id={`halo-${uid}`}>
+          <stop offset="0" stopColor="#C9B9FA" stopOpacity={night ? 0.45 : 0.55} />
+          <stop offset="1" stopColor="#C9B9FA" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {night && (
+        <g fill="#fff" opacity={0.6}>
           <circle cx={40} cy={30} r={1.6} />
           <circle cx={120} cy={18} r={1.3} />
           <circle cx={300} cy={26} r={1.7} />
@@ -472,30 +448,8 @@ export function DawnScene({
           <circle cx={70} cy={70} r={1.1} />
         </g>
       )}
-      <g transform={`translate(${stage <= 1 ? 182 : 250} 150) scale(${stage <= 1 ? 0.7 : 0.95})`}>
-        <circle r={100} style={{ fill: disc }} />
-        <g className={animated ? "oskin-spin" : undefined}>
-          <ShanyrakPaths color={lines} />
-        </g>
-      </g>
-      <path d="M-400 150 H0 Q180 118 360 142 H760 V220 H-400Z" style={{ fill: hill1 }} />
-      <path d="M-400 192 H0 Q200 170 360 186 H760 V220 H-400Z" style={{ fill: hill2 }} />
-      {grain && (
-        <defs>
-          <filter id={`dg-${uid}`} x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={7} result="n" />
-            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 0.12 0" result="na" />
-            <feComposite in="na" in2="SourceGraphic" operator="in" result="nc" />
-            <feMerge>
-              <feMergeNode in="SourceGraphic" />
-              <feMergeNode in="nc" />
-            </feMerge>
-          </filter>
-        </defs>
-      )}
-      <g transform={heroScale === 1 ? artTransform(stage) : `${heroTransform(stage, heroScale)} ${artTransform(stage)}`} filter={grain ? `url(#dg-${uid})` : undefined}>
-        <StageArt stage={stage} mood={mood} prop={prop} animated={animated} />
-      </g>
+      <circle cx={180} cy={116} r={r * 1.9} fill={`url(#halo-${uid})`} />
+      <circle cx={180} cy={116} r={r} fill={`url(#orb-${uid})`} className={animated ? "oskin-breathe" : undefined} />
       {children}
     </svg>
   );

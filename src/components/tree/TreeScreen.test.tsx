@@ -14,7 +14,7 @@ describe("TreeScreen", () => {
     render(<TreeScreen />);
     expect(await screen.findByRole("img", { name: /Өскін: семя/ })).toBeInTheDocument();
     expect(screen.getByText(/первое семечко/)).toBeInTheDocument();
-    expect(screen.getByText("Глава 1 · начало")).toBeInTheDocument();
+    expect(screen.getByText(/Глава 1 · начало/)).toBeInTheDocument();
     expect(screen.getByText(/0 листьев · ни один не потерян/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Минутка" })).toHaveAttribute("href", expect.stringMatching(/^\/checkin\/?$/));
     expect(screen.queryByRole("link", { name: "Мини-тесты" })).toBeNull();
@@ -27,7 +27,7 @@ describe("TreeScreen", () => {
     await db.focusTests.add({ date, takenAt: 1, score: 70 });
     render(<TreeScreen />);
     expect(await screen.findByText(/2 листа · ни один не потерян/)).toBeInTheDocument();
-    expect(screen.getByText("Глава 1 · день 1")).toBeInTheDocument();
+    expect(screen.getByText(/Глава 1 · день 1/)).toBeInTheDocument();
     expect(screen.getByText("Минутки").previousSibling).toHaveTextContent("1");
   });
 

@@ -14,7 +14,7 @@ describe("FocusScreen", () => {
     await consent();
     render(<FocusScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "50 мин" }, { timeout: 4000 }));
-    fireEvent.click(await screen.findByRole("button", { name: "Начать · 50 мин" }, { timeout: 4000 }));
+    fireEvent.click(await screen.findByRole("button", { name: "Начать · 50 минут" }, { timeout: 4000 }));
     expect(await screen.findByRole("img", { name: /Осталось (50:00|49:5\d)/ }, { timeout: 4000 })).toBeInTheDocument();
     expect(document.documentElement.dataset.immersive).toBe("1");
     fireEvent.click(await screen.findByRole("button", { name: "Завершить раньше" }, { timeout: 4000 }));

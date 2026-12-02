@@ -1,66 +1,43 @@
-import { DawnScene, type OskinMood, type OskinProp, type OskinStage } from "@/components/brand/Oskin";
+import type { ReactNode } from "react";
+import type { OskinStage } from "@/components/brand/Oskin";
 
-/** Stage Өскін reaches at session progress `p` (0..1): семя → цветёт over one session. */
+/** Stage reached at session progress `p` (0..1): семя → цветёт over one session. */
 export function stageAt(p: number): OskinStage {
   return Math.min(4, Math.floor(Math.max(0, Math.min(1, p)) * 5)) as OskinStage;
 }
 
-// The ring is clipped to the horizon: the near hill crest sits around y≈130 in the scene.
-const HORIZON = 130;
+const R = 128;
+const C = 2 * Math.PI * R;
 
-/** Disc geometry inside DawnScene's 360×220 viewBox (mirrors its transform). */
-function disc(stage: OskinStage) {
-  return stage <= 1 ? { cx: 182, cy: 150, r: 70 } : { cx: 250, cy: 150, r: 95 };
-}
-
-/**
- * «Тихий заход идёт» (APP-DESIGN §7.7): the night dawn scene, the shanyrak disc slowly turns,
- * Өскін breathes, and a 4 px leaf-green ring traces the visible arc of the disc as time passes
- * (from the left horizon over the top to the right one — the moon's path).
- */
-export function ShanyrakTimer({
-  progress,
-  label,
-  height = 280,
-  mood = "focused",
-  prop = "clock",
-  stage = 3,
-  animated = true,
-}: {
-  progress: number;
-  label?: string;
-  height?: number;
-  mood?: OskinMood;
-  prop?: OskinProp;
-  stage?: OskinStage;
-  animated?: boolean;
-}) {
+/** «Тихий заход идёт» (screen 19): a lavender→mint ring fills as time passes; the time sits inside. */
+export function ShanyrakTimer({ progress, label, children, size = 300 }: { progress: number; label?: string; children?: ReactNode; size?: number }) {
   const p = Math.max(0, Math.min(1, progress));
-  const { cx, cy, r } = disc(stage);
-  const R = r + 7;
-  const lift = Math.asin(Math.min(1, (cy - HORIZON) / R));
-  const x0 = cx - R * Math.cos(lift);
-  const x1 = cx + R * Math.cos(lift);
-  const y = cy - R * Math.sin(lift);
-  const arc = `M${x0.toFixed(1)} ${y.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y.toFixed(1)}`;
   return (
-    <div role={label ? "img" : undefined} aria-label={label} className="w-full">
-      <DawnScene night stage={stage} mood={mood} prop={prop} height={height} animated={animated} heroScale={stage === 0 ? 1.6 : 1}>
-        <path d={arc} fill="none" stroke="rgba(243,246,251,.12)" strokeWidth={4} strokeLinecap="round" />
-        {p > 0 && (
-          <path
-            d={arc}
-            fill="none"
-            stroke="#5DBB7A"
-            strokeWidth={4}
-            strokeLinecap="round"
-            pathLength={1}
-            strokeDasharray="1 1"
-            strokeDashoffset={1 - p}
-            className="transition-[stroke-dashoffset] duration-1000 ease-linear"
-          />
-        )}
-      </DawnScene>
+    <div role={label ? "img" : undefined} aria-label={label} className="relative mx-auto" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 300 300" width={size} height={size} aria-hidden className="absolute inset-0">
+        <defs>
+          <linearGradient id="focus-ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#C9B9FA" />
+            <stop offset="1" stopColor="#8FE0A8" />
+          </linearGradient>
+        </defs>
+        <circle cx={150} cy={150} r={R} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth={16} />
+        <circle
+          cx={150}
+          cy={150}
+          r={R}
+          fill="none"
+          stroke="url(#focus-ring)"
+          strokeWidth={16}
+          strokeLinecap="round"
+          strokeDasharray={C}
+          strokeDashoffset={C * (1 - p)}
+          transform="rotate(-90 150 150)"
+          className="transition-[stroke-dashoffset] duration-1000 ease-linear"
+        />
+        <circle cx={150} cy={150} r={96} fill="rgba(255,255,255,.04)" />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
     </div>
   );
 }

@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { tap } from "@/lib/haptics";
 import { plural } from "@/lib/plural";
 import { Button, buttonClass } from "@/components/ui/kit";
-import { OskinHead, ShanyrakPaths } from "@/components/brand/Oskin";
+import { Orb } from "@/components/brand/Orb";
 import { EXHALE_MS, INHALE_MS, breathPhase } from "@/components/focus/BreatheScreen";
 
 const LENGTHS = [1, 3, 5] as const;
 
 type View = { kind: "intro" } | { kind: "run"; startedAt: number; minutes: number } | { kind: "done"; minutes: number };
 
-/** «Дыхание» (brand): a 1–5 minute calm-down on the night surface with a breathing shanyrak. */
+/** «Дыхание» (screen 20): a 1–5 minute calm-down with a breathing sphere. */
 export function BreatheScreen() {
   const [view, setView] = useState<View>({ kind: "intro" });
   const [minutes, setMinutes] = useState<number>(1);
@@ -49,47 +49,39 @@ export function BreatheScreen() {
     return () => clearTimeout(id);
   }, [view, total]);
 
+  const left = Math.max(0, total - elapsed);
+  const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor((ms % 60_000) / 1000)).padStart(2, "0")}`;
+
   return (
-    <div className="night min-h-dvh">
-      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
-        <div className="flex h-14 shrink-0 items-center justify-between">
-          <p className="type-label text-night-muted">Дыхание 4–6</p>
-          <Link href="/focus/" aria-label="Закрыть дыхание" className="-mr-2 grid size-11 place-items-center rounded-full text-night-ink transition-colors active:bg-night-2">
-            <X aria-hidden size={24} />
+    <div className="min-h-dvh">
+      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col items-center px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(env(safe-area-inset-bottom)+16px)] text-center">
+        <div className="flex h-12 w-full shrink-0 items-center justify-between">
+          <Link href="/" aria-label="Закрыть дыхание" className="grid size-10 place-items-center rounded-full bg-chip text-ink">
+            <ChevronLeft aria-hidden size={22} />
           </Link>
+          <p className="text-[17px] font-extrabold">Дыхание</p>
+          <span className="size-10" />
         </div>
+        <span className="mt-1 rounded-full bg-t1 px-3.5 py-2 text-[13px] font-bold text-ink">Вдох 4 · выдох 6</span>
 
         {view.kind === "intro" && (
           <>
-            <div className="stagger flex flex-1 flex-col items-center justify-center-safe gap-8 py-6 text-center">
-              <Shanyrak big={false} />
-              <div>
-                <h1 className="type-display text-night-ink">Дыхание</h1>
-                <p className="mx-auto mt-3 max-w-[20rem] type-body text-night-muted">
-                  Вдох 4 секунды, долгий выдох 6 секунд. Можно попробовать перед учёбой или тестом.
-                </p>
+            <Shanyrak big={false} />
+            <h1 className="mt-4 type-display text-ink">Дыхание</h1>
+            <p className="mx-auto mt-2 max-w-[20rem] type-body text-muted">Вдох 4 секунды, долгий выдох 6 секунд. Можно попробовать перед учёбой или тестом.</p>
+            <fieldset className="mt-5 w-full max-w-sm">
+              <legend className="sr-only">Длительность</legend>
+              <div className="grid grid-cols-3 gap-1.5">
+                {LENGTHS.map((m) => (
+                  <label key={m} className="choice relative flex h-11 cursor-pointer items-center justify-center rounded-full text-[15px]">
+                    <input type="radio" name="blen" value={m} checked={m === minutes} onChange={() => setMinutes(m)} className="sr-only" />
+                    {m} мин
+                  </label>
+                ))}
               </div>
-              <fieldset className="w-full max-w-sm">
-                <legend className="sr-only">Длительность</legend>
-                <div className="grid h-12 grid-cols-3 rounded-full bg-night-2 p-1">
-                  {LENGTHS.map((m) => {
-                    const on = m === minutes;
-                    return (
-                      <label
-                        key={m}
-                        className={`relative flex cursor-pointer items-center justify-center rounded-full text-[15px] leading-5 font-semibold transition-colors after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-link-night ${
-                          on ? "bg-night-ink text-night shadow-[0_2px_0_var(--color-night-lip)]" : "text-night-muted"
-                        }`}
-                      >
-                        <input type="radio" name="blen" value={m} checked={on} onChange={() => setMinutes(m)} className="sr-only" />
-                        {m} мин
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            </div>
-            <div>
+            </fieldset>
+            <div className="flex-1" />
+            <div className="mt-6 w-full">
               <Button
                 full
                 onClick={() => {
@@ -100,9 +92,9 @@ export function BreatheScreen() {
               >
                 Начать
               </Button>
-              <p className="mt-4 text-center type-caption text-night-muted">
+              <p className="mt-4 text-center type-caption text-muted">
                 Медленное дыхание (около 6 вдохов в минуту) связано с более спокойным состоянием; исследования небольшие.{" "}
-                <a href="https://www.frontiersin.org/articles/10.3389/fnhum.2018.00353/full" target="_blank" rel="noopener noreferrer" className="font-semibold text-link-night underline underline-offset-2">
+                <a href="https://www.frontiersin.org/articles/10.3389/fnhum.2018.00353/full" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-text underline underline-offset-2">
                   Обзор исследований
                   <span className="sr-only"> (откроется в новой вкладке)</span>
                 </a>
@@ -113,30 +105,45 @@ export function BreatheScreen() {
         )}
 
         {view.kind === "run" && (
-          <div className="flex flex-1 flex-col items-center justify-center-safe gap-10 text-center">
+          <>
             <Shanyrak big={phase.inhale} animate />
-            <p className="type-display text-night-ink" aria-live="off">
+            <p className="mt-4 text-[17px] font-semibold text-muted" aria-live="off">
               {phase.inhale ? "Вдох" : "Выдох"}
             </p>
-            <p className="type-caption text-night-muted tabular-nums">Осталось {Math.max(0, Math.ceil((total - elapsed) / 1000))} с</p>
-            <Button variant="night" onClick={() => setView({ kind: "intro" })} className="min-w-40">
-              Остановить
-            </Button>
-          </div>
+            <p className="text-[54px] leading-[1.05] font-extrabold tracking-[-0.05em] tabular-nums" aria-hidden>
+              {clock(elapsed)}
+            </p>
+            <p className="text-[13px] font-bold text-muted tabular-nums">
+              из {clock(total)} · <span>Осталось {Math.ceil(left / 1000)} с</span>
+            </p>
+            <div className="glass mt-4 flex w-full items-center gap-3 p-4 text-left">
+              <span aria-hidden className="size-9 shrink-0 rounded-xl bg-t1" />
+              <div>
+                <p className="text-[14px] font-extrabold">Опусти плечи</p>
+                <p className="text-[12px] text-muted">Найди ритм, в котором легко</p>
+              </div>
+            </div>
+            <div className="flex-1" />
+            <div className="mt-6 w-full">
+              <Button variant="secondary" full onClick={() => setView({ kind: "intro" })}>
+                Остановить
+              </Button>
+            </div>
+          </>
         )}
 
         {view.kind === "done" && (
-          <div className="flex flex-1 flex-col items-center justify-center-safe gap-6 text-center" role="status">
-            <OskinHead mood="happy" size={96} />
-            <h1 className="type-display text-balance text-night-ink">
+          <div className="flex flex-1 flex-col items-center justify-center-safe gap-6" role="status">
+            <Orb size={96} />
+            <h1 className="type-display text-balance text-ink">
               {view.minutes} {plural(view.minutes, ["минута", "минуты", "минут"])} спокойного дыхания
             </h1>
-            <p className="max-w-[20rem] type-body text-night-muted">Заметь, как ты себя чувствуешь. Если захочется, можно приступать к делу.</p>
+            <p className="max-w-[20rem] type-body text-muted">Заметь, как ты себя чувствуешь. Если захочется, можно приступать к делу.</p>
             <div className="mt-2 flex w-full flex-col gap-2">
               <Link href="/focus/" className={buttonClass("primary", { full: true })}>
                 К Тихому заходу
               </Link>
-              <Link href="/" className={`${buttonClass("ghost", { full: true })} text-link-night`}>
+              <Link href="/" className={buttonClass("secondary", { full: true })}>
                 На главную
               </Link>
             </div>
@@ -148,27 +155,25 @@ export function BreatheScreen() {
 }
 
 /**
- * Breathing shanyrak: scale 1 → 1.15 over the 4 s inhale, back to 1 over the 6 s exhale.
- * With reduced motion it stays still (the words «Вдох/Выдох» still guide the rhythm).
+ * Breathing sphere (screen 20): halo, glass ring and the orb; scale 1 → 1.15 over the 4 s inhale,
+ * back over the 6 s exhale. With reduced motion it stays still (the words still guide the rhythm).
  */
 function Shanyrak({ big, animate = false }: { big: boolean; animate?: boolean }) {
   return (
-    <span
-      aria-hidden
-      data-testid="shanyrak"
-      data-phase={big ? "inhale" : "exhale"}
-      className="grid size-60 place-items-center [transform:scale(var(--s))] motion-reduce:[transform:none]"
-      style={
-        {
-          "--s": big ? 1.15 : 1,
-          transition: animate ? `transform ${big ? INHALE_MS : EXHALE_MS}ms cubic-bezier(0.45, 0, 0.55, 1)` : undefined,
-        } as React.CSSProperties
-      }
-    >
-      <svg viewBox="-110 -110 220 220" width="100%" height="100%">
-        <circle r={104} fill="var(--color-apricot)" />
-        <ShanyrakPaths color="rgba(27,37,64,.5)" />
-      </svg>
+    <span aria-hidden className="relative mt-4 block size-[280px] shrink-0">
+      <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,211,184,.7),rgba(251,216,232,.35)_60%,transparent_72%)]" />
+      <span className="absolute inset-[34px] rounded-full border-2 border-glass-border bg-white/25" />
+      <span
+        data-testid="shanyrak"
+        data-phase={big ? "inhale" : "exhale"}
+        className="orb absolute inset-[74px] [transform:scale(var(--s))] motion-reduce:[transform:none]"
+        style={
+          {
+            "--s": big ? 1.15 : 1,
+            transition: animate ? `transform ${big ? INHALE_MS : EXHALE_MS}ms cubic-bezier(0.45, 0, 0.55, 1)` : undefined,
+          } as React.CSSProperties
+        }
+      />
     </span>
   );
 }

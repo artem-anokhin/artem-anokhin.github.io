@@ -3,30 +3,44 @@ import { emptyCheckIn, type CheckInData } from "@/lib/checkin";
 import { CheckInWizard } from "./CheckInWizard";
 import { CheckInSummary } from "./CheckInSummary";
 
-const next = () => fireEvent.click(screen.getByRole("button", { name: "Дальше" }));
+const toSpheres = () => fireEvent.click(screen.getByRole("button", { name: "Дальше: 7 сфер" }));
+const openSphere = (title: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${title}`) }));
+const saveDay = () => fireEvent.click(screen.getByRole("button", { name: "Сохранить день · +1 лист" }));
 
 describe("CheckInWizard", () => {
-  it("walks through 7 spheres and a note, then saves the answers", async () => {
+  it("pulse vs yesterday writes mood, stress and bedtime; «Готово» saves right away", async () => {
+    const onSave = vi.fn<(d: CheckInData) => Promise<void>>().mockResolvedValue();
+    const initial = { ...emptyCheckIn(), answered: [] };
+    render(<CheckInWizard initial={initial} mode="study" onSave={onSave} />);
+    expect(screen.getByRole("heading", { name: "Быстрый пульс" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Хуже" }));
+    fireEvent.click(screen.getByRole("button", { name: "Больше" }));
+    fireEvent.click(screen.getByRole("button", { name: "после 2" }));
+    expect(screen.getByRole("button", { name: "после 2" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Готово, хватит на сегодня" }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const saved = onSave.mock.calls[0]?.[0] as CheckInData;
+    expect(saved.mind.mood).toBe(initial.mind.mood - 1);
+    expect(saved.mind.stress).toBe(initial.mind.stress + 1);
+    expect(saved.sleep.bedtime).toBe("02:30");
+    expect(saved.answered).toEqual(["sleep", "mind"]);
+  });
+
+  it("opens spheres on demand, then saves the answers and catches crisis words", async () => {
     const onSave = vi.fn<(d: CheckInData) => Promise<void>>().mockResolvedValue();
     render(<CheckInWizard initial={emptyCheckIn()} mode="study" onSave={onSave} />);
-
-    expect(screen.getByText("Сон · 1 из 7")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Как спалось?" })).toBeInTheDocument();
+    toSpheres();
+    expect(screen.getByRole("heading", { name: "7 сфер" })).toBeInTheDocument();
+    openSphere("Сон");
     fireEvent.click(screen.getByRole("radio", { name: /5 из 5/ }));
-    next(); // food
+    openSphere("Питание");
     fireEvent.click(screen.getByRole("radio", { name: "Нет" }));
-    next(); // caffeine
+    openSphere("Кофеин и вода");
     fireEvent.click(screen.getByRole("button", { name: "Увеличить: Кофе и энергетики" }));
     expect(screen.getByLabelText("Когда была последняя?")).toBeInTheDocument();
-    next(); next(); next();
-    expect(screen.getByText("Учёба · 6 из 7")).toBeInTheDocument();
-    next(); next();
-    expect(screen.getByText("Последний шаг")).toBeInTheDocument();
-
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Иногда не хочу жить" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Пара слов о дне/ }), { target: { value: "Иногда не хочу жить" } });
     expect(screen.getByRole("note", { name: "Где найти поддержку" })).toHaveTextContent("111");
-
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+    saveDay();
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const saved = onSave.mock.calls[0]?.[0] as CheckInData;
     expect(saved.sleep.quality).toBe(5);
@@ -38,13 +52,13 @@ describe("CheckInWizard", () => {
   it("lets you tell what the day was filled with: chips, own tags, rest type auto-filled", async () => {
     const onSave = vi.fn<(d: CheckInData) => Promise<void>>().mockResolvedValue();
     render(<CheckInWizard initial={emptyCheckIn()} mode="study" onSave={onSave} recent={{ mind: [], activity: [], work: [], rest: ["Фанфики"] }} />);
-    next(); next(); next(); // mind
-    fireEvent.click(screen.getByRole("button", { name: /Вдохновение/ }));
-    next(); // activity
-    fireEvent.click(screen.getByRole("button", { name: /Плавание/ }));
-    next(); // work
     fireEvent.click(screen.getByRole("button", { name: /Лабы/ }));
-    next(); // rest
+    toSpheres();
+    openSphere("Состояние");
+    fireEvent.click(screen.getByRole("button", { name: /Вдохновение/ }));
+    openSphere("Активность");
+    fireEvent.click(screen.getByRole("button", { name: /Плавание/ }));
+    openSphere("Отдых");
     fireEvent.click(screen.getByRole("button", { name: /Манга/ }));
     expect(screen.getByRole("radio", { name: "Хобби" })).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: /Фанфики/ }));
@@ -52,8 +66,7 @@ describe("CheckInWizard", () => {
     fireEvent.change(screen.getByLabelText("Своё занятие"), { target: { value: "квиз с друзьями" } });
     fireEvent.click(screen.getByRole("button", { name: "Добавить" }));
     expect(screen.getByRole("button", { name: /Квиз с друзьями/ })).toHaveAttribute("aria-pressed", "true");
-    next();
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+    saveDay();
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const saved = onSave.mock.calls[0]?.[0] as CheckInData;
     expect(saved.mind.kinds).toEqual(["inspired"]);
@@ -65,7 +78,8 @@ describe("CheckInWizard", () => {
   it("rest type follows chips over a carried-over type; at most 12 tags", () => {
     const initial = { ...emptyCheckIn(), rest: { type: "physical" as const }, answered: [] };
     render(<CheckInWizard initial={initial} mode="study" onSave={vi.fn()} />);
-    for (let i = 0; i < 6; i++) next();
+    toSpheres();
+    openSphere("Отдых");
     fireEvent.click(screen.getByRole("button", { name: /Книга/ }));
     expect(screen.getByRole("radio", { name: "Хобби" })).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: /^Ещё/ }));
@@ -78,10 +92,11 @@ describe("CheckInWizard", () => {
   it("marks only touched spheres as answered when values were carried over", async () => {
     const onSave = vi.fn<(d: CheckInData) => Promise<void>>().mockResolvedValue();
     render(<CheckInWizard initial={{ ...emptyCheckIn(), answered: [] }} mode="study" onSave={onSave} />);
-    next(); // food
+    toSpheres();
+    expect(screen.getByRole("button", { name: /^Питание.*пропустить/ })).toBeInTheDocument();
+    openSphere("Питание");
     fireEvent.click(screen.getByRole("radio", { name: "Нет" }));
-    for (let i = 0; i < 6; i++) next();
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+    saveDay();
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect((onSave.mock.calls[0]?.[0] as CheckInData).answered).toEqual(["food"]);
   });
@@ -89,8 +104,8 @@ describe("CheckInWizard", () => {
   it("treats a first check-in with neutral defaults as fully answered", async () => {
     const onSave = vi.fn<(d: CheckInData) => Promise<void>>().mockResolvedValue();
     render(<CheckInWizard initial={emptyCheckIn()} mode="study" onSave={onSave} />);
-    for (let i = 0; i < 7; i++) next();
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+    toSpheres();
+    saveDay();
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect((onSave.mock.calls[0]?.[0] as CheckInData).answered).toBeUndefined();
   });
@@ -99,12 +114,11 @@ describe("CheckInWizard", () => {
     const onSave = vi.fn<(d: CheckInData) => Promise<void>>().mockResolvedValue();
     const initial = { ...emptyCheckIn(), answered: [] };
     render(<CheckInWizard initial={initial} mode="study" onSave={onSave} />);
-    next(); // food
+    toSpheres();
+    openSphere("Питание");
     fireEvent.click(screen.getByRole("radio", { name: "Нет" }));
     fireEvent.click(screen.getByRole("button", { name: "Пропустить" }));
-    expect(screen.getByText("Кофеин и вода · 3 из 7", { exact: false })).toBeInTheDocument();
-    for (let i = 0; i < 5; i++) next();
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+    saveDay();
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const saved = onSave.mock.calls[0]?.[0] as CheckInData;
     expect(saved.answered).toEqual([]);
@@ -114,10 +128,10 @@ describe("CheckInWizard", () => {
   it("keeps answers and shows an error when saving fails", async () => {
     const onSave = vi.fn().mockRejectedValue(new Error("quota"));
     render(<CheckInWizard initial={emptyCheckIn()} mode="work" onSave={onSave} />);
-    for (let i = 0; i < 7; i++) next();
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+    toSpheres();
+    saveDay();
     expect(await screen.findByRole("alert")).toHaveTextContent("Не удалось сохранить");
-    expect(screen.getByRole("button", { name: "Сохранить" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Сохранить день · +1 лист" })).toBeEnabled();
   });
 });
 

@@ -38,10 +38,10 @@ describe("InsightsScreen", () => {
     expect(await screen.findByText("В твоих данных баллы фокуса чаще были выше в дни, когда сна было больше.")).toBeInTheDocument();
     expect(screen.getAllByText("сильная связь")[0]!).toBeInTheDocument();
     expect(screen.getAllByText("связано · 14 дней")[0]!).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Начать эксперимент" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Проверить экспериментом" })).toBeInTheDocument();
     expect(screen.queryByText(/вызыва|Focus Score/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Начать эксперимент" }));
-    expect(await screen.findByRole("button", { name: "Завершить эксперимент" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Начать эксперимент" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Проверить экспериментом" }));
+    expect(await screen.findByRole("button", { name: "Остановить эксперимент" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Проверить экспериментом" })).toBeNull();
   });
 });

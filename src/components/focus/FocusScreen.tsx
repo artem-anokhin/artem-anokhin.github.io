@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Coffee, Flag, Users, Volume2, VolumeX, Wind, X, Zap } from "lucide-react";
+import { ChevronLeft, Coffee, Flag, Users, Volume2, VolumeX, Wind, X, Zap } from "lucide-react";
 import { db, dayKey } from "@/lib/db";
 import {
   SESSION_LENGTHS,
@@ -32,11 +32,12 @@ import { CrisisCard } from "@/components/CrisisCard";
 import { loadTree } from "@/lib/garden";
 import { sproutPhase } from "./GrowingSprout";
 import { ShanyrakTimer } from "./ShanyrakTimer";
+import { Orb } from "@/components/brand/Orb";
 import { DawnScene, type OskinStage } from "@/components/brand/Oskin";
 import { ShareSession } from "./ShareSession";
 import { listGoals, openSteps, toggleStep, type GoalStep } from "@/lib/goals";
 import { NewAwardChip } from "@/components/tree/NewAwardChip";
-import { Button, Card, Chip, ChoiceTile, List, Row, SectionHeader, Segmented, Sheet, Stat, TextField, buttonClass } from "@/components/ui/kit";
+import { Button, Card, Chip, List, Row, SectionHeader, Sheet, Stat, TextField, buttonClass } from "@/components/ui/kit";
 import { ProgressRing } from "@/components/ui/visuals";
 
 type View =
@@ -286,8 +287,14 @@ export function FocusScreen() {
     return (
       <div className="stagger">
         <header className="pt-1">
-          <h1 className="type-display text-ink">Тихий заход</h1>
-          <p className="mt-2 line-clamp-2 type-body text-muted">Одна задача, телефон в сторону. Өскін растёт, пока ты занят.</p>
+          <div className="flex items-center justify-between">
+            <Link href="/" aria-label="Назад" className="grid size-10 place-items-center rounded-full bg-chip text-ink">
+              <ChevronLeft aria-hidden size={22} />
+            </Link>
+            <h1 className="text-[17px] font-extrabold">Тихий заход</h1>
+            <span className="size-10" />
+          </div>
+          <p className="mt-3 type-display text-ink">Одна задача. Тишина.</p>
         </header>
 
         {invite && (
@@ -312,25 +319,12 @@ export function FocusScreen() {
           </Card>
         )}
 
-        {/* The scene band is always night, whatever the app theme (§7.6). */}
-        <div className="night -mx-5 mt-5">
-          <DawnScene night stage={stage} mood="focused" prop="clock" height={220} heroScale={stage === 0 ? 1.6 : 1} title="Өскін ночью на холме, с часами" />
-        </div>
 
         {view.kind === "loading" ? (
           <div aria-busy="true" className="mt-6 h-64 animate-pulse rounded-card bg-surface-2" />
         ) : (
           <>
-            <fieldset className="mt-6">
-              <legend className="mb-2 type-label text-ink-2">Длительность</legend>
-              <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${SESSION_LENGTHS.length}, minmax(0, 1fr))` }}>
-                {SESSION_LENGTHS.map((m) => (
-                  <ChoiceTile key={m} selected={m === length} value={m} caption="мин" onClick={() => setLength(m)} />
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="mt-6">
+            <div className="glass mt-4 p-4">
               <TextField
                 id="task"
                 label={
@@ -371,18 +365,35 @@ export function FocusScreen() {
               )}
             </div>
 
-            <div className="mt-6">
-              <p id="noise-l" className="mb-2 type-label text-ink-2">
-                Звук
-              </p>
-              <Segmented label="Звук" options={NOISES.map((n) => ({ value: n.id, label: n.label }))} value={noise} onChange={pickNoise} />
-              <p className="mt-2 type-caption text-muted">Звук создаётся на устройстве и играет только во время сессии.</p>
-            </div>
+            <fieldset className="glass mt-3 p-4">
+              <legend className="float-left mb-2.5 w-full type-body-strong text-ink">Сколько минут</legend>
+              <div className="clear-both grid gap-1.5" style={{ gridTemplateColumns: `repeat(${SESSION_LENGTHS.length}, minmax(0, 1fr))` }}>
+                {SESSION_LENGTHS.map((m) => (
+                  <button key={m} type="button" aria-pressed={m === length} aria-label={`${m} мин`} onClick={() => setLength(m)} className="choice h-11 rounded-full text-[15px] tabular-nums">
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="glass mt-3 p-4">
+              <legend id="noise-l" className="float-left mb-2.5 w-full type-body-strong text-ink">
+                Фон
+              </legend>
+              <div className="clear-both flex flex-wrap gap-1.5">
+                {NOISES.map((n) => (
+                  <button key={n.id} type="button" aria-pressed={noise === n.id} onClick={() => pickNoise(n.id)} className="choice h-10 rounded-full px-3.5 text-[13px]">
+                    {n.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[13px] text-muted">Звук создаётся на устройстве и играет только во время сессии.</p>
+            </fieldset>
 
             {/* Sticky CTA above the tab bar (§7.6 п.6). */}
-            <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-5 mt-4 bg-bg px-5 pt-3 pb-3 md:bottom-0">
+            <div className="sticky bottom-[calc(92px+env(safe-area-inset-bottom))] z-10 mt-4 pt-3 pb-3 md:bottom-0">
               <Button full onClick={onStart}>
-                Начать · {length} мин
+                Начать · {length} {plural(length, ["минута", "минуты", "минут"])}
               </Button>
               {error && (
                 <p role="alert" className="mt-2 type-caption text-danger">
@@ -426,7 +437,7 @@ export function FocusScreen() {
               </button>
             </div>
             <RunningScene active={view.active} now={now} stage={stage} />
-            <p className="mx-auto mt-6 max-w-xs px-5 type-caption text-night-muted">Телефон — экраном вниз. Өскін растёт, пока ты занят. Можно закрыть вкладку: таймер продолжится.</p>
+            <p className="mx-auto mt-6 max-w-xs px-5 type-caption text-night-muted">Телефон — экраном вниз. Можно закрыть вкладку: таймер продолжится.</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2 px-5">
               {noise !== "off" && (
                 <button
@@ -608,15 +619,18 @@ function RunningScene({ active, now, stage }: { active: ActiveSession; now: numb
   const p = 1 - left / (active.minutes * 60_000);
   return (
     <>
-      <p className="mt-8 font-display text-[64px] leading-[64px] font-extrabold tracking-[-0.02em] text-night-ink tabular-nums" aria-live="off">
-        {fmt(left)}
-      </p>
       <p className="sr-only" aria-live="polite">
         {sproutPhase(p)}
       </p>
       <div className="mt-6">
-        <ShanyrakTimer progress={p} stage={stage} label={`Осталось ${fmt(left)}`} />
+        <ShanyrakTimer progress={p} label={`Осталось ${fmt(left)}`}>
+          <p className="text-[56px] leading-[60px] font-extrabold tracking-[-0.04em] text-night-ink tabular-nums" aria-hidden>
+            {fmt(left)}
+          </p>
+          <p className="text-[14px] font-semibold text-[#9c94bf]">осталось</p>
+        </ShanyrakTimer>
       </div>
+      <Orb size={56} animated className="mx-auto mt-2 opacity-90" title={`Стадия ${stage + 1} из 5`} />
     </>
   );
 }

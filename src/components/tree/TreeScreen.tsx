@@ -7,8 +7,8 @@ import { treeMessages, type TreeState } from "@/lib/tree";
 import { loadTree } from "@/lib/garden";
 import { getStart } from "@/lib/start";
 import { loadUnlocks, type UnlockState } from "@/lib/unlocks";
-import { DawnScene, Oskin, STAGE_NAMES, type OskinStage } from "@/components/brand/Oskin";
-import { Button, Card, FeatureCard, LEAF_PATH, List, Row, SectionHeader, Sheet, Stat, buttonClass } from "@/components/ui/kit";
+import { Oskin, STAGE_NAMES, type OskinStage } from "@/components/brand/Oskin";
+import { Button, Card, LEAF_PATH, List, Row, SectionHeader, Sheet, Stat, buttonClass } from "@/components/ui/kit";
 import { plural } from "@/lib/plural";
 import { GrowthMap } from "./GrowthMap";
 import { ShareWeek } from "./ShareWeek";
@@ -18,14 +18,23 @@ type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; tree: Tr
 
 const SOURCES = ["Минутка", "Мини-тест", "Тихий заход до конца", "Хотя бы одна привычка", "День «Эксперимента недели»"];
 
-/** Small apricot flower (only flowers and sun are apricot). */
-function Flower() {
+/** Days with a Минутка out of the 30-day chapter: mint → pink ring. */
+function DaysRing({ days, title }: { days: number; title: string }) {
+  const c = 2 * Math.PI * 32;
+  const p = Math.min(1, days / 30);
   return (
-    <svg viewBox="0 0 24 24" width={48} height={48} aria-hidden className="shrink-0">
-      {[0, 72, 144, 216, 288].map((a) => (
-        <ellipse key={a} cx={12} cy={6.8} rx={3.3} ry={4.8} fill="var(--color-apricot)" transform={`rotate(${a} 12 12)`} />
-      ))}
-      <circle cx={12} cy={12} r={2.8} fill="var(--color-apricot-soft)" />
+    <svg viewBox="0 0 80 80" width={72} height={72} role="img" aria-label={`${title}. ${days} из 30 дней с отметкой`} className="shrink-0">
+      <defs>
+        <linearGradient id="days-ring" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#8FE0A8" />
+          <stop offset="1" stopColor="#F6A6C1" />
+        </linearGradient>
+      </defs>
+      <circle cx={40} cy={40} r={32} fill="none" stroke="var(--color-chip)" strokeWidth={8} />
+      {p > 0 && <circle cx={40} cy={40} r={32} fill="none" stroke="url(#days-ring)" strokeWidth={8} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform="rotate(-90 40 40)" />}
+      <text x={40} y={46} textAnchor="middle" fontWeight={800} fontSize={18} fill="currentColor">
+        {Math.min(days, 30)}/30
+      </text>
     </svg>
   );
 }
@@ -81,17 +90,19 @@ export function TreeScreen() {
   return (
     <div>
       <header>
-        <p className="type-label-caps text-muted">{days > 0 ? `Глава 1 · день ${days}` : "Глава 1 · начало"}</p>
-        <h1 id="garden-title" className="mt-1 type-display text-ink">
-          Сад
-        </h1>
-        <p className="mt-1 type-caption text-muted">
-          {tree.drops} {plural(tree.drops, ["лист", "листа", "листьев"])} · ни один не потерян
+        <p className="text-[13px] font-bold text-muted">Рост · {days > 0 ? `Глава 1 · день ${days}` : "Глава 1 · начало"}</p>
+        <div className="flex items-center justify-between gap-3">
+          <h1 id="garden-title" className="type-display text-ink">
+            {name ? `«${name}»` : "Твой росток"}
+          </h1>
+          <DaysRing days={days} title={title} />
+        </div>
+        <p className="-mt-1 text-[13px] font-semibold text-muted">
+          Дни с отметкой. Пропуск ничего не отнимает. {tree.drops} {plural(tree.drops, ["лист", "листа", "листьев"])} · ни один не потерян
         </p>
       </header>
 
-      <section id="tree-card" aria-labelledby="garden-title" className="-mx-5 mt-4">
-        <DawnScene stage={stage} mood={mood} height={260} heroScale={stage === 0 ? 1.6 : 1.15} title={title} className="block" />
+      <section id="tree-card" aria-labelledby="garden-title">
         {/* Clean Өскін for the share card (story image), not shown on screen. */}
         <div id="share-oskin" hidden>
           <Oskin stage={stage} mood={mood} title={title} size={200} grain />
@@ -99,7 +110,7 @@ export function TreeScreen() {
       </section>
 
       {line && (
-        <section aria-label="Сообщение" className="relative -mt-6 rounded-card bg-surface p-5 e1">
+        <section aria-label="Сообщение" className="glass relative mt-4 p-5">
           <p className="type-body text-ink">
             <span className="font-semibold">{name ? `«${name}»` : "Өскін"}: </span>
             {line.text}
@@ -118,7 +129,7 @@ export function TreeScreen() {
         </section>
       )}
 
-      <div className="mt-8">
+      <div className="mt-4">
         <GrowthMap unlocks={unlocks} />
       </div>
 
@@ -138,14 +149,18 @@ export function TreeScreen() {
       </div>
 
       <section aria-label="Настоящие деревья" className="mt-8">
-      <FeatureCard as="div" tone="apricot">
-        <div className="flex items-center gap-4">
-          <Flower />
-          <p className="type-body">
-            Когда Өскін зацветёт, партнёры посадят настоящее дерево. <span className="text-apricot-ink">(партнёров ищем)</span>
-          </p>
+      <div className="flex items-center gap-3 rounded-card bg-t2 p-4">
+        <span aria-hidden className="size-10 shrink-0 rounded-xl bg-leaf" />
+        <div>
+          <p className="text-[15px] font-extrabold text-ink">Зацветёт — посадим настоящее дерево</p>
+          <p className="text-[13px] text-muted">Вместе с партнёрами в Казахстане (партнёров ищем)</p>
         </div>
-      </FeatureCard>
+      </div>
+      {!unlocks.showAll && (
+        <Link href="/settings/#s-garden" className="mt-3 flex min-h-11 items-center justify-center text-[13px] font-bold text-muted underline">
+          Показать все функции сразу
+        </Link>
+      )}
       </section>
 
       <section aria-labelledby="always-title" className="mt-8">

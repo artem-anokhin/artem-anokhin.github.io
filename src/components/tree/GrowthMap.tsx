@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight } from "lucide-react";
-import { Oskin, type OskinStage } from "@/components/brand/Oskin";
-import { Bud, BudTile, Card, LEAF_PATH, LeafProgress, SectionHeader, Sheet, buttonClass } from "@/components/ui/kit";
+import { ChevronRight } from "lucide-react";
+import { Bud, LeafProgress, Sheet, buttonClass } from "@/components/ui/kit";
 import { BRANCHES, FEATURE_HINT, FEATURE_LABEL, type Branch, type FeatureId, type UnlockState } from "@/lib/unlocks";
 import { plural } from "@/lib/plural";
 
@@ -29,37 +28,18 @@ type NodeKind = "done" | "now" | "bud";
 const days = (n: number) => `${n} ${plural(n, ["день", "дня", "дней"])}`;
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
-/** Node on the branch (20 px): filled leaf = passed, leaf in a steppe ring = now, bud = later. */
-function Node({ kind }: { kind: NodeKind }) {
-  if (kind === "bud") return <Bud size={15} />;
-  const leaf = (
-    <svg viewBox="7 1 10 14" width={kind === "now" ? 14 : 15} height={kind === "now" ? 19 : 20} aria-hidden className="overflow-visible">
-      <path
-        d={LEAF_PATH}
-        style={{ fill: kind === "done" ? "var(--color-leaf-strong)" : "var(--color-surface)", stroke: "var(--color-leaf-strong)", strokeWidth: 2 }}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-  return kind === "now" ? <span className="grid size-7 shrink-0 place-items-center rounded-full bg-steppe">{leaf}</span> : leaf;
-}
-
 /** «Карта роста»: one vertical branch. Nothing here can be lost; locked parts are buds that open a sheet. */
 export function GrowthMap({ unlocks }: { unlocks: UnlockState }) {
   const [sheet, setSheet] = useState<Branch | null>(null);
-  const [expanded, setExpanded] = useState(false);
 
   const kindOf = (b: Branch): NodeKind => (b.stage < unlocks.branch ? "done" : b.stage === unlocks.branch ? "now" : "bud");
-  const passed = BRANCHES.filter((b) => kindOf(b) === "done");
-  const collapse = passed.length > 0 && !expanded;
-  const rows = collapse ? BRANCHES.filter((b) => kindOf(b) !== "done") : BRANCHES;
   const next = unlocks.next;
 
   const features = (b: Branch, kind: NodeKind) => {
     const open = b.features.filter((f) => unlocks.open.has(f));
     if (kind === "bud" && open.length === 0) return <p className="pb-2 type-caption text-muted">{b.features.map((f) => FEATURE_LABEL[f]).join(" · ")}</p>;
     return (
-      <p className="-mt-2 flex flex-wrap items-center gap-x-1.5 pb-1 type-label" aria-label={`Открыто: ${b.name}`}>
+      <p className="-mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px]" aria-label={`Открыто: ${b.name}`}>
         {b.features.map((f, n) => (
           <span key={f} className="inline-flex items-center gap-x-1.5">
             {n > 0 && (
@@ -80,89 +60,51 @@ export function GrowthMap({ unlocks }: { unlocks: UnlockState }) {
     );
   };
 
-  // Connector below a node: solid when the next node is reached, dashed ahead.
-  const connector = (reached: boolean) => (
-    <span
-      aria-hidden
-      className={cx("absolute top-7 -bottom-7 left-[8.5px] w-0 border-l-[3px]", reached ? "border-leaf-strong" : "border-dashed border-line-strong")}
-    />
-  );
-
   return (
     <section aria-labelledby="map-title">
-      <SectionHeader id="map-title" title="Карта роста" />
-      <Card className="py-2">
-        <ol>
-          {collapse && (
-            <li className="relative">
-              {connector(true)}
-              <button
-                type="button"
-                aria-expanded={false}
-                onClick={() => setExpanded(true)}
-                className="relative flex min-h-14 w-full items-center gap-3 rounded-field pb-2 text-left active:bg-surface-3"
-              >
-                <span className="grid w-5 shrink-0 place-items-center bg-surface py-1">
-                  <Node kind="done" />
+      <h2 id="map-title" className="sr-only">
+        Карта роста
+      </h2>
+      <ol className="glass px-4 py-1">
+        {BRANCHES.map((b, i) => {
+          const kind = kindOf(b);
+          const left = b.days - unlocks.daysWithData;
+          const when = kind === "bud" ? (b.stage === unlocks.branch + 1 ? `через ${days(left)}` : `с ~${b.days}-го дня`) : kind === "now" ? "ты здесь" : "открыто";
+          const last = i === BRANCHES.length - 1;
+          const dot =
+            kind === "done" ? "bg-[#a3e5b8]" : kind === "now" ? "bg-ink" : cx("border-2 border-dashed", last ? "border-[#f6a6c1]" : "border-[#c9b9fa]");
+          const head = (
+            <>
+              <span aria-hidden className={cx("size-[34px] shrink-0 rounded-full", dot)} />
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-1.5 text-[15px] leading-5 font-extrabold text-ink">
+                  {b.name} · день {Math.max(1, b.days)}
+                  {kind === "now" && <span className="rounded-full bg-t2 px-2 py-0.5 text-[10px] font-bold">сейчас</span>}
                 </span>
-                <Oskin stage={passed[passed.length - 1]!.stage as OskinStage} size={40} noGround />
-                <span className="min-w-0 flex-1">
-                  <span className="block type-body-strong text-ink">
-                    Пройдено: {passed.length} {plural(passed.length, ["ветка", "ветки", "веток"])}
+                {kind === "bud" && (
+                  <span className="block text-[13px] text-muted">
+                    {b.features.some((f) => unlocks.open.has(f)) ? when : `${b.features.map((f) => FEATURE_LABEL[f]).join(", ")} · ${when}`}
                   </span>
-                  <span className="block type-caption text-muted">{passed.map((b) => b.name).join(" · ")}</span>
-                </span>
-                <ChevronDown aria-hidden size={20} className="shrink-0 text-muted" />
-              </button>
-            </li>
-          )}
-          {rows.map((b, i) => {
-            const kind = kindOf(b);
-            const left = b.days - unlocks.daysWithData;
-            const when = kind === "bud" ? (b.stage === unlocks.branch + 1 ? `через ${days(left)}` : `с ~${b.days}-го дня`) : kind === "now" ? "ты здесь" : "открыто";
-            const after = rows[i + 1];
-            const head = (
-              <>
-                <span className="grid w-5 shrink-0 place-items-center bg-surface py-1">
-                  <Node kind={kind} />
-                </span>
-                <Oskin stage={b.stage as OskinStage} mood={kind === "bud" ? "sleepy" : "calm"} size={40} noGround className={kind === "bud" ? "opacity-60" : undefined} />
-                <span className="min-w-0 flex-1">
-                  <span className="block type-body-strong text-ink">{b.name}</span>
-                  <span className={cx("block type-caption", kind === "now" ? "font-semibold text-leaf-deep" : "text-muted")}>{when}</span>
-                </span>
-              </>
-            );
-            return (
-              <li key={b.name} className="relative">
-                {after && connector(kindOf(after) !== "bud")}
-                {kind === "bud" ? (
-                  <button
-                    type="button"
-                    onClick={() => setSheet(b)}
-                    aria-label={`${b.name}: ${when}. Что откроется`}
-                    className="relative flex min-h-14 w-full items-center gap-3 rounded-field text-left active:bg-surface-3"
-                  >
-                    {head}
-                    <ChevronRight aria-hidden size={20} className="shrink-0 text-muted" />
-                  </button>
-                ) : (
-                  <div className="relative flex min-h-14 items-center gap-3">{head}</div>
                 )}
-                <div className="relative pl-[84px]">{features(b, kind)}</div>
-              </li>
-            );
-          })}
-        </ol>
-      </Card>
-      {next && (
-        <BudTile
-          className="mt-4"
-          title={`Следующая ветка — ${next.branch.name}`}
-          hint={unlocks.showAll ? "Функции уже открыты, а ветка распустится сама" : `через ${days(next.daysLeft)} с Минуткой`}
-          onClick={() => setSheet(next.branch)}
-        />
-      )}
+              </span>
+            </>
+          );
+          return (
+            <li key={b.name} className={cx("border-b border-line py-3 last:border-b-0", kind === "bud" && "opacity-80")}>
+              {kind === "bud" ? (
+                <button type="button" onClick={() => setSheet(b)} aria-label={`${b.name}: ${when}. Что откроется`} className="flex w-full items-start gap-3 text-left">
+                  {head}
+                  <ChevronRight aria-hidden size={18} className="mt-2 shrink-0 text-muted" />
+                </button>
+              ) : (
+                <div className="flex items-start gap-3">{head}</div>
+              )}
+              {(kind !== "bud" || b.features.some((f) => unlocks.open.has(f))) && <div className="pl-[46px]">{features(b, kind)}</div>}
+            </li>
+          );
+        })}
+      </ol>
+      {next && unlocks.showAll && <p className="mt-2 text-center text-[13px] text-muted">Функции уже открыты, а ветка распустится сама.</p>}
       {sheet && <BudSheet branch={sheet} unlocks={unlocks} onClose={() => setSheet(null)} />}
     </section>
   );

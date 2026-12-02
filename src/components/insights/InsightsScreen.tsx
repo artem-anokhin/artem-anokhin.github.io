@@ -22,12 +22,12 @@ import { endExperiment, getExperiment, startExperiment, type Experiment } from "
 import { plural } from "@/lib/plural";
 import { TIPS, type TipKey } from "@/lib/tips";
 import { METRIC_CARD, cardHref } from "@/lib/libraryLinks";
-import { Badge, Button, Card, EmptyState, FeatureCard, LeafProgress, List, Row, SectionHeader, buttonClass } from "@/components/ui/kit";
+import { Badge, Button, Card, EmptyState, LeafProgress, List, Row, SectionHeader, buttonClass } from "@/components/ui/kit";
 import { Oskin } from "@/components/brand/Oskin";
 import { SPHERE_STYLE } from "@/lib/spheres";
 import { latestTestByDay } from "@/lib/today";
 import { SPHERES, type SphereKey } from "@/lib/checkin";
-import { Clock, ExternalLink, FlaskConical, Timer } from "lucide-react";
+import { Clock, ExternalLink, Timer } from "lucide-react";
 import { MIN_GAP, timeOfDay, type TimeOfDay } from "@/lib/timeOfDay";
 import { FEELS, feelByLength, isFeel } from "@/lib/focusSession";
 
@@ -57,11 +57,6 @@ const DAYS: [string, string, string] = ["день", "дня", "дней"];
 const DAYS_GEN: [string, string, string] = ["дню", "дням", "дням"];
 const POINTS: [string, string, string] = ["балл", "балла", "баллов"];
 
-/** Main insight first; tapping a row in the list below makes it the main one. */
-function sphereOf(i: Insight) {
-  return SPHERE_STYLE[i.metric.sphere as SphereKey] ?? SPHERE_STYLE.work;
-}
-
 function ExperimentCard({
   state,
   onStart,
@@ -80,63 +75,83 @@ function ExperimentCard({
   const day = experiment ? experimentDay(experiment.start, today) : 0;
   const finished = experiment !== null && day > EXPERIMENT_DAYS;
 
+  const shown = Math.min(day, EXPERIMENT_DAYS);
+  const left = EXPERIMENT_DAYS - shown;
+  const start = experiment ? new Date(`${experiment.start}T12:00:00`) : null;
+  const dow = new Intl.DateTimeFormat("ru-RU", { weekday: "short" });
+
   return (
-    <section id="experiment" className="scroll-mt-4" aria-labelledby="exp-title">
-      <SectionHeader id="exp-title" title="Эксперимент недели" meta={experiment && !finished ? `день ${Math.min(day, EXPERIMENT_DAYS)} из ${EXPERIMENT_DAYS}` : undefined} />
-      <Card>
-        <div className="flex items-start gap-3">
-          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-field bg-steppe text-leaf-deep">
-            <FlaskConical size={22} strokeWidth={2} />
-          </span>
-          <div className="min-w-0">
-            {tip && <h3 className="type-body-strong text-ink">{tip.title}</h3>}
-            {tip && <p className="mt-1 type-caption text-ink-2">{tip.text}</p>}
-          </div>
+    <section id="experiment" className="scroll-mt-4 space-y-3" aria-labelledby="exp-title">
+      <div>
+        <div className="flex items-center justify-between">
+          <p className="eyebrow">Эксперимент недели</p>
+          {experiment && !finished && <span className="text-[13px] font-bold text-muted">День {shown} из {EXPERIMENT_DAYS}</span>}
         </div>
+        <h2 id="exp-title" className="mt-1 type-display text-ink">
+          {tip?.title ?? "Эксперимент"}
+        </h2>
+        {tip && <p className="mt-1 text-[14px] font-semibold text-muted">{tip.text}</p>}
+      </div>
 
-        {experiment && !finished ? (
-          <div className="mt-4">
-            <LeafProgress total={EXPERIMENT_DAYS} done={Math.max(0, day - 1)} today={day - 1} label={`Ход эксперимента: день ${day} из ${EXPERIMENT_DAYS}`} />
-            <p className="mt-2 type-caption text-muted">Проходи тест каждый день, чтобы было с чем сравнить.</p>
-          </div>
-        ) : (
-          !finished && <p className="mt-3 type-caption font-semibold text-leaf-deep">Пробуй {EXPERIMENT_DAYS} дней подряд — потом сравним.</p>
-        )}
+      {experiment && start && !finished && (
+        <Card className="!p-4">
+          <ol className="grid grid-cols-7 gap-1.5" aria-label={`Ход эксперимента: день ${shown} из ${EXPERIMENT_DAYS}`}>
+            {Array.from({ length: EXPERIMENT_DAYS }, (_, n) => {
+              const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + n);
+              const cls = n + 1 < shown ? "bg-[#a3e5b8]" : n + 1 === shown ? "bg-ink" : "border-2 border-dashed border-[#c9b9fa]";
+              return (
+                <li key={n} className="text-center">
+                  <span aria-hidden className={`block h-11 rounded-xl ${cls}`} />
+                  <span className="text-[10px] font-bold text-muted">{dow.format(d).replace(".", "")}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-2.5 text-[13px] text-muted">Проходи тест каждый день, чтобы было с чем сравнить. Пропуск — это тоже данные, без вины.</p>
+        </Card>
+      )}
+      {experiment && !finished && left > 0 && (
+        <div className="rounded-card bg-t2 p-4">
+          <h3 className="type-body-strong text-ink">
+            Через {left} {plural(left, DAYS)} сравним
+          </h3>
+          <p className="mt-1 text-[13px] text-muted">Фокус до и во время эксперимента. Это не доказательство, только твои данные.</p>
+        </div>
+      )}
+      {!experiment && <p className="text-[13px] font-semibold text-muted">Пробуй {EXPERIMENT_DAYS} дней подряд — потом сравним.</p>}
 
-        {finished && result && (
-          <div className="mt-4 border-t border-line pt-4">
-            {result.diff === null ? (
-              <p className="type-body text-ink">Мало дней с тестом, чтобы сравнить «до» и «после».</p>
-            ) : (
-              <p className="type-body-strong text-ink">
-                {result.diff === 0
-                  ? `За эти ${EXPERIMENT_DAYS} дней баллы фокуса в среднем примерно такие же`
-                  : `За эти ${EXPERIMENT_DAYS} дней баллы фокуса в среднем на ${Math.abs(result.diff)} ${plural(result.diff, POINTS)} ${result.diff > 0 ? "выше" : "ниже"}`}
-              </p>
-            )}
-            <p className="mt-1 type-caption text-muted">
-              До: {result.before.days} {plural(result.before.days, DAYS)}, после: {result.after.days}{" "}
-              {plural(result.after.days, DAYS)}. Это не доказательство, только твои данные.
+      {finished && result && (
+        <Card>
+          {result.diff === null ? (
+            <p className="type-body text-ink">Мало дней с тестом, чтобы сравнить «до» и «после».</p>
+          ) : (
+            <p className="type-body-strong text-ink">
+              {result.diff === 0
+                ? `За эти ${EXPERIMENT_DAYS} дней баллы фокуса в среднем примерно такие же`
+                : `За эти ${EXPERIMENT_DAYS} дней баллы фокуса в среднем на ${Math.abs(result.diff)} ${plural(result.diff, POINTS)} ${result.diff > 0 ? "выше" : "ниже"}`}
             </p>
-          </div>
-        )}
+          )}
+          <p className="mt-1 type-caption text-muted">
+            До: {result.before.days} {plural(result.before.days, DAYS)}, после: {result.after.days} {plural(result.after.days, DAYS)}. Это не доказательство, только твои данные.
+          </p>
+        </Card>
+      )}
 
-        {experiment ? (
-          <Button variant="secondary" size="compact" full className="mt-4" onClick={onEnd} disabled={busy}>
-            Завершить эксперимент
-          </Button>
-        ) : (
-          <Button size="compact" full className="mt-4" onClick={onStart} disabled={busy}>
-            Начать на {EXPERIMENT_DAYS} дней
-          </Button>
-        )}
-        {tip && (
-          <a href={tip.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center type-caption text-muted underline">
-            Источник: {tip.source}
-            <span className="sr-only"> (откроется в новой вкладке)</span>
-          </a>
-        )}
-      </Card>
+      {experiment ? (
+        <Button variant="secondary" full onClick={onEnd} disabled={busy}>
+          {finished ? "Завершить эксперимент" : "Остановить эксперимент"}
+        </Button>
+      ) : (
+        <Button full onClick={onStart} disabled={busy}>
+          Начать на {EXPERIMENT_DAYS} дней
+        </Button>
+      )}
+      {tip && (
+        <a href={tip.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center type-caption text-muted underline">
+          Источник: {tip.source}
+          <span className="sr-only"> (откроется в новой вкладке)</span>
+        </a>
+      )}
     </section>
   );
 }
@@ -237,9 +252,11 @@ export function InsightsScreen() {
         />
       ) : (
         <section aria-labelledby="links-h">
-          <SectionHeader id="links-h" title="Что связано с фокусом" className="mb-0" />
-          <p className="-mt-1 mb-3 type-caption text-muted">
-            По {days} {plural(days, DAYS_GEN)} твоих данных · считается на этом устройстве
+          <h2 id="links-h" className="sr-only">
+            Что связано с фокусом
+          </h2>
+          <p className="-mt-5 mb-4 text-[14px] font-semibold text-muted">
+            {insights.length} {plural(insights.length, ["открытие", "открытия", "открытий"])} по {days} {plural(days, DAYS_GEN)} отметок
           </p>
           <InsightCard
             key={top.metric.key}
@@ -250,25 +267,27 @@ export function InsightsScreen() {
             onTest={() => start(top)}
           />
           {rest.length > 0 && (
-            <List className="mt-6" aria-label="Другие открытия">
-              {rest.map((i) => {
-                const sp = sphereOf(i);
-                return (
-                  <Row
-                    key={i.metric.key}
-                    icon={sp.icon}
-                    iconClass={`${sp.tint} ${sp.ink}`}
-                    title={rowTitle(i.text)}
-                    subtitle={`связано · ${i.days} ${plural(i.days, DAYS)} · ${i.strength}`}
-                    chevron
+            <ul className="mt-6 space-y-3" aria-label="Другие открытия">
+              {rest.map((i, n) => (
+                <li key={i.metric.key}>
+                  <button
+                    type="button"
+                    className={`pressable block w-full rounded-card p-4 text-left text-ink ${n % 2 ? "bg-t2" : "bg-t3"}`}
                     onClick={() => {
                       setMain(insights.indexOf(i));
                       document.getElementById("links-h")?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                  />
-                );
-              })}
-            </List>
+                  >
+                    <span className="flex items-center justify-between">
+                      <span className="eyebrow !text-ink-2">Новое</span>
+                      <span className="text-[13px] font-bold text-muted">{i.days} дн.</span>
+                    </span>
+                    <span className="mt-2 block type-body-strong">{rowTitle(i.text)}</span>
+                    <span className="block text-[13px] text-muted">Связано, не «вызывает» · {i.strength}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       )}
@@ -343,12 +362,15 @@ function InsightCard({
   canTest,
   busy,
   onTest,
+  explain,
 }: {
   insight: Insight;
   split: SplitMeans | null;
   canTest: boolean;
   busy: boolean;
   onTest: () => void;
+  /** Optional «Ответ AI» explanation block. */
+  explain?: React.ReactNode;
 }) {
   const sphereTitle = SPHERES.find((s) => s.key === i.metric.sphere)?.title ?? "";
   const max = split ? Math.max(split.high, split.low, 1) : 1;
@@ -357,17 +379,21 @@ function InsightCard({
   const card = METRIC_CARD[i.metric.key];
   const headId = `ins-${i.metric.key}`;
   return (
-    <FeatureCard as="article" tone="soft" aria-labelledby={headId} className="animate-rise">
-      <p className="type-label-caps text-accent-text">Глава · {sphereTitle}</p>
-      <h3 id={headId} className="mt-2 type-title text-ink">
+    <article aria-labelledby={headId} className="animate-rise space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="eyebrow">Открытие</p>
+        <span className="rounded-full bg-chip px-3 py-1.5 text-[13px] font-bold text-ink">{sphereTitle} · Фокус</span>
+      </div>
+      <h3 id={headId} className="text-[27px] leading-[1.05] font-extrabold tracking-[-0.04em] text-ink">
         {i.text}
       </h3>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Badge className="bg-surface tabular-nums">связано · {i.days} {plural(i.days, DAYS)}</Badge>
-        <Badge className="bg-surface">{i.strength} связь</Badge>
+      <div className="flex flex-wrap gap-2">
+        <Badge className="bg-chip tabular-nums">связано · {i.days} {plural(i.days, DAYS)}</Badge>
+        <Badge className="bg-chip">{i.strength} связь</Badge>
       </div>
       {split && (
-        <figure className="mt-4">
+        <figure className="glass p-4">
+          <p className="mb-3 text-[13px] font-bold text-muted">Фокус в тесте, средний балл</p>
           <div
             className="flex items-end justify-center gap-6"
             role="img"
@@ -383,7 +409,7 @@ function InsightCard({
                 <span className="type-stat-s text-ink">{v}</span>
                 <div className="mt-2 flex h-24 w-full items-end">
                   <div
-                    className={`w-full origin-bottom animate-grow rounded-t-[14px] rounded-b-[6px] ${v === max ? "bg-leaf-strong" : "bg-line-strong"}`}
+                    className={`w-full origin-bottom animate-grow rounded-[12px] ${v === max ? "bg-[#c9b9fa]" : "bg-surface-2"}`}
                     style={{ height: `${Math.max(10, (v / max) * 96)}px` }}
                   />
                 </div>
@@ -394,28 +420,35 @@ function InsightCard({
               </div>
             ))}
           </div>
-          <figcaption className="mt-3 text-center type-caption text-muted">средние баллы фокуса из 100 · твои данные</figcaption>
+          <figcaption className="mt-3 text-center type-caption text-muted">из 100 · твои данные</figcaption>
         </figure>
       )}
+      {explain}
+      {(tip || card) && (
+        <div className="glass flex items-center gap-3 p-4">
+          <span aria-hidden className="size-9 shrink-0 rounded-xl bg-t5" />
+          <div className="min-w-0 text-[13px]">
+            {tip && (
+              <a href={tip.url} target="_blank" rel="noopener noreferrer" className="block font-extrabold text-ink underline-offset-2 hover:underline">
+                Источник: {tip.source}
+                <span className="sr-only"> (откроется в новой вкладке)</span>
+              </a>
+            )}
+            {card && (
+              <Link href={cardHref(card)} className="inline-flex min-h-8 items-center font-bold text-accent-text">
+                Что говорят исследования
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
       {canTest && (
-        <Button size="compact" full className="mt-4" onClick={onTest} disabled={busy}>
-          Начать эксперимент
+        <Button full onClick={onTest} disabled={busy}>
+          Проверить экспериментом
         </Button>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-x-4">
-        {tip && (
-          <a href={tip.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center type-caption text-muted underline">
-            Источник: {tip.source}
-            <span className="sr-only"> (откроется в новой вкладке)</span>
-          </a>
-        )}
-        {card && (
-          <Link href={cardHref(card)} className="inline-flex min-h-11 items-center type-label text-[15px] text-accent-text">
-            Что говорят исследования
-          </Link>
-        )}
-      </div>
-    </FeatureCard>
+      <p className="text-center text-[11px] text-muted">Не является медицинской консультацией</p>
+    </article>
   );
 }
 

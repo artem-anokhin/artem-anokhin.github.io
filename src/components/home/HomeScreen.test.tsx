@@ -27,13 +27,13 @@ const seedCheckinDays = async (n: number) => {
 };
 
 describe("HomeScreen", () => {
-  it("day 0: Өскін-семя, leaf count, one primary Минутка, a bud instead of a lock", async () => {
+  it("day 0: stage chip, week strip, one primary Минутка, a bud instead of a lock", async () => {
     await consent();
     render(<HomeScreen />);
     expect(await screen.findByRole("link", { name: /Минутка · 1 мин/ })).toHaveAttribute("href", expect.stringMatching(/^\/checkin\/?$/));
-    expect(screen.getByRole("img", { name: "Өскін, семя" })).toBeInTheDocument();
-    expect(screen.getByText("из 7 дней")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "0 из 7 листьев" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Семя · 0 дн\./ })).toHaveAttribute("href", expect.stringMatching(/^\/tree\/?$/));
+    expect(screen.getByRole("list", { name: "Неделя: 0 из 7 дней с Минуткой" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Скажи, что на уме/ })).toHaveAttribute("href", expect.stringMatching(/^\/say\/?$/));
     expect(screen.getByRole("link", { name: /Тихий заход/ })).toHaveAttribute("href", expect.stringMatching(/^\/focus\/?$/));
     expect(screen.getByText("Распустится через 3 дня Минутки")).toBeInTheDocument();
     expect(screen.queryByText(/Открытие недели/)).not.toBeInTheDocument();
@@ -74,11 +74,11 @@ describe("HomeScreen", () => {
     const { unmount } = render(<HomeScreen />);
     expect(await screen.findByText("Открытия копятся")).toBeInTheDocument();
     expect(screen.getByText(/Ещё 1 день с Минуткой/)).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Өскін, саженец" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Саженец/ })).toBeInTheDocument();
     unmount();
     await seedDays(7);
     render(<HomeScreen />);
-    await screen.findByRole("img", { name: "Өскін, саженец" });
+    await screen.findByRole("link", { name: /Саженец/ });
     expect(screen.queryByText(/Ещё 1 день с Минуткой/)).not.toBeInTheDocument();
   });
 
@@ -104,7 +104,7 @@ describe("HomeScreen", () => {
     await waitFor(async () => expect((await db.settings.get("seenBranch"))?.value).toBe(1));
     unmount();
     render(<HomeScreen />);
-    await screen.findByRole("img", { name: "Өскін, росток" });
+    await screen.findByRole("link", { name: /Росток/ });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

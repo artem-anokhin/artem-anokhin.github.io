@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Oskin } from "@/components/brand/Oskin";
-import { Badge, Card, FeatureCard, LeafProgress, List, SectionHeader, buttonClass } from "@/components/ui/kit";
+import { LeafProgress } from "@/components/ui/kit";
 import { HELP_LINES } from "@/lib/crisis";
 import { db } from "@/lib/db";
 import { MIN_DAYS, pairDays, topInsights, usableDays, type Insight } from "@/lib/insights";
@@ -36,118 +35,101 @@ export function RecipeScreen() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-[480px]">
-      <div className="flex h-14 items-center">
-        <Link href="/" className={`${buttonClass("ghost")} -ml-3 gap-1 pl-2`}>
-          <ChevronLeft aria-hidden /> Назад
+    <div className="mx-auto max-w-[480px] space-y-3">
+      <div className="flex items-center justify-between">
+        <Link href="/" aria-label="Назад" className="grid size-10 place-items-center rounded-full bg-chip text-ink">
+          <ChevronLeft aria-hidden size={22} />
         </Link>
+        <h1 className="text-[13px] font-bold text-muted">Рецепт плохого дня</h1>
+        <span className="size-10" />
+      </div>
+      <div>
+        <p className="type-display text-ink">Тяжёлый день? Давай мягко.</p>
+        <p className="mt-1 text-[14px] font-semibold text-muted">Три шага. Можно остановиться на любом.</p>
       </div>
 
-      <FeatureCard tone="apricot" className="mt-2 pb-0">
-        <p className="type-label-caps text-apricot-ink">Ветка · Дерево</p>
-        <h1 className="mt-2 type-display text-ink">
-          Рецепт <br />
-          плохого дня
-        </h1>
-        <div className="flex items-end gap-3">
-          <p className="min-w-0 flex-1 pt-2 pb-6 type-body text-ink-2">Тяжёлые дни бывают у всех. Сначала общее, потом твоё.</p>
-          <Oskin stage={3} mood="calm" prop="tea" size={96} title="Өскін с чашкой чая" className="-mb-1 shrink-0" />
+      <Link href="/breathe/" className="glass pressable flex items-center gap-3 p-4 text-ink">
+        <b aria-hidden className="w-6 text-[22px] font-extrabold">1</b>
+        <span className="min-w-0 flex-1">
+          <span className="block type-body-strong">Подыши минуту</span>
+          <span className="block text-[13px] text-muted">Вдох 4, выдох 6 · {FIRST_AID[0].source}</span>
+        </span>
+        <span className="rounded-full bg-ink px-3.5 py-2 text-[13px] font-bold text-on-ink">Начать</span>
+      </Link>
+
+      <section aria-labelledby="mine-title" className="glass p-4">
+        <div className="flex gap-3">
+          <b aria-hidden className="w-6 text-[22px] font-extrabold">2</b>
+          <div>
+            <h2 id="mine-title" className="type-body-strong text-ink">
+              Что помогало именно тебе
+            </h2>
+            <p className="text-[13px] text-muted">{state && state.mine.length > 0 ? `Из твоих дней · по ${state.days} дням` : "Пока общее — твоё появится позже"}</p>
+          </div>
         </div>
-      </FeatureCard>
-
-      <section aria-labelledby="now-title" className="mt-8">
-        <SectionHeader id="now-title" title="Прямо сейчас" />
-        <List aria-label="Прямо сейчас" className="[&>li+li]:before:left-[60px]">
-          {FIRST_AID.map((a, i) => {
-            const body = (
-              <>
-                <span aria-hidden className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-apricot-soft text-[15px] leading-5 font-semibold text-apricot-ink">
-                  {i + 1}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block type-body-strong text-ink">{a.title}</span>
-                  <span className="mt-1 block type-caption text-ink-2">{a.text}</span>
-                  <span className="mt-1 block type-caption text-muted">Источник: {a.source}</span>
-                  {a.start && (
-                    <Link href={a.href} className={`${buttonClass("secondary", { size: "compact" })} mt-3`}>
-                      Начать
-                    </Link>
-                  )}
-                </span>
-              </>
-            );
-            return (
-              <li key={a.title}>
-                {a.start ? (
-                  <div className="flex items-start gap-3 px-4 py-4">{body}</div>
-                ) : (
-                  <Link href={a.href} className="flex items-start gap-3 px-4 py-4 transition-colors duration-[120ms] active:bg-surface-3">
-                    {body}
-                    <ChevronRight aria-hidden size={20} className="shrink-0 self-center text-muted" />
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </List>
-      </section>
-
-      <section aria-labelledby="mine-title" className="mt-8">
-        <SectionHeader id="mine-title" title="Что помогало тебе" meta={state && state.mine.length > 0 ? <Badge>по {state.days} дням</Badge> : undefined} />
-        {state === null ? (
-          <p className="type-caption text-muted">Загружаю…</p>
-        ) : state.mine.length === 0 ? (
-          <Card>
-            <p className="type-body text-ink-2">Появится, когда соберётся {MIN_DAYS} дней с Минуткой и тестом.</p>
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <LeafProgress size="s" total={MIN_DAYS} done={Math.min(state.days, MIN_DAYS)} />
-              <span className="type-caption font-medium text-muted">
-                {Math.min(state.days, MIN_DAYS)} из {MIN_DAYS}
-              </span>
-            </div>
-          </Card>
-        ) : (
-          <List inset="none" aria-label="Что помогало тебе">
-            {state.mine.map((ins) => {
+        <ul className="mt-3 space-y-1.5">
+          {state === null ? (
+            <li className="type-caption text-muted">Загружаю…</li>
+          ) : state.mine.length > 0 ? (
+            state.mine.map((ins) => {
               const card = METRIC_CARD[ins.metric.key];
               return (
-                <li key={ins.metric.key} className="px-4 pt-4 pb-2">
-                  <p className="type-body text-ink">{ins.text}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 type-caption text-muted">
+                <li key={ins.metric.key} className="rounded-2xl bg-surface-solid px-3.5 py-3">
+                  <p className="text-[14px] font-bold text-ink">{ins.text}</p>
+                  <p className="text-[12px] text-muted">
                     связано · {ins.days} дн. · {ins.strength}
-                    {card ? (
-                      <Link href={cardHref(card)} className={`${buttonClass("ghost")} -ml-1 px-2`}>
-                        Почему так
-                      </Link>
-                    ) : (
-                      <span aria-hidden className="block h-2" />
+                    {card && (
+                      <>
+                        {" · "}
+                        <Link href={cardHref(card)} className="font-bold text-accent-text">
+                          Почему так
+                        </Link>
+                      </>
                     )}
                   </p>
                 </li>
               );
-            })}
-          </List>
-        )}
+            })
+          ) : (
+            <>
+              {FIRST_AID.slice(1).map((a) => (
+                <li key={a.title} className="rounded-2xl bg-surface-solid px-3.5 py-3">
+                  <p className="text-[14px] font-bold text-ink">{a.title}</p>
+                  <p className="text-[12px] text-muted">
+                    {a.text} Источник: {a.source}
+                  </p>
+                </li>
+              ))}
+              <li className="flex items-center justify-between gap-3 px-1 pt-1">
+                <LeafProgress size="s" total={MIN_DAYS} done={Math.min(state.days, MIN_DAYS)} />
+                <span className="text-[12px] font-medium text-muted">
+                  твоё: {Math.min(state.days, MIN_DAYS)} из {MIN_DAYS} дней
+                </span>
+              </li>
+            </>
+          )}
+        </ul>
       </section>
 
-      <Card as="aside" className="mt-6" aria-labelledby="help-title">
-        <p id="help-title" className="type-body-strong text-ink">
-          Если совсем тяжело — поговори с человеком
-        </p>
-        <p className="mt-3 flex flex-wrap items-center gap-2">
+      <aside aria-labelledby="help-title" className="card-dark p-[18px]">
+        <div className="flex gap-3">
+          <b aria-hidden className="w-6 text-[22px] font-extrabold">3</b>
+          <div>
+            <p id="help-title" className="text-[16px] font-extrabold">
+              Если совсем тяжело
+            </p>
+            <p className="text-[13px] text-dark-muted">Ты не один. Позвони или напиши.</p>
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
           {HELP_LINES.map((l) => (
-            <a
-              key={l.phone}
-              href={`tel:${l.phone}`}
-              aria-label={`${l.phone}, ${l.label}`}
-              className="inline-flex h-11 min-w-16 items-center justify-center rounded-full bg-apricot-soft px-5 type-body-strong text-apricot-ink"
-            >
+            <a key={l.phone} href={`tel:${l.phone}`} aria-label={`${l.phone}, ${l.label}`} className="btn btn-light btn-compact">
               {l.phone}
             </a>
           ))}
-          <span className="type-caption text-ink-2">или психолог твоего вуза</span>
-        </p>
-      </Card>
+        </div>
+        <p className="btn btn-night btn-compact mt-2 w-full cursor-default">или психолог твоего вуза</p>
+      </aside>
 
       {/* The disclaimer under the screen comes from AppShell. */}
     </div>

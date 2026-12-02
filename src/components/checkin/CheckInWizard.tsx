@@ -3,17 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { CrisisCard } from "@/components/CrisisCard";
 import Link from "next/link";
-import { ChevronLeft, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, X } from "lucide-react";
 import { ChoiceField, ScaleField, Stepper, TimeField, YesNoField } from "@/components/ui/controls";
-import { LeafProgress, buttonClass } from "@/components/ui/kit";
-import { OskinHead, type OskinMood } from "@/components/brand/Oskin";
+import { buttonClass } from "@/components/ui/kit";
 import {
   ACTIVITY_OPTIONS,
   FOOD_OPTIONS,
   LIMITS,
   NOTE_MAX,
   REST_OPTIONS,
-  SPHERES,
   SPHERE_KEYS,
   formatHours,
   sleepHours,
@@ -21,32 +19,63 @@ import {
   type SphereKey,
 } from "@/lib/checkin";
 import { hasCrisisWording } from "@/lib/crisis";
-import { TAGS, customText, sphereTags, tagById, tagsFor, type TagSphere } from "@/lib/tags";
+import { BED_SLOTS, ENERGY, TENSION, applyPulse, type Pulse } from "@/lib/pulse";
+import { TAGS, customText, sphereTags, tagById, tagLabels, tagsFor, type TagSphere } from "@/lib/tags";
 import { TagPicker } from "./TagPicker";
 import { SleepQualityField, SleepTimeField } from "./SleepFields";
 import type { Mode } from "@/lib/settings";
 
-const TOTAL = SPHERES.length + 1; // 7 spheres + optional note
+/** Row look per sphere (screen 14): tint square + short title. */
+const ROW: Record<SphereKey, { title: string; tint: string }> = {
+  sleep: { title: "Сон", tint: "bg-t1" },
+  food: { title: "Питание", tint: "bg-t3" },
+  caffeine: { title: "Кофеин и вода", tint: "bg-t5" },
+  mind: { title: "Состояние", tint: "bg-t4" },
+  activity: { title: "Активность", tint: "bg-t2" },
+  work: { title: "Учёба", tint: "bg-surface-2" },
+  rest: { title: "Отдых", tint: "bg-soft" },
+};
 
-/** Өскін reacts to the sphere on screen (never sad or punishing). */
-function moodFor(key: SphereKey | null, d: CheckInData): OskinMood {
+const lower = <T extends string>(opts: readonly { value: T; label: string }[], v: T) => opts.find((o) => o.value === v)?.label.toLowerCase() ?? "";
+
+/** Short value on the right of a sphere row. */
+function short(key: SphereKey, d: CheckInData): string {
+  const tags = (s: TagSphere, base: string) => tagLabels(d, s).slice(0, 2).join(", ") || base;
   switch (key) {
     case "sleep":
-      return "sleepy";
+      return `~${safeHours(d.sleep.bedtime, d.sleep.wake)} · ${d.sleep.quality}/5`;
+    case "food":
+      return d.food.breakfast ? "с завтраком" : "без завтрака";
     case "caffeine":
-      return "surprised";
+      return `${d.caffeine.cups} чаш. · ${d.caffeine.water} стак.`;
     case "mind":
-      return d.mind.mood >= 4 ? "happy" : d.mind.mood <= 2 ? "tired" : "calm";
+      return tags("mind", `настроение ${d.mind.mood}/5`);
     case "activity":
-    case "rest":
-      return "happy";
+      return tags("activity", lower(ACTIVITY_OPTIONS, d.activity.level));
     case "work":
-      return "focused";
-    default:
-      return "calm";
+      return `${formatHours(d.work.hours)} · ${d.work.difficulty}/5`;
+    case "rest":
+      return tags("rest", lower(REST_OPTIONS, d.rest.type));
   }
 }
 
+/** Pill segment of 3–4 choices (pulse). */
+function Pills<T extends string | number>({ legend, options, value, onChange }: { legend: string; options: readonly { value: T; label: string }[]; value: T | undefined; onChange: (v: T) => void }) {
+  return (
+    <fieldset className="glass p-4">
+      <legend className="float-left mb-2.5 w-full type-body-strong text-ink">{legend}</legend>
+      <div className="clear-both grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        {options.map((o) => (
+          <button key={String(o.value)} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)} className="choice h-10 rounded-full px-1 text-[13px]">
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Минутка (screens 13–14): 1/2 quick pulse vs yesterday, 2/2 seven optional spheres. Saves the same CheckInData. */
 export function CheckInWizard({
   initial,
   mode,
@@ -58,7 +87,9 @@ export function CheckInWizard({
   recent?: Record<TagSphere, string[]>;
   onSave: (data: CheckInData) => Promise<void>;
 }) {
-  const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState<"pulse" | "spheres">("pulse");
+  const [pulse, setPulse] = useState<Pulse>({});
+  const [open, setOpen] = useState<SphereKey | null>(null);
   const [d, setD] = useState<CheckInData>(initial);
   // Spheres the user touched; untouched carried-over values are not real answers for insights.
   const [touched, setTouched] = useState<ReadonlySet<SphereKey> | null>(
@@ -67,15 +98,10 @@ export function CheckInWizard({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  // What the current sphere looked like on entry, so «Пропустить» leaves it unanswered.
-  const entry = useRef<{ key: SphereKey; value: unknown; had: boolean } | null>({
-    key: "sleep",
-    value: initial.sleep,
-    had: initial.answered === undefined || initial.answered.includes("sleep"),
-  });
+  // What the open sphere looked like on entry, so «Пропустить» leaves it as it was.
+  const entry = useRef<{ key: SphereKey; value: unknown; had: boolean } | null>(null);
   const firstRender = useRef(true);
 
-  // Move focus to the new sphere title so keyboard and screen-reader users follow the step.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -83,11 +109,25 @@ export function CheckInWizard({
     }
     headingRef.current?.focus({ preventScroll: true });
     window.scrollTo?.({ top: 0 });
-  }, [step]);
+  }, [phase]);
+
+  const touch = (keys: SphereKey[]) =>
+    setTouched((prev) => (prev === null || keys.every((k) => prev.has(k)) ? prev : new Set([...prev, ...keys])));
 
   const patch = <K extends SphereKey>(key: K, value: Partial<CheckInData[K]>) => {
     setD((prev) => ({ ...prev, [key]: { ...(prev[key] as object), ...value } }));
-    setTouched((prev) => (prev === null || prev.has(key) ? prev : new Set(prev).add(key)));
+    touch([key]);
+  };
+
+  const setPulseValue = (next: Pulse) => {
+    setPulse(next);
+    const { data, answered } = applyPulse(initial, next);
+    setD((prev) => ({
+      ...prev,
+      mind: { ...prev.mind, mood: data.mind.mood, stress: data.mind.stress },
+      sleep: { ...prev.sleep, bedtime: data.sleep.bedtime },
+    }));
+    touch(answered);
   };
 
   // The rest type follows chosen chips until the user picks it by hand (carried-over values don't count).
@@ -101,7 +141,6 @@ export function CheckInWizard({
         kinds={kinds}
         custom={custom}
         recent={recent[sphere]}
-        activeClass={theme.base}
         {...extra}
         onChange={(next) => {
           const v = { kinds: next.kinds.length ? next.kinds : undefined, custom: next.custom.length ? next.custom : undefined };
@@ -116,23 +155,19 @@ export function CheckInWizard({
     );
   };
 
-  const isNote = step === SPHERES.length;
-  const title = isNote ? "Заметка" : step === 5 ? (mode === "work" ? "Работа" : "Учёба") : (SPHERES[step]?.title ?? "");
-  const progress = Math.round(((step + 1) / TOTAL) * 100);
-
-  const go = (n: number) => {
-    const key = SPHERES[n]?.key;
-    entry.current = key ? { key, value: d[key], had: touched === null || touched.has(key) } : null;
-    setStep(n);
+  const toggle = (key: SphereKey) => {
+    if (open === key) return setOpen(null);
+    entry.current = { key, value: d[key], had: touched === null || touched.has(key) };
+    setOpen(key);
   };
 
-  const skip = () => {
+  const skip = (key: SphereKey) => {
     const e = entry.current;
-    if (e && SPHERES[step]?.key === e.key) {
-      setD((prev) => ({ ...prev, [e.key]: e.value }));
-      if (!e.had) setTouched((prev) => (prev === null || !prev.has(e.key) ? prev : new Set([...prev].filter((k) => k !== e.key))));
+    if (e && e.key === key) {
+      setD((prev) => ({ ...prev, [key]: e.value }));
+      if (!e.had) setTouched((prev) => (prev === null || !prev.has(key) ? prev : new Set([...prev].filter((k) => k !== key))));
     }
-    go(step + 1);
+    setOpen(null);
   };
 
   async function save() {
@@ -146,170 +181,190 @@ export function CheckInWizard({
     }
   }
 
-  const sphereKey = isNote ? null : SPHERES[step]!.key;
-  // Chips and tiles use the brand leaf for «chosen», not sphere colours.
-  const theme = { base: "bg-leaf-deep", tint: "bg-bg", ink: "text-ink" };
-  const question = isNote ? "Пара слов о дне?" : QUESTIONS[sphereKey!];
+  const theme = { base: "bg-ink", tint: "bg-bg", ink: "text-ink" };
+  const isPulse = phase === "pulse";
+  const crisis = hasCrisisWording(`${d.note} ${d.activity.note} ${customText(d)}`);
 
   return (
     <form
-      className="flex min-h-dvh flex-col bg-bg"
+      className="flex min-h-dvh flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        if (isNote) void save();
-        else go(step + 1);
+        void save();
       }}
     >
-      <div className="mx-auto w-full max-w-[480px] flex-1 px-5 pt-[calc(env(safe-area-inset-top)+6px)]">
-        <div className="-mx-2.5 flex h-14 items-center gap-2">
-          {step > 0 ? (
-            <button type="button" aria-label="Назад" onClick={() => go(step - 1)} className="grid size-11 shrink-0 place-items-center rounded-full text-accent-text transition-colors active:bg-surface-3">
-              <ChevronLeft aria-hidden size={24} strokeWidth={2} />
-            </button>
+      <div className="mx-auto w-full max-w-[480px] flex-1 px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
+        <div className="flex h-12 items-center gap-3">
+          {isPulse ? (
+            <Link href="/" aria-label="Закрыть" className="grid size-10 shrink-0 place-items-center rounded-full bg-chip text-ink">
+              <X aria-hidden size={20} strokeWidth={2} />
+            </Link>
           ) : (
-            <span className="size-11 shrink-0" aria-hidden />
+            <button type="button" aria-label="Назад" onClick={() => setPhase("pulse")} className="grid size-10 shrink-0 place-items-center rounded-full bg-chip text-ink">
+              <ChevronLeft aria-hidden size={22} strokeWidth={2} />
+            </button>
           )}
-          <div role="progressbar" aria-label="Прогресс Минутки" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="flex flex-1 justify-center">
-            <LeafProgress total={SPHERES.length} done={step} today={isNote ? undefined : step} label={`Шаг ${step + 1} из ${TOTAL}`} />
+          <div role="progressbar" aria-label="Прогресс Минутки" aria-valuemin={0} aria-valuemax={100} aria-valuenow={isPulse ? 50 : 100} className="h-1.5 flex-1 rounded-full bg-chip">
+            <div className="h-1.5 rounded-full bg-ink transition-[width] duration-300" style={{ width: isPulse ? "50%" : "100%" }} />
           </div>
-          <Link href="/" aria-label="Закрыть" className="grid size-11 shrink-0 place-items-center rounded-full text-muted transition-colors active:bg-surface-3">
-            <X aria-hidden size={24} strokeWidth={2} />
-          </Link>
+          <span className="text-[13px] font-bold text-muted">{isPulse ? "1/2" : "2/2"}</span>
         </div>
 
-        <section key={step} className="stagger mt-4 space-y-6 pb-6" aria-labelledby="sphere-title">
-          <div className="flex flex-col items-center text-center">
-            <OskinHead mood={moodFor(sphereKey, d)} size={64} />
-            <p className="mt-3 type-label-caps text-leaf-deep">{isNote ? "Последний шаг" : `${title} · ${step + 1} из ${SPHERES.length}`}</p>
-            <h2 id="sphere-title" ref={headingRef} tabIndex={-1} className="mt-1 type-display text-ink focus:outline-none">
-              {question}
-            </h2>
+        {isPulse ? (
+          <section key="pulse" className="stagger mt-3 space-y-3 pb-6" aria-labelledby="step-title">
+            <div>
+              <p className="eyebrow">Минутка</p>
+              <h2 id="step-title" ref={headingRef} tabIndex={-1} className="mt-1 type-display text-ink focus:outline-none">
+                Быстрый пульс
+              </h2>
+              <p className="mt-1 text-[14px] font-semibold text-muted">Сравни с вчера — так точнее, чем шкала.</p>
+            </div>
+            <Pills legend="Энергия" options={ENERGY} value={pulse.energy} onChange={(v) => setPulseValue({ ...pulse, energy: v })} />
+            <Pills legend="Напряжение" options={TENSION} value={pulse.tension} onChange={(v) => setPulseValue({ ...pulse, tension: v })} />
+            <Pills legend="Во сколько лёг?" options={BED_SLOTS} value={pulse.bed} onChange={(v) => setPulseValue({ ...pulse, bed: v })} />
+            <div className="glass p-4">{picker("work", "Что было сегодня?", { fold: 6, placeholder: "Своё: например, олимпиада" })}</div>
+          </section>
+        ) : (
+          <section key="spheres" className="stagger mt-3 space-y-3 pb-6" aria-labelledby="step-title">
+            <div>
+              <h2 id="step-title" ref={headingRef} tabIndex={-1} className="type-display text-ink focus:outline-none">
+                7 сфер
+              </h2>
+              <p className="mt-1 text-[14px] font-semibold text-muted">По желанию. Любую можно пропустить.</p>
+            </div>
+            <ul className="glass px-4 py-1">
+              {SPHERE_KEYS.map((key) => {
+                const row = ROW[key];
+                const title = key === "work" && mode === "work" ? "Работа" : row.title;
+                const answered = touched === null || touched.has(key);
+                const expanded = open === key;
+                return (
+                  <li key={key} className="border-b border-line last:border-b-0">
+                    <button type="button" aria-expanded={expanded} onClick={() => toggle(key)} className="flex min-h-14 w-full items-center gap-2.5 py-3 text-left">
+                      <span aria-hidden className={`size-[30px] shrink-0 rounded-[10px] ${row.tint}`} />
+                      <b className="flex-1 font-extrabold text-ink">{title}</b>
+                      <span className="text-[13px] font-bold text-muted">{answered ? short(key, d) : "пропустить"}</span>
+                      <ChevronDown aria-hidden size={18} className={`shrink-0 text-muted transition-transform ${expanded ? "rotate-180" : ""}`} />
+                    </button>
+                    {expanded && (
+                      <div className="space-y-5 pb-4">
+      {key === "sleep" && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <SleepTimeField label="Отход ко сну" value={d.sleep.bedtime} onChange={(v) => patch("sleep", { bedtime: v })} />
+            <SleepTimeField label="Пробуждение" value={d.sleep.wake} onChange={(v) => patch("sleep", { wake: v })} />
           </div>
+          <p className="-mt-4 type-caption text-muted" aria-live="polite">
+            Сон: <b className="font-semibold text-ink">{safeHours(d.sleep.bedtime, d.sleep.wake)}</b>
+          </p>
+          <SleepQualityField value={d.sleep.quality} onChange={(v) => patch("sleep", { quality: v })} words={["Плохо", "Так себе", "Средне", "Хорошо", "Отлично"]} />
+        </>
+      )}
 
-          {step === 0 && (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <SleepTimeField label="Отход ко сну" value={d.sleep.bedtime} onChange={(v) => patch("sleep", { bedtime: v })} />
-                <SleepTimeField label="Пробуждение" value={d.sleep.wake} onChange={(v) => patch("sleep", { wake: v })} />
-              </div>
-              <p className="-mt-4 type-caption text-muted" aria-live="polite">
-                Сон: <b className="font-semibold text-ink">{safeHours(d.sleep.bedtime, d.sleep.wake)}</b>
-              </p>
-              <SleepQualityField value={d.sleep.quality} onChange={(v) => patch("sleep", { quality: v })} words={["Плохо", "Так себе", "Средне", "Хорошо", "Отлично"]} />
-            </>
+      {key === "food" && (
+        <>
+          <YesNoField legend="Был завтрак?" name="breakfast" value={d.food.breakfast} onChange={(v) => patch("food", { breakfast: v })} theme={theme} />
+          <ChoiceField legend="Питание за день" name="food" columns={3} value={d.food.regularity} options={FOOD_OPTIONS} onChange={(v) => patch("food", { regularity: v })} theme={theme} />
+        </>
+      )}
+
+      {key === "caffeine" && (
+        <>
+          <Stepper label="Кофе и энергетики" unit="чаш." value={d.caffeine.cups} max={LIMITS.cups} theme={theme} onChange={(v) => patch("caffeine", { cups: v, lastAt: v > 0 ? (d.caffeine.lastAt ?? "14:00") : null })} />
+          {d.caffeine.cups > 0 && (
+            <TimeField label="Когда была последняя?" value={d.caffeine.lastAt ?? "14:00"} onChange={(v) => patch("caffeine", { lastAt: v })} />
           )}
+          <Stepper label="Вода" unit="стак." value={d.caffeine.water} max={LIMITS.water} theme={theme} onChange={(v) => patch("caffeine", { water: v })} />
+        </>
+      )}
 
-          {step === 1 && (
-            <>
-              <YesNoField legend="Был завтрак?" name="breakfast" value={d.food.breakfast} onChange={(v) => patch("food", { breakfast: v })} theme={theme} />
-              <ChoiceField legend="Питание за день" name="food" columns={3} value={d.food.regularity} options={FOOD_OPTIONS} onChange={(v) => patch("food", { regularity: v })} theme={theme} />
-            </>
-          )}
+      {key === "mind" && (
+        <>
+          <ScaleField legend="Настроение" name="mood" value={d.mind.mood} onChange={(v) => patch("mind", { mood: v })} low="плохое" high="отличное" theme={theme} words={["Плохое", "Грустно", "Ровное", "Хорошее", "Отличное"]} />
+          <ScaleField legend="Уровень стресса" name="stress" value={d.mind.stress} onChange={(v) => patch("mind", { stress: v })} low="спокойно" high="очень сильный" theme={theme} words={["Спокойно", "Немного", "Средний", "Высокий", "Очень сильный"]} />
+          {picker("mind", "Какие были чувства?", { fold: 8, placeholder: "Своё: например, гордость" })}
+        </>
+      )}
 
-          {step === 2 && (
-            <>
-              <Stepper label="Кофе и энергетики" unit="чаш." value={d.caffeine.cups} max={LIMITS.cups} theme={theme} onChange={(v) => patch("caffeine", { cups: v, lastAt: v > 0 ? (d.caffeine.lastAt ?? "14:00") : null })} />
-              {d.caffeine.cups > 0 && (
-                <TimeField label="Когда была последняя?" value={d.caffeine.lastAt ?? "14:00"} onChange={(v) => patch("caffeine", { lastAt: v })} />
-              )}
-              <Stepper label="Вода" unit="стак." value={d.caffeine.water} max={LIMITS.water} theme={theme} onChange={(v) => patch("caffeine", { water: v })} />
-            </>
-          )}
+      {key === "activity" && (
+        <>
+          <ChoiceField legend="Сколько движения" name="activity" columns={2} value={d.activity.level} options={ACTIVITY_OPTIONS} onChange={(v) => patch("activity", { level: v })} theme={theme} />
+          {picker("activity", "Какое было движение?", { placeholder: "Своё: например, скалолазание" })}
+        </>
+      )}
 
-          {step === 3 && (
-            <>
-              <ScaleField legend="Настроение" name="mood" value={d.mind.mood} onChange={(v) => patch("mind", { mood: v })} low="плохое" high="отличное" theme={theme} words={["Плохое", "Грустно", "Ровное", "Хорошее", "Отличное"]} />
-              <ScaleField legend="Уровень стресса" name="stress" value={d.mind.stress} onChange={(v) => patch("mind", { stress: v })} low="спокойно" high="очень сильный" theme={theme} words={["Спокойно", "Немного", "Средний", "Высокий", "Очень сильный"]} />
-              {picker("mind", "Какие были чувства?", { fold: 8, placeholder: "Своё: например, гордость" })}
-            </>
-          )}
+      {key === "work" && (
+        <>
+          <Stepper label={mode === "work" ? "Часы работы" : "Часы учёбы"} unit="ч" step={0.5} value={d.work.hours} max={LIMITS.workHours} theme={theme} onChange={(v) => patch("work", { hours: v })} />
+          {picker("work", mode === "work" ? "Чем была занята работа?" : "Чем была занята учёба?", { fold: 8, placeholder: "Своё: например, олимпиада" })}
+          <ScaleField legend="Насколько было сложно?" name="difficulty" value={d.work.difficulty} onChange={(v) => patch("work", { difficulty: v })} low="легко" high="очень сложно" theme={theme} words={["Легко", "Спокойно", "Средне", "Сложно", "Очень сложно"]} />
+        </>
+      )}
 
-          {step === 4 && (
-            <>
-              <ChoiceField legend="Сколько движения" name="activity" columns={2} value={d.activity.level} options={ACTIVITY_OPTIONS} onChange={(v) => patch("activity", { level: v })} theme={theme} />
-              {picker("activity", "Какое было движение?", { placeholder: "Своё: например, скалолазание" })}
-            </>
-          )}
+      {key === "rest" && (
+        <>
+          {picker("rest", "Что было из отдыха?", { fold: 12, placeholder: "Своё: например, фанфики" })}
+          <ChoiceField legend="Какой это был отдых?" name="rest" columns={2} value={d.rest.type} options={REST_OPTIONS} onChange={(v) => {
+              restManual.current = true;
+              patch("rest", { type: v });
+            }} theme={theme} />
+        </>
+      )}
+                        <button type="button" className={buttonClass("ghost", { full: true })} onClick={() => skip(key)}>
+                          Пропустить
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <label className="glass block p-4">
+              <span className="mb-2 block type-body-strong text-ink">
+                Пара слов о дне <span className="text-[13px] font-semibold text-muted">· необязательно</span>
+              </span>
+              <textarea
+                rows={3}
+                maxLength={NOTE_MAX}
+                value={d.note}
+                onChange={(e) => setD({ ...d, note: e.target.value })}
+                placeholder="Хранится только на этом устройстве."
+                className="w-full rounded-field bg-surface-2 p-3 type-body text-ink placeholder:text-muted focus:shadow-[inset_0_0_0_2px_var(--color-accent-text)] focus:outline-none"
+              />
+            </label>
+          </section>
+        )}
 
-          {step === 5 && (
-            <>
-              <Stepper label={mode === "work" ? "Часы работы" : "Часы учёбы"} unit="ч" step={0.5} value={d.work.hours} max={LIMITS.workHours} theme={theme} onChange={(v) => patch("work", { hours: v })} />
-              {picker("work", mode === "work" ? "Чем была занята работа?" : "Чем была занята учёба?", { fold: 8, placeholder: "Своё: например, олимпиада" })}
-              <ScaleField legend="Насколько было сложно?" name="difficulty" value={d.work.difficulty} onChange={(v) => patch("work", { difficulty: v })} low="легко" high="очень сложно" theme={theme} words={["Легко", "Спокойно", "Средне", "Сложно", "Очень сложно"]} />
-            </>
-          )}
+        {crisis && <CrisisCard />}
 
-          {step === 6 && (
-            <>
-              {picker("rest", "Что было из отдыха?", { fold: 12, placeholder: "Своё: например, фанфики" })}
-              <ChoiceField legend="Какой это был отдых?" name="rest" columns={2} value={d.rest.type} options={REST_OPTIONS} onChange={(v) => {
-                  restManual.current = true;
-                  patch("rest", { type: v });
-                }} theme={theme} />
-            </>
-          )}
-
-          {isNote && (
-            <>
-              <label className="block">
-                <span className="mb-2 block type-label text-ink-2">
-                  Для себя <span className="font-normal text-muted">· необязательно</span>
-                </span>
-                <textarea
-                  rows={5}
-                  maxLength={NOTE_MAX}
-                  value={d.note}
-                  onChange={(e) => setD({ ...d, note: e.target.value })}
-                  placeholder="Что получилось, что мешало… Заметка хранится только на этом устройстве."
-                  className="w-full rounded-field bg-surface-2 p-4 type-body text-ink placeholder:text-muted focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-accent)] focus:outline-none"
-                />
-              </label>
-              {hasCrisisWording(`${d.note} ${d.activity.note} ${customText(d)}`) && <CrisisCard />}
-            </>
-          )}
-
-          {!isNote && hasCrisisWording(customText(d)) && <CrisisCard />}
-
-          {error && (
-            <p role="alert" className="type-body font-semibold text-danger">
-              Не удалось сохранить. Попробуй ещё раз — ответы не потерялись.
-            </p>
-          )}
-        </section>
+        {error && (
+          <p role="alert" className="mt-3 type-body font-semibold text-danger">
+            Не удалось сохранить. Попробуй ещё раз — ответы не потерялись.
+          </p>
+        )}
       </div>
 
-      <div className="sticky bottom-0 bg-bg">
-        <div className="mx-auto grid max-w-[480px] grid-cols-[2fr_3fr] gap-3 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
-          {isNote ? (
-            <button type="submit" disabled={saving} className={`${buttonClass("primary", { full: true })} col-span-2`}>
-              {saving ? "Сохраняем…" : "Сохранить"}
-            </button>
-          ) : (
+      <div className="sticky bottom-0">
+        <div className="mx-auto grid max-w-[480px] gap-2 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+          {isPulse ? (
             <>
-              <button type="button" className={buttonClass("ghost", { full: true })} onClick={skip}>
-                Пропустить
+              <button type="button" className={buttonClass("primary", { full: true })} onClick={() => setPhase("spheres")}>
+                Дальше: 7 сфер
               </button>
-              <button type="submit" className={buttonClass("primary", { full: true })}>
-                Дальше
+              <button type="submit" disabled={saving} className={buttonClass("secondary", { full: true, size: "compact" })}>
+                {saving ? "Сохраняем…" : "Готово, хватит на сегодня"}
               </button>
             </>
+          ) : (
+            <button type="submit" disabled={saving} className={buttonClass("primary", { full: true })}>
+              {saving ? "Сохраняем…" : "Сохранить день · +1 лист"}
+            </button>
           )}
         </div>
       </div>
     </form>
   );
 }
-
-const QUESTIONS: Record<SphereKey, string> = {
-  sleep: "Как спалось?",
-  food: "Как сегодня с едой?",
-  caffeine: "Кофе, энергетики и вода",
-  mind: "Как ты сегодня?",
-  activity: "Сколько было движения?",
-  work: "Сколько и насколько тяжело?",
-  rest: "Что было для души?",
-};
-
 
 function safeHours(bed: string, wake: string): string {
   try {

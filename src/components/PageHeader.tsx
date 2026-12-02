@@ -21,9 +21,8 @@ export function PageHeader({
   return (
     <header className="mb-5">
       {back && (
-        <Link href={back} className="btn btn-ghost -ml-3 mb-1 gap-1 px-3">
-          <ChevronLeft aria-hidden />
-          Назад
+        <Link href={back} aria-label="Назад" className="mb-3 grid size-10 place-items-center rounded-full bg-chip text-ink">
+          <ChevronLeft aria-hidden size={22} />
         </Link>
       )}
       <div className="flex items-start justify-between gap-3">

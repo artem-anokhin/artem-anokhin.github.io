@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Check, HeartHandshake, LifeBuoy, Settings, Sparkles, Timer } from "lucide-react";
-import { Oskin, STAGE_NAMES, type OskinStage } from "@/components/brand/Oskin";
+import { HeartHandshake, LifeBuoy, Mic, Sparkles } from "lucide-react";
+import { STAGE_NAMES } from "@/components/brand/Oskin";
+import { Orb } from "@/components/brand/Orb";
 import { CrisisCard } from "@/components/CrisisCard";
 import { HabitsToday } from "@/components/habits/HabitsToday";
-import { Badge, Bud, BudTile, Button, Card, FeatureCard, LeafProgress, List, Row, SectionHeader, Sheet, Stat, buttonClass } from "@/components/ui/kit";
+import { Badge, Bud, BudTile, Button, Card, LeafProgress, List, Row, SectionHeader, Sheet, buttonClass } from "@/components/ui/kit";
 import type { CheckInData } from "@/lib/checkin";
 import { db, dayKey, type CheckIn } from "@/lib/db";
 import { daysUntil, upcomingExams } from "@/lib/exams";
-import { awayDays, greeting, heroMood, leafPath, memory, todayTags, weekEcho, weekLeaves, type LeafDay } from "@/lib/homeExtras";
+import { awayDays, greeting, memory, todayTags, weekEcho, weekLeaves, type LeafDay } from "@/lib/homeExtras";
+import { experimentDay } from "@/lib/insights";
 import { MIN_DAYS, pairDays, topInsights, usableDays, type Insight } from "@/lib/insights";
-import { METRIC_CARD, TIP_CARD, cardHref } from "@/lib/libraryLinks";
+import { TIP_CARD, cardHref } from "@/lib/libraryLinks";
 import { plural } from "@/lib/plural";
-import { getProfile } from "@/lib/settings";
+import { getExperiment, getProfile } from "@/lib/settings";
 import { getStart, startDay, type StartInfo } from "@/lib/start";
 import { TIPS } from "@/lib/tips";
 import { latestTestByDay, pickTip } from "@/lib/today";
@@ -23,7 +25,6 @@ import { activeHabits } from "@/lib/habits";
 import { ExamsCard } from "./ExamsCard";
 import { GoalPeek } from "./GoalPeek";
 import { Memory } from "./HomeExtras";
-import { WeekLeafRow } from "./Leaves";
 import { NewBranch } from "./NewBranch";
 import { StartWeek } from "./StartWeek";
 
@@ -48,6 +49,8 @@ type Data = {
   /** Short echo of today's Минутка: a repeating tag, else today's tags. */
   echo: string | null;
   memory: ReturnType<typeof memory>;
+  /** Running experiment of the week: tip title and day 1–7. */
+  experiment: { title: string; day: number } | null;
 };
 
 const weekdayFmt = new Intl.DateTimeFormat("ru-RU", { weekday: "long" });
@@ -91,6 +94,8 @@ export function HomeScreen() {
       const info = await getStart().catch(() => null);
       const day = startDay(profile.consentAt, key);
       const notes = await db.notes.toArray().catch(() => []);
+      const exp = await getExperiment().catch(() => null);
+      const expDay = exp ? experimentDay(exp.start, key) : 0;
       const brainToday = (await db.brainTests.where("date").equals(key).count().catch(() => 0)) > 0;
       const activity = [...checkins, ...tests, ...sessions].map((r) => r.date);
       const today = checkins.find((c) => c.date === key) ?? null;
@@ -115,6 +120,7 @@ export function HomeScreen() {
         leaves: weekLeaves(checkins, key),
         echo: today ? (weekEcho(today, checkins) ?? (todayTags(today).join(" · ") || null)) : null,
         memory: memory(notes, checkins, key, (t) => dayKey(new Date(t))),
+        experiment: exp && expDay <= 7 ? { title: TIPS[exp.tip as keyof typeof TIPS]?.title ?? "эксперимент", day: expDay } : null,
       });
       if (unlocks.branch > seen) setCelebrate(unlocks.branch);
     })().catch(() => alive && setFailed(true));
@@ -148,15 +154,17 @@ export function HomeScreen() {
     <div className="stagger">
       <header className="flex items-start justify-between gap-3 pt-1">
         <div className="min-w-0">
-          <p className="type-label-caps text-muted">
-            {weekdayFmt.format(now)} · {dateFmt.format(now)}
+          <p className="text-[13px] leading-4 font-bold text-muted first-letter:uppercase">
+            {weekdayFmt.format(now)}, {dateFmt.format(now)}
           </p>
-          <h1 className="mt-1 type-display text-ink">{greeting(now.getHours())}</h1>
+          <h1 className="mt-0.5 type-display text-ink">{greeting(now.getHours())}</h1>
           {sub && <p className="mt-2 type-caption text-muted">{sub}</p>}
         </div>
-        <Link href="/settings/" aria-label="Настройки" className="-mr-2.5 grid size-11 shrink-0 place-items-center rounded-full text-muted transition-colors active:bg-surface-3 md:hidden">
-          <Settings aria-hidden size={24} strokeWidth={2} />
-        </Link>
+        {data && (
+          <Link href="/tree/" className="inline-flex h-9 shrink-0 items-center rounded-full bg-t2 px-3.5 text-[13px] font-bold text-ink">
+            {STAGE_NAMES[Math.min(4, data.unlocks.branch)]} · {data.unlocks.daysWithData} дн.
+          </Link>
+        )}
       </header>
 
       {failed ? (
@@ -169,7 +177,7 @@ export function HomeScreen() {
           </Button>
         </Card>
       ) : !data ? (
-        <div aria-busy="true" className="mt-5 h-[184px] animate-pulse rounded-feature bg-steppe" />
+        <div aria-busy="true" className="mt-4 h-[184px] animate-pulse rounded-card bg-surface" />
       ) : (
         <Loaded data={data} onChange={() => setReload((n) => n + 1)} />
       )}
@@ -181,56 +189,25 @@ export function HomeScreen() {
   );
 }
 
-/** Hero card (§7.2 п.2): Өскін 112 in front of a 128 disc on a hill, the leaf count on the right. */
-function Hero({ data }: { data: Data }) {
-  const { unlocks, today } = data;
-  const stage = Math.min(4, unlocks.branch) as OskinStage;
-  const path = leafPath(unlocks);
-  // Until the first Открытие the leaves count towards it; afterwards they show the current week.
-  const toFirst = path.rest === "до первого открытия";
-  const days = unlocks.daysWithData;
-  const seed = stage === 0;
+const dowFmt = new Intl.DateTimeFormat("ru-RU", { weekday: "short" });
+
+/** Seven days: weekday, date and a green dot for a day with Минутка; today is the dark tile. */
+function WeekStrip({ days }: { days: LeafDay[] }) {
+  const done = days.filter((d) => d.checkin).length;
   return (
-    <FeatureCard tone="steppe" className="mt-5 h-[184px] !p-0" aria-labelledby="hero-h">
-      {/* Disc centre at ~60% of Өскін's height; day peach, night apricot moon (--scene-disc). */}
-      <span aria-hidden className="absolute bottom-1 left-[76px] size-32 -translate-x-1/2 rounded-full bg-disc" />
-      <svg aria-hidden viewBox="0 0 360 48" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-12 w-full">
-        <path d="M0 22 Q80 6 170 16 T360 26 V48 H0Z" style={{ fill: "var(--scene-hill-1)" }} />
-      </svg>
-      <div className={`absolute left-[76px] -translate-x-1/2 ${seed ? "bottom-0" : "bottom-2"}`}>
-        <div style={seed ? { transform: "scale(1.6)", transformOrigin: "50% 96%" } : undefined}>
-          <Oskin stage={stage} mood={heroMood(!!today, data.away)} size={112} noGround={!seed} animated title={`Өскін, ${STAGE_NAMES[stage].toLowerCase()}`} className="block" />
-        </div>
-      </div>
-      <div className="relative flex h-full pl-[156px]">
-        <div className="flex min-w-0 flex-1 flex-col justify-center py-5 pr-5">
-          <h2 id="hero-h" className="sr-only">
-            Твой Өскін
-          </h2>
-          {toFirst ? (
-            <>
-              <Stat value={path.filled} unit={`из ${path.total} дней`} />
-              <p className="mt-1 type-caption text-ink-2">до первого открытия</p>
-              <LeafProgress
-                size="s"
-                total={path.total}
-                done={path.filled}
-                today={!today && path.filled < path.total ? path.filled : undefined}
-                label={`${path.filled} из ${path.total} листьев`}
-                className="mt-3"
-              />
-            </>
-          ) : (
-            <>
-              <Stat value={days} caption={`${plural(days, DAYS)} с Минуткой`} />
-              <div className="mt-3">
-                <WeekLeafRow days={data.leaves} />
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </FeatureCard>
+    <ol aria-label={`Неделя: ${done} из 7 дней с Минуткой`} className="mt-4 grid grid-cols-7 gap-[5px]">
+      {days.map((d) => {
+        const date = new Date(`${d.date}T12:00:00`);
+        const dow = dowFmt.format(date).replace(".", "");
+        return (
+          <li key={d.date} className={`flex flex-col items-center rounded-2xl py-2 ${d.today ? "bg-dark text-white" : "glass !rounded-2xl"}`}>
+            <span className={`text-[10px] leading-3 font-bold first-letter:uppercase ${d.today ? "text-dark-muted" : "text-muted"}`}>{dow}</span>
+            <b className="text-[15px] leading-5 font-extrabold">{date.getDate()}</b>
+            <span aria-hidden className={`mt-[3px] size-1.5 rounded-full ${d.checkin ? "bg-leaf" : ""}`} />
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -247,27 +224,26 @@ function Loaded({ data, onChange }: { data: Data; onChange: () => void }) {
 
   return (
     <>
-      <Hero data={data} />
+      <WeekStrip days={data.leaves} />
 
-      {/* One primary action */}
+      {/* One primary action: the dark Минутка card */}
       {!today ? (
-        <Link href="/checkin/" className={`${buttonClass("primary", { full: true })} mt-4`}>
-          Минутка · 1 мин
+        <Link href="/checkin/" className="card-dark pressable mt-3 block p-5">
+          <span className="eyebrow block !text-dark-accent">Минутка · 1 мин</span>
+          <span className="mt-1.5 block text-[20px] leading-6 font-extrabold tracking-[-0.01em]">Как прошёл день?</span>
+          <span className={`${buttonClass("light", { full: true })} mt-3.5`}>Отметить</span>
         </Link>
       ) : (
         <>
-          <Card className="mt-4 flex items-center gap-3 !py-3 !pr-2 !pl-4">
-            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-field bg-steppe text-leaf-deep">
-              <Check size={22} strokeWidth={2.5} />
-            </span>
+          <div className="card-dark mt-3 flex items-center gap-3 py-3 pr-2 pl-5">
             <span className="min-w-0 flex-1">
-              <span className="block type-body-strong text-ink">Сегодня отмечено</span>
-              {data.echo && <span className="block truncate type-caption text-muted">{data.echo}</span>}
+              <span className="block text-[16px] leading-[22px] font-extrabold">Сегодня отмечено</span>
+              {data.echo && <span className="block truncate type-caption text-dark-muted">{data.echo}</span>}
             </span>
-            <Link href="/checkin/" className={buttonClass("ghost")} aria-label="Изменить Минутку">
+            <Link href="/checkin/" className="btn btn-compact btn-night" aria-label="Изменить Минутку">
               Изменить
             </Link>
-          </Card>
+          </div>
           {open("tests") && !testsDone && (
             <Link href="/test/" className={`${buttonClass("primary", { full: true })} mt-4`}>
               Тест реакции · 90 секунд
@@ -275,6 +251,14 @@ function Loaded({ data, onChange }: { data: Data; onChange: () => void }) {
           )}
         </>
       )}
+
+      <Link href="/say/" className="glass pressable mt-3 flex items-center gap-2.5 !rounded-full py-2 pr-2 pl-2.5 text-muted">
+        <Orb size={34} />
+        <span className="flex-1 text-[14px] font-semibold">Скажи, что на уме…</span>
+        <span className="grid size-9 place-items-center rounded-full bg-ink text-on-ink">
+          <Mic aria-label="Голос" size={18} strokeWidth={2.2} />
+        </span>
+      </Link>
 
       {start && (
         <div className="mt-8">
@@ -290,19 +274,28 @@ function Loaded({ data, onChange }: { data: Data; onChange: () => void }) {
         </div>
       )}
 
-      {quick && (
+      {open("focus") && !start && (
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <Tile href="/focus/" tone="bg-t1" title="Тихий заход" sub={focusToday ? `Сегодня ${focusToday} мин` : "5–50 минут"} />
+          {open("breathe") && <Tile href="/breathe/" tone="bg-t2" title="Дыхание 4–6" sub="1–5 минут" />}
+        </div>
+      )}
+
+      {data.experiment && (
+        <Link href="/insights/" className="glass pressable mt-3 flex items-center gap-3 p-4">
+          <span className="min-w-0 flex-1">
+            <span className="block type-body-strong text-ink">Эксперимент: {data.experiment.title}</span>
+            <span className="block text-[13px] text-muted">день {data.experiment.day} из 7</span>
+          </span>
+          <span aria-hidden className="h-2 w-[90px] shrink-0 rounded bg-surface-2">
+            <span className="block h-2 rounded bg-leaf" style={{ width: `${(data.experiment.day / 7) * 100}%` }} />
+          </span>
+        </Link>
+      )}
+
+      {quick && open("recipe") && (
         <List className="mt-8" aria-label="Быстрые действия">
-          {open("focus") && !start && (
-            <Row
-              href="/focus/"
-              icon={Timer}
-              iconClass="bg-s-work-tint text-s-work-ink"
-              title="Тихий заход"
-              subtitle={focusToday ? `Сегодня ${focusToday} мин` : "5 · 10 · 15 · 25 минут"}
-              chevron
-            />
-          )}
-          {open("recipe") && <Row href="/recipe/" icon={HeartHandshake} iconClass="bg-apricot-soft text-apricot-ink" title="Рецепт плохого дня" subtitle="Что помогало тебе раньше" chevron />}
+          <Row href="/recipe/" icon={HeartHandshake} iconClass="bg-t3 text-apricot-ink" title="Рецепт плохого дня" subtitle="Что помогало тебе раньше" chevron />
         </List>
       )}
 
@@ -368,11 +361,11 @@ function Discovery({ insight, usable }: { insight: Insight | null; usable: numbe
   if (!insight) {
     const left = Math.max(0, MIN_DAYS - usable);
     return (
-      <List className="mt-8">
+      <List className="mt-3">
         <Row
           href="/insights/"
           icon={Sparkles}
-          iconClass="bg-soft text-accent-text"
+          iconClass="bg-t5 text-accent-text"
           title="Открытия копятся"
           subtitle={left > 0 ? `Ещё ${left} ${plural(left, DAYS)} с Минуткой и тестом реакции` : "Явных связей пока нет — это нормально"}
           chevron
@@ -380,36 +373,24 @@ function Discovery({ insight, usable }: { insight: Insight | null; usable: numbe
       </List>
     );
   }
-  const tipKey = insight.metric.experiment?.tip;
-  const tip = tipKey ? TIPS[tipKey] : undefined;
-  const card = METRIC_CARD[insight.metric.key];
   return (
-    <section aria-labelledby="disc-h" className="mt-8">
-      <SectionHeader id="disc-h" title="Открытие недели" action={{ label: "Все", href: "/insights/" }} />
-      <Card>
-        <Badge>
-          связано · {insight.days} {plural(insight.days, DAYS)}
-        </Badge>
-        <p className="mt-2 line-clamp-3 type-title text-ink">{insight.text}</p>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <Link href="/insights/" className={buttonClass("secondary", { size: "compact" })}>
-            Начать эксперимент
-          </Link>
-          {tip ? (
-            <a href={tip.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center type-caption text-muted">
-              Источник: {tip.source}
-              <span className="sr-only"> (откроется в новой вкладке)</span>
-            </a>
-          ) : (
-            card && (
-              <a href={cardHref(card)} className="inline-flex min-h-11 items-center type-caption text-muted">
-                Что говорят исследования
-              </a>
-            )
-          )}
-        </div>
-      </Card>
-    </section>
+    <Link href="/insights/" className="glass pressable mt-3 block !bg-t5 p-4 text-ink">
+      <span className="eyebrow block">Новое открытие</span>
+      <span className="mt-1.5 block line-clamp-3 type-body-strong">{insight.text}</span>
+      <span className="mt-1 block text-[13px] text-muted">
+        связано · по {insight.days} {plural(insight.days, DAYS)} · смотреть →
+      </span>
+    </Link>
+  );
+}
+
+/** Small tinted tile (Тихий заход, Дыхание). */
+function Tile({ href, tone, title, sub }: { href: string; tone: string; title: string; sub: string }) {
+  return (
+    <Link href={href} className={`pressable block rounded-card p-4 text-ink ${tone}`}>
+      <span className="block type-body-strong">{title}</span>
+      <span className="block text-[13px] text-muted">{sub}</span>
+    </Link>
   );
 }
 
