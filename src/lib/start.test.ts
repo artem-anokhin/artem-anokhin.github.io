@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { db } from "./db";
 import { exportData, importData } from "./privacy";
 import { CARDS } from "./library";
-import { STRUGGLES, blockerFor, completeOnboarding, getStart, sanitizeStart, saveStart, sessionFor, startDay, startPlan } from "./start";
+import { STRUGGLES, blockerFor, completeOnboarding, getStart, getStartMap, sanitizeStart, saveStart, sessionFor, startDay, startPlan } from "./start";
 
 afterEach(async () => {
   await db.settings.clear();
@@ -64,6 +64,17 @@ describe("start plan", () => {
     const p = await completeOnboarding({ goal: "work", blocker: "phone", score: 50 }, true, db, 5);
     expect(p).toEqual({ mode: "work", consentAt: 5 });
     expect(await getStart()).toEqual({ goal: "work", blocker: "phone", score: 50 });
+  });
+
+  it("saves the start map with consent and keeps it through export → import", async () => {
+    const map = { at: 5, wheel: { sleep: 4, rest: 3 }, who5: 44, pss4: 9, readiness: 7, need: "recovery" as const, facts: ["Сон ~5 ч"], goals: ["Зал"] };
+    await completeOnboarding({ goal: "daily", blocker: "tired", score: null, struggle: "sleep" }, true, db, 5, map);
+    expect(await getStartMap()).toEqual(map);
+    const file = await exportData();
+    await db.settings.clear();
+    await db.settings.put({ key: "profile", value: { mode: "study", consentAt: 1 } });
+    await importData(JSON.parse(JSON.stringify(file)));
+    expect(await getStartMap()).toEqual(map);
   });
 
   it("stores only after consent and survives export → import", async () => {

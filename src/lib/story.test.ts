@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { localParse, sanitizeParse } from "./story";
+
+const STORY =
+  "Я сейчас работаю и учусь в университете на втором курсе. Времени совсем не хватает. Уже месяц хочу записаться в качалку, а руки не доходят. Сплю в среднем часов 5-6, засиживаемся в звонке до ночи";
+
+describe("localParse (no-AI mode)", () => {
+  it("finds facts, a goal and rough sphere pre-fills without AI", () => {
+    const p = localParse(STORY);
+    expect(p.ai).toBe(false);
+    expect(p.facts).toEqual(
+      expect.arrayContaining([
+        { label: "Кто ты", text: "Учёба + работа" },
+        { label: "Сон · факт", text: "~5–6 ч" },
+        { label: "Режим", text: "Мало времени на себя" },
+      ]),
+    );
+    expect(p.goals).toEqual(["Начать ходить в зал"]);
+    expect(p.spheres).toMatchObject({ sleep: 4, rest: 3, activity: 3 });
+    expect(p.questions).toEqual([]);
+  });
+});
+
+describe("sanitizeParse (AI answer)", () => {
+  it("keeps the valid shape, caps questions at two and drops bad spheres", () => {
+    const p = sanitizeParse({
+      facts: [{ label: "Сон", text: "~5 ч" }, { label: "", text: "x" }],
+      goals: ["Зал", 5],
+      spheres: { sleep: 4, rest: 0, fly: 5 },
+      questions: [{ text: "a?", options: ["1"] }, { text: "b?" }, { text: "c?" }],
+    });
+    expect(p).toMatchObject({ facts: [{ label: "Сон", text: "~5 ч" }], goals: ["Зал"], spheres: { sleep: 4 }, ai: true });
+    expect(p!.questions).toHaveLength(2);
+  });
+  it("rejects malformed answers", () => {
+    expect(sanitizeParse(null)).toBeNull();
+    expect(sanitizeParse({ facts: "x" })).toBeNull();
+  });
+});

@@ -9,6 +9,7 @@ import { MAX_NOTES, sanitizeNote } from "./notes";
 import { sanitizeBrainTest } from "./brainTests";
 import { GOAL_KEY, isGoal } from "./focusGoal";
 import { START_KEY, sanitizeStart } from "./start";
+import { START_MAP_KEY, sanitizeStartMap } from "./startMap";
 
 export const EXPORT_FORMAT = "focusai-export";
 export const EXPORT_VERSION = 1;
@@ -235,6 +236,8 @@ export async function importData(raw: unknown, database: FocusDB = defaultDb): P
     if (exams.length) await database.settings.put({ key: EXAMS_KEY, value: exams });
     const start = sanitizeStart(settings.get(START_KEY));
     if (start) await database.settings.put({ key: START_KEY, value: start });
+    const map = sanitizeStartMap(settings.get(START_MAP_KEY));
+    if (map) await database.settings.put({ key: START_MAP_KEY, value: map });
     // Demo label only if the file really holds demo-tagged rows.
     if ([...checkins, ...tests, ...sessions, ...habits].some((r) => r.demo === true)) await database.settings.put({ key: "demo", value: true });
     await database.checkins.bulkPut(checkins);

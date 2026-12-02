@@ -79,6 +79,7 @@
   --color-dark-muted: #cfc7ee;
   --color-dark-accent: #b9a8f5;
   /* Feedback */
+  --color-low: #b4235a;
   --color-danger: #b42318;
   --color-danger-soft: #fdecec;
   --color-focus-ring: #5b4bc4;
@@ -593,6 +594,7 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
     --color-t4: #3a1c2c;
     --color-t5: #1c2a4a;
     --color-dark: #2e2560;
+    --color-low: #ff9cc2;
     --color-danger: #ff8a80;
     --color-danger-soft: #3a1618;
     --color-focus-ring: #c9b9fa;
@@ -656,6 +658,7 @@ html[data-immersive] nav[aria-label="Основная навигация"] {
   --color-t4: #3a1c2c;
   --color-t5: #1c2a4a;
   --color-dark: #2e2560;
+  --color-low: #ff9cc2;
   --color-danger: #ff8a80;
   --color-danger-soft: #3a1618;
   --color-focus-ring: #c9b9fa;

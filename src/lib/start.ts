@@ -1,6 +1,7 @@
 import { db as defaultDb, dayKey, type FocusDB } from "./db";
 import type { CardId } from "./library";
 import { getProfile, saveProfile, type Mode, type Profile } from "./settings";
+import { START_MAP_KEY, sanitizeStartMap, type StartMap } from "./startMap";
 
 /** First-run answers: what matters now and what gets in the way. Stored only after consent. */
 export type StartGoal = "exams" | "thesis" | "daily" | "work";
@@ -167,16 +168,23 @@ export async function saveStart(info: StartInfo, db: FocusDB = defaultDb): Promi
   });
 }
 
-/** Consent + answers in one transaction: never a profile without its start answers. */
-export async function completeOnboarding(info: StartInfo, consent: true, db: FocusDB = defaultDb, now = Date.now()): Promise<Profile> {
+/** Consent + answers (+ the start map) in one transaction: never a profile without its start answers. */
+export async function completeOnboarding(info: StartInfo, consent: true, db: FocusDB = defaultDb, now = Date.now(), map?: StartMap | null): Promise<Profile> {
   if (consent !== true) throw new Error("Consent is required");
   const clean = sanitizeStart(info);
   if (!clean) throw new Error("Invalid start answers");
+  // The map is dated by the same clock as consent.
+  const cleanMap = map ? sanitizeStartMap({ ...map, at: now }) : null;
   return db.transaction("rw", db.settings, async () => {
     const profile = await saveProfile(modeFor(clean.goal), consent, db, now);
     await db.settings.put({ key: START_KEY, value: clean });
+    if (cleanMap) await db.settings.put({ key: START_MAP_KEY, value: cleanMap });
     return profile;
   });
+}
+
+export async function getStartMap(db: FocusDB = defaultDb): Promise<StartMap | null> {
+  return sanitizeStartMap((await db.settings.get(START_MAP_KEY))?.value);
 }
 
 export async function getStart(db: FocusDB = defaultDb): Promise<StartInfo | null> {
