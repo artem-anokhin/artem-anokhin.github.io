@@ -344,7 +344,7 @@ export function CheckInWizard({
         )}
       </div>
 
-      <div className="sticky bottom-0">
+      <div className="sticky bottom-0 z-10 bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_28%)]">
         <div className="mx-auto grid max-w-[480px] gap-2 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
           {isPulse ? (
             <>

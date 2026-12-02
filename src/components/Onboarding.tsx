@@ -759,7 +759,7 @@ export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => vo
         <section key={step} className="stagger flex flex-1 flex-col px-5 pb-6">
           {body}
         </section>
-        <div className="sticky bottom-0 z-10 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">{cta}</div>
+        <div className="sticky bottom-0 z-10 bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_28%)] px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+16px)]">{cta}</div>
       </div>
     </div>
   );

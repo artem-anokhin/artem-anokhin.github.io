@@ -1,4 +1,4 @@
-import { BookOpen, House, Lightbulb, Mic, Settings, Sprout, User, type LucideIcon } from "lucide-react";
+import { BookOpen, House, Lightbulb, Mic, Sprout, User, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; also?: readonly string[]; center?: boolean };
 
@@ -14,7 +14,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
 /** Extra desktop-sidebar items (mobile reaches them from screens). */
 export const SIDEBAR_EXTRA: readonly NavItem[] = [
   { href: "/library/", label: "Полка знаний", icon: BookOpen },
-  { href: "/settings/", label: "Настройки", icon: Settings },
 ];
 
 /** Full-screen «night»/wizard routes: no navigation chrome. */
