@@ -14,7 +14,7 @@ No npm dependencies: plain `fetch`. Runs as a Cloudflare Worker or locally on No
 
 Every answer is `{ mode: "ai", model, data }` or `{ mode: "no-ai", reason }`. On `no-ai` the app uses its templates.
 
-- **Model chain** from `AI_MODELS` (comma-separated, first = preferred). On `429`:
+- **Model chain** from `AI_MODELS` (comma-separated, first = preferred; Gemini 2.5 is closed to new keys). On `429`:
   per-minute limit → wait (`retryDelay`, max 10 s) and retry once; per-day limit → the model is skipped until
   the daily reset (≈ 08:00 UTC) and the next one is tried. Errors and invalid answers also move down the chain.
   The last link is the no-AI mode — the app keeps working.

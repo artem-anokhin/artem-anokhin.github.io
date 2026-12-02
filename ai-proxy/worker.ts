@@ -16,7 +16,7 @@ export type Env = { GEMINI_API_KEY?: string; AI_MODELS?: string; ALLOWED_ORIGIN?
 type Task = "parse-story" | "day-draft" | "explain-insight";
 type Deps = { fetch: typeof fetch; now: () => number; sleep: (ms: number) => Promise<void>; log: (line: string) => void };
 
-export const DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+export const DEFAULT_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 const BASE = "https://generativelanguage.googleapis.com/v1beta";
 /** Longest pause for a per-minute 429 before the single retry. */
 export const MAX_MINUTE_WAIT_MS = 10_000;
