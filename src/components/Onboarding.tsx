@@ -258,6 +258,11 @@ export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => vo
             </div>
           )}
         </div>
+        {speech.error && (
+          <p role="status" className="mt-2 text-[12px] font-semibold text-muted">
+            {speech.error}
+          </p>
+        )}
         {crisis && (
           <div className="mt-3">
             <CrisisCard />

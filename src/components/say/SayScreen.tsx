@@ -143,6 +143,11 @@ export function SayScreen({ buildDraft = aiDraft }: { buildDraft?: DraftBuilder 
       )}
 
       <div className="flex-1" />
+      {speech.error && (
+        <p role="status" className="mb-2 text-center text-[12px] font-semibold text-muted">
+          {speech.error}
+        </p>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
