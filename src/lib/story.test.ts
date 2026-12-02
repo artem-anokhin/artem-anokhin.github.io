@@ -36,4 +36,19 @@ describe("sanitizeParse (AI answer)", () => {
     expect(sanitizeParse(null)).toBeNull();
     expect(sanitizeParse({ facts: "x" })).toBeNull();
   });
+
+  it("understands a tired day in plain words and asks one question", () => {
+    const p = localParse("Сегодня у меня было какое-то разбитое странное настроение не знаю я мало поспал Мало ел и в общем Мало чего хотелось");
+    expect(p.facts).toEqual([
+      { label: "Сон", text: "Мало спишь" },
+      { label: "Питание", text: "Мало ешь" },
+      { label: "Состояние", text: "Разбитость, мало желания что-то делать" },
+    ]);
+    expect(p.spheres).toEqual({ sleep: 4, food: 4, mind: 4 });
+    expect(p.questions).toEqual([{ text: "Сколько примерно ты спишь в обычную ночь?", options: ["Меньше 6 ч", "6–7 ч", "7–8 ч", "Больше 8 ч"] }]);
+    expect(p.ai).toBe(false);
+  });
+  it("asks about duration when only the mood is low", () => {
+    expect(localParse("всё надоело, нет сил").questions[0]!.text).toMatch(/только сегодня/);
+  });
 });

@@ -42,6 +42,13 @@ and `npm run dev`. Empty or missing variable = no-AI mode. Without a key the pro
 
 For a production build the proxy origin is added to the page's CSP `connect-src` automatically.
 
+## Deploy (Vercel)
+
+A second Vercel project from the same repository: **Root Directory** `ai-proxy`, Framework Preset **Other**,
+no build command. `api/index.ts` + `vercel.json` route every path to the worker.
+Environment variables: `GEMINI_API_KEY` (secret), optional `AI_MODELS`, `ALLOWED_ORIGIN` = the site's URL.
+Then set `NEXT_PUBLIC_AI_PROXY_URL` in the site project to the proxy URL and redeploy the site.
+
 ## Deploy (Cloudflare Workers)
 
 ```bash

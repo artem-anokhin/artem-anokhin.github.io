@@ -29,7 +29,7 @@ export interface StoryParse {
 export const STORY_MAX = 2000;
 const SPHERE_KEYS = new Set<SphereKey>(["sleep", "food", "caffeine", "mind", "activity", "work", "rest"]);
 
-/** On-device rules: a few facts and rough sphere pre-fills, no questions. */
+/** On-device rules: a few facts, rough sphere pre-fills and at most one clarifying question. */
 export function localParse(text: string): StoryParse {
   const t = normalize(text);
   const facts: StoryFact[] = [];
@@ -49,6 +49,11 @@ export function localParse(text: string): StoryParse {
       spheres.sleep = hi < 6 ? 3 : hi < 7 ? 4 : hi < 8 ? 6 : 8;
     }
   }
+  const short = /((мало|плохо|почти не|не)\s+(по)?спал|не высп|недосып|сплю\s+мало)/.test(t);
+  if (short && !hours) {
+    facts.push({ label: "Сон", text: "Мало спишь" });
+    spheres.sleep = 4;
+  }
   if (/(поздно|до ночи|до утра|за полночь|ночью)/.test(t)) {
     facts.push({ label: "Сон", text: "Ложишься поздно" });
     spheres.sleep = Math.min(spheres.sleep ?? 5, 5);
@@ -58,17 +63,32 @@ export function localParse(text: string): StoryParse {
     spheres.rest = 3;
   }
   if (/(кофе|энергетик)/.test(t)) spheres.caffeine = 5;
+  if (/((мало|почти не|ничего не|не)\s+(по)?ел|пропуска\p{L}*\s+(завтрак|обед|ужин|еду)|забываю\s+(по)?есть|нет аппетита)/u.test(t)) {
+    facts.push({ label: "Питание", text: "Мало ешь" });
+    spheres.food = 4;
+  }
   if (/(стресс|тревож|нервн|паник|выгора)/.test(t)) {
     facts.push({ label: "Состояние", text: "Много напряжения" });
     spheres.mind = 4;
   }
+  const low = /(разбит|настроени\p{L}*\s+(плох|странн|никак|ужасн)|грустн|апати|подавлен|нет сил|вымота|устал)/u.test(t);
+  const noDrive = /(ничего не хо|мало чего хо|не хочется ничего|нет желания|нет мотивац|ничего не интерес)/.test(t);
+  if (low || noDrive) {
+    facts.push({ label: "Состояние", text: low && noDrive ? "Разбитость, мало желания что-то делать" : low ? "Разбитость, мало сил" : "Мало желания что-то делать" });
+    spheres.mind = Math.min(spheres.mind ?? 4, 4);
+  }
+
+  // One clarifying question, only where the answer changes the plan.
+  const questions: StoryQuestion[] = [];
+  if (short && !hours) questions.push({ text: "Сколько примерно ты спишь в обычную ночь?", options: ["Меньше 6 ч", "6–7 ч", "7–8 ч", "Больше 8 ч"] });
+  else if (low || noDrive) questions.push({ text: "Так чувствуешь себя только сегодня или уже давно?", options: ["Только сегодня", "Пару дней", "Неделю и больше"] });
   if (/(зал|качалк|спорт|трениров|бег)/.test(t)) {
     goals.push(/(хочу|руки не доход|отклады|никак)/.test(t) ? "Начать ходить в зал" : "Спорт");
     spheres.activity = /(хочу|руки не доход|отклады|никак)/.test(t) ? 3 : 6;
   }
   if (/(отклады|прокрастин|не могу начать)/.test(t) && !goals.length) goals.push("Начинать дела без откладывания");
 
-  return { facts, goals, spheres, questions: [], ...(job && !study ? { mode: "work" as const } : {}), ai: false };
+  return { facts, goals, spheres, questions: limitQuestions(questions).slice(0, 1), ...(job && !study ? { mode: "work" as const } : {}), ai: false };
 }
 
 const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);

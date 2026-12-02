@@ -268,7 +268,7 @@ export function Onboarding({ onDone, parse = defaultParser }: { onDone: () => vo
             <CrisisCard />
           </div>
         )}
-        <p className="mt-3 text-center text-[11px] text-muted">Голос сразу превращается в текст, запись не хранится. Ничего не сохраняется без твоего «верно».</p>
+        <p className="mt-3 text-center text-[11px] text-muted">{speech.supported && "Голос сразу превращается в текст, запись не хранится. "}Ничего не сохраняется без твоего «верно».</p>
       </>
     );
     cta = (
